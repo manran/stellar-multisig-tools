@@ -1,4 +1,10 @@
 {
   "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["../../*"],
+      "@multisig-tools/stellar-core/*": ["../../packages/stellar-core/src/*"]
+    }
+  },
   "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

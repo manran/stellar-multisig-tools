@@ -1,3 +1,3 @@
-export { GET } from './requestGetHandler.js';
-export { POST } from './requestPostHandler.js';
-export { PATCH, PUT } from './requestMutationHandlers.js';
+export { GET } from './request/requestGetHandler.js';
+export { POST } from './request/requestPostHandler.js';
+export { PATCH, PUT } from './request/requestMutationHandlers.js';

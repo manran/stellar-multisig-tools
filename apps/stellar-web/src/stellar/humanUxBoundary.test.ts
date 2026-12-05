@@ -161,7 +161,7 @@ test('Activity shows Human coordination progress without turning email delivery 
 
 test('assigned signer view progress requires verified Human session and stays outside Activity retention', () => {
   const guidance = source('../SigningGuidance.tsx');
-  const requestApi = ['request.ts', 'requestRouteContext.ts', 'requestGetHandler.ts', 'requestPostHandler.ts', 'requestMutationHandlers.ts'].map((f) => source('../../../stellar-api/stellar/routes/' + f)).join('\n');
+  const requestApi = ['request.ts', 'request/requestRouteContext.ts', 'request/requestGetHandler.ts', 'request/requestPostHandler.ts', 'request/requestMutationHandlers.ts'].map((f) => source('../../../stellar-api/stellar/routes/' + f)).join('\n');
 
   assert.match(guidance, /assignment\?\.viewedAt/);
   assert.match(guidance, />\s*Viewed\s*</);
@@ -200,7 +200,7 @@ test('Activity retention explains that the share link ends without implying the 
 test('external-service work keeps final execution out of signer UI', () => {
   const request = source('../RequestApp.tsx') + '\n' + source('../RequestSubmissionPanel.tsx') + '\n' + source('../RequestAdvancedPanel.tsx');
   const intent = source('../SorobanIntentApp.tsx');
-  const requestApi = ['request.ts', 'requestRouteContext.ts', 'requestGetHandler.ts', 'requestPostHandler.ts', 'requestMutationHandlers.ts'].map((f) => source('../../../stellar-api/stellar/routes/' + f)).join('\n');
+  const requestApi = ['request.ts', 'request/requestRouteContext.ts', 'request/requestGetHandler.ts', 'request/requestPostHandler.ts', 'request/requestMutationHandlers.ts'].map((f) => source('../../../stellar-api/stellar/routes/' + f)).join('\n');
   const intentApi = source('../../../stellar-api/stellar/routes/intent.ts');
 
   assert.match(request, /snapshot\.execution\?\.mode === 'external'/);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 
-const requestApi = ['request.ts', 'requestRouteContext.ts', 'requestGetHandler.ts', 'requestPostHandler.ts', 'requestMutationHandlers.ts'].map((f) => readFileSync(new URL('../../../stellar-api/stellar/routes/' + f, import.meta.url), 'utf8')).join('\n');
+const requestApi = ['request.ts', 'request/requestRouteContext.ts', 'request/requestGetHandler.ts', 'request/requestPostHandler.ts', 'request/requestMutationHandlers.ts'].map((f) => readFileSync(new URL('../../../stellar-api/stellar/routes/' + f, import.meta.url), 'utf8')).join('\n');
 const requestService = readFileSync(new URL('../../../stellar-api/stellar/server/requestService.ts', import.meta.url), 'utf8');
 const signingRoom = readFileSync(new URL('../SigningRoomApp.tsx', import.meta.url), 'utf8');
 const settings = readFileSync(new URL('../TreasuryBoxSettingsApp.tsx', import.meta.url), 'utf8');
@@ -384,7 +384,7 @@ test('known creator Activity access survives Review to Proposal navigation', () 
 
 
 test('retained Activity access never substitutes for active Request authority', () => {
-  const getBody = readFileSync(new URL('../../../stellar-api/stellar/routes/requestGetHandler.ts', import.meta.url), 'utf8');
+  const getBody = readFileSync(new URL('../../../stellar-api/stellar/routes/request/requestGetHandler.ts', import.meta.url), 'utf8');
   assert.ok(getBody);
   assert.match(requestApi, /type RequestAuthorizationPurpose = 'active' \| 'history'/);
   assert.match(requestApi, /session && purpose === 'history'/);

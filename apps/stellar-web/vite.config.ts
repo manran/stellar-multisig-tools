@@ -22,9 +22,10 @@ export default defineConfig(({ mode }) => {
       'process.env.STELLAR_SOROBAN_SIMPLE_ACCOUNT_TESTNET_OWNER': JSON.stringify(env.STELLAR_SOROBAN_SIMPLE_ACCOUNT_TESTNET_OWNER || ''),
     },
     resolve: {
-      alias: {
-        '@': repositoryRoot,
-      },
+      alias: [
+        { find: /^@multisig-tools\/stellar-core\/(.+?)(?:\.js)?$/, replacement: path.resolve(repositoryRoot, 'packages/stellar-core/src/$1.ts') },
+        { find: '@', replacement: repositoryRoot },
+      ],
     },
     server: {
       fs: {

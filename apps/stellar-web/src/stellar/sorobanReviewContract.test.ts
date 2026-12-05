@@ -33,7 +33,7 @@ const viteConfig = source('../../vite.config.ts');
 const envExample = source('../../../../.env.example');
 const requestService = source('../../../stellar-api/stellar/server/requestService.ts') + '\n' + source('../../../stellar-api/stellar/server/requestEvaluation.ts');
 const requestOriginService = source('../../../stellar-api/stellar/server/sorobanRequestOrigin.ts');
-const requestApi = ['request.ts', 'requestRouteContext.ts', 'requestGetHandler.ts', 'requestPostHandler.ts', 'requestMutationHandlers.ts'].map((f) => source('../../../stellar-api/stellar/routes/' + f)).join('\n');
+const requestApi = ['request.ts', 'request/requestRouteContext.ts', 'request/requestGetHandler.ts', 'request/requestPostHandler.ts', 'request/requestMutationHandlers.ts'].map((f) => source('../../../stellar-api/stellar/routes/' + f)).join('\n');
 const productSemantics = source('../../../internal-docs/content/stellar/architecture/product-semantics.md');
 const sorobanContract = source('../../../internal-docs/content/stellar/development/soroban-authorization.md');
 

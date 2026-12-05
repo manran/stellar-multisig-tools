@@ -60,7 +60,7 @@ test('create wrappers preserve class-store method binding instead of spreading p
 });
 
 test('coordination-facing routes select runtime stores instead of hardcoding Blob persistence', () => {
-  for (const name of ['requestRouteContext', 'intent', 'inbox', 'activity']) {
+  for (const name of ['request/requestRouteContext', 'intent', 'inbox', 'activity']) {
     const source = readFileSync(new URL(`../routes/${name}.ts`, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /blobSigningRequestStore|blobSorobanIntentStore/, `${name} must not hardcode coordination Blob stores`);
     assert.match(source, /runtime(?:SigningRequest|SorobanIntent)Store/, `${name} must select runtime coordination storage`);

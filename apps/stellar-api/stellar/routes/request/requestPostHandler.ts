@@ -1,31 +1,31 @@
-import { blobAgentCredentialStore } from '../server/blobAgentCredentialStore.js';
-import { blobAuthStore } from '../server/blobAuthStore.js';
+import { blobAgentCredentialStore } from '../../server/blobAgentCredentialStore.js';
+import { blobAuthStore } from '../../server/blobAuthStore.js';
 import {
   runtimeClassicManagedChannelCreatorMonitorStore,
   runtimeClassicManagedChannelStore,
   runtimeReusableTemplateStore,
   withSigningRequestCreate,
-} from '../server/coordinationStores.js';
-import { createAgentSigningRequest } from '../server/agentRequestService.js';
-import { projectClassicAgentTask } from '../server/agentTaskProjection.js';
-import { machineCallerFromRequest, verifiedSignerSessionFromRequest } from '../server/callerAuthentication.js';
-import { createIntegrationPaymentSigningRequest, createIntegrationSigningRequest } from '../server/integrationRequestService.js';
+} from '../../server/coordinationStores.js';
+import { createAgentSigningRequest } from '../../server/agentRequestService.js';
+import { projectClassicAgentTask } from '../../server/agentTaskProjection.js';
+import { machineCallerFromRequest, verifiedSignerSessionFromRequest } from '../../server/callerAuthentication.js';
+import { createIntegrationPaymentSigningRequest, createIntegrationSigningRequest } from '../../server/integrationRequestService.js';
 import { ClassicPaymentPrepareError, type ClassicPaymentInstruction } from '@multisig-tools/stellar-core/classicPaymentPrepare.js';
-import { prepareTemplateProposerPayment } from '../server/templateProposerPayment.js';
+import { prepareTemplateProposerPayment } from '../../server/templateProposerPayment.js';
 import {
   signerCanAccessTransaction,
   signerHasSignedTransaction,
   capabilityHashForToken,
-} from '../server/requestAccess.js';
-import { verifySorobanRequestOrigin, SorobanRequestOriginError } from '../server/sorobanRequestOrigin.js';
-import { createCapabilityToken } from '../server/requestLocator.js';
-import { createSigningRequest, SigningRequestServiceError } from '../server/requestService.js';
+} from '../../server/requestAccess.js';
+import { verifySorobanRequestOrigin, SorobanRequestOriginError } from '../../server/sorobanRequestOrigin.js';
+import { createCapabilityToken } from '../../server/requestLocator.js';
+import { createSigningRequest, SigningRequestServiceError } from '../../server/requestService.js';
 import { loadAccount } from '@multisig-tools/stellar-core/horizon.js';
 import { transactionHashHex } from '@multisig-tools/stellar-core/signatureMerge.js';
-import { resolveReusableTemplateReference } from '../server/reusableTemplateService.js';
-import { assertDeploymentNetwork } from '../server/deploymentNetworkPolicy.js';
-import { noStoreJson } from '../server/httpResponse.js';
-import { assertCoordinationWritesEnabled } from '../server/coordinationWriteFreeze.js';
+import { resolveReusableTemplateReference } from '../../server/reusableTemplateService.js';
+import { assertDeploymentNetwork } from '../../server/deploymentNetworkPolicy.js';
+import { noStoreJson } from '../../server/httpResponse.js';
+import { assertCoordinationWritesEnabled } from '../../server/coordinationWriteFreeze.js';
 import {
   bindRequestParticipantBestEffort,
   errorResponse,

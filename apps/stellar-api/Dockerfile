@@ -6,7 +6,7 @@ COPY package.json package-lock.json ./
 COPY apps/stellar-api/package.json apps/stellar-api/package.json
 COPY packages/stellar-core/package.json packages/stellar-core/package.json
 
-RUN npm ci --workspace @multisig-tools/stellar-api --include-workspace-root=false --no-audit --no-fund
+RUN npm ci --workspace @multisig-tools/stellar-api --workspace @multisig-tools/stellar-core --include-workspace-root=false --no-audit --no-fund
 
 COPY tsconfig.json ./
 COPY apps/stellar-api apps/stellar-api
