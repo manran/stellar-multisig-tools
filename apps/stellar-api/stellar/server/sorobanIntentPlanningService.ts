@@ -1,18 +1,18 @@
 import { StrKey, inspectAuthEntry } from '@stellar/stellar-sdk/base';
-import { isValidStellarAccountId, loadAccount, loadNetworkParameters } from '../../../../packages/stellar-core/src/horizon.js';
+import { isValidStellarAccountId, loadAccount, loadNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
 import {
   analyzeSorobanGAccountAuthorizationEntries,
   initializeSorobanGAccountAuthorizationWindow,
-} from '../../../../packages/stellar-core/src/sorobanAuthorization.js';
+} from '@multisig-tools/stellar-core/sorobanAuthorization.js';
 import {
   authorizationEntriesFromPlan,
   createSorobanAuthorizationPlan,
   type SorobanAuthorizationPlan,
-} from '../../../../packages/stellar-core/src/sorobanAuthorizationPlan.js';
-import { materializeSorobanIntent, type SorobanIntent } from '../../../../packages/stellar-core/src/sorobanIntent.js';
-import { analyzeKnownSorobanContractAuthorizationEntries } from '../../../../packages/stellar-core/src/sorobanContractAdapter.js';
-import { initializeSorobanContractAccountAuthorizationWindow } from '../../../../packages/stellar-core/src/sorobanCustomAuthorization.js';
-import { simulateSorobanTransaction } from '../../../../packages/stellar-core/src/sorobanRpc.js';
+} from '@multisig-tools/stellar-core/sorobanAuthorizationPlan.js';
+import { materializeSorobanIntent, type SorobanIntent } from '@multisig-tools/stellar-core/sorobanIntent.js';
+import { analyzeKnownSorobanContractAuthorizationEntries } from '@multisig-tools/stellar-core/sorobanContractAdapter.js';
+import { initializeSorobanContractAccountAuthorizationWindow } from '@multisig-tools/stellar-core/sorobanCustomAuthorization.js';
+import { simulateSorobanTransaction } from '@multisig-tools/stellar-core/sorobanRpc.js';
 
 export class SorobanIntentPlanningError extends Error {
   constructor(message: string, readonly code: string) {

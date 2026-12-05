@@ -7,11 +7,8 @@ import {
   TransactionBuilder,
 } from '@stellar/stellar-sdk';
 import type { ExactMultisigDesign } from './multisigDesigner.js';
-import type { StellarAccountSnapshot, StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
-
-function networkPassphrase(network: StellarNetwork): string {
-  return network === 'testnet' ? Networks.TESTNET : Networks.PUBLIC;
-}
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import { networkPassphrase } from './formatters';
 
 export function validateDesignerSignerKeys(keys: string[]): string[] {
   const invalid = keys.filter((key) => !StrKey.isValidEd25519PublicKey(key));

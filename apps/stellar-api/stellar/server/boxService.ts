@@ -12,9 +12,9 @@ import {
   type TreasuryAuditKeySummary,
   type TreasuryBoxMetadata,
   type TreasuryBoxRef,
-} from '../../../../packages/stellar-core/src/boxTypes.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
-import { inspectTransactionXdr } from '../../../../packages/stellar-core/src/transactionXdr.js';
+} from '@multisig-tools/stellar-core/boxTypes.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr.js';
 import type { BoxStore, StoredTreasuryAuditKey } from './boxStore.js';
 
 const AUDIT_KEY_PREFIX = 'mta';

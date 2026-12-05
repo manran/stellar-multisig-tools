@@ -1,9 +1,9 @@
-import type { InboxRequestSnapshot } from '../../../../packages/stellar-core/src/inboxPresentation.js';
-import type { SigningRequestSnapshot, SigningRequestStatus, SigningRequestStatusReason } from '../../../../packages/stellar-core/src/requestTypes.js';
+import type { InboxRequestSnapshot } from '@multisig-tools/stellar-core/inboxPresentation.js';
+import type { SigningRequestSnapshot, SigningRequestStatus, SigningRequestStatusReason } from '@multisig-tools/stellar-core/requestTypes.js';
 import { projectTransactionSemantics } from './transactionSemantics.js';
-import { transactionSystemTypeLabel } from '../../../../packages/stellar-core/src/transactionPresentation.js';
-import { inspectTransactionXdr } from '../../../../packages/stellar-core/src/transactionXdr.js';
-import type { TransactionXdrInspection } from '../../../../packages/stellar-core/src/transactionXdr.js';
+import { transactionSystemTypeLabel } from '@multisig-tools/stellar-core/transactionPresentation.js';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr.js';
+import type { TransactionXdrInspection } from '@multisig-tools/stellar-core/transactionXdr.js';
 
 export interface InboxRequestDescription {
   title: string;

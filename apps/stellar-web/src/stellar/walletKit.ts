@@ -1,5 +1,6 @@
 import { Networks } from '@stellar/stellar-sdk/base';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import { networkPassphrase } from './formatters';
 
 let initialized = false;
 let hardwareModulesLoaded = false;
@@ -87,10 +88,6 @@ async function loadKit(includeHardwareWallets = false) {
   }
 
   return StellarWalletsKit;
-}
-
-function networkPassphrase(network: StellarNetwork): string {
-  return network === 'testnet' ? Networks.TESTNET : Networks.PUBLIC;
 }
 
 function networkFromPassphrase(passphrase: string): StellarNetwork {
@@ -271,7 +268,6 @@ export async function signMessageWithWallet(
   }
   return signedMessage;
 }
-
 
 export async function signAuthEntryWithWallet(
   preimageXdr: string,

@@ -1,3 +1,4 @@
+import { readStellarStylesheet } from './readStylesheet.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -5,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const walletContext = readFileSync(new URL('../StellarWalletContext.tsx', import.meta.url), 'utf8');
 const walletKit = readFileSync(new URL('./walletKit.ts', import.meta.url), 'utf8');
 const packageJson = readFileSync(new URL('../../../../package.json', import.meta.url), 'utf8');
-const indexCss = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
+const indexCss = readStellarStylesheet(import.meta.url);
 const privateWorkspaceUnlock = readFileSync(new URL('../PrivateWorkspaceUnlock.tsx', import.meta.url), 'utf8');
 const activityRetention = readFileSync(new URL('../ActivityRetentionNotice.tsx', import.meta.url), 'utf8');
 const landing = readFileSync(new URL('../StellarLandingApp.tsx', import.meta.url), 'utf8');
@@ -37,7 +38,10 @@ test('landing private entry continues to Inbox in the same confirmation action',
   assert.match(landing, /openPrivateDestination/);
   assert.match(landing, /await unlock\(\)/);
   assert.match(landing, /Confirm in wallet…/);
-  assert.match(landing, /openPrivateDestination\(event, stellarHref\('\/inbox'\)\)/);
+  assert.match(landing, /openPrivateDestination\(event, '\/inbox'\)/);
+  assert.match(landing, /navigateWorkspace\(path\)/);
+  assert.doesNotMatch(landing, /window\.location\.assign/);
+  assert.doesNotMatch(workspaceShell, /window\.location\.assign/);
 });
 
 test('top-level Sign in selects a wallet and verifies workspace identity in one action', () => {

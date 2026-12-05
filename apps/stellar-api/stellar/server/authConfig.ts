@@ -1,8 +1,8 @@
-import { fixedStellarDeploymentNetwork } from '../../../../packages/stellar-core/src/deploymentNetwork.js';
+import { fixedStellarDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork.js';
 import {
   STELLAR_MAINNET_ORIGIN,
   STELLAR_TESTNET_ORIGIN,
-} from '../../../../packages/stellar-core/src/deploymentOrigins.js';
+} from '@multisig-tools/stellar-core/deploymentOrigins.js';
 import { configuredDeploymentNetwork } from './deploymentNetworkPolicy.js';
 
 export interface RequestAuthConfig {

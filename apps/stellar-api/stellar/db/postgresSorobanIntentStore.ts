@@ -1,9 +1,9 @@
 import type { Pool, PoolClient } from 'pg';
-import type { MachineCallerProvenance } from '../../../../packages/stellar-core/src/coordinationActorTypes.js';
-import type { SorobanExecutionPolicy } from '../../../../packages/stellar-core/src/executionPolicy.js';
-import type { SorobanIntentIntegrationContext } from '../../../../packages/stellar-core/src/integrationTypes.js';
-import type { SorobanAuthorizationPlan } from '../../../../packages/stellar-core/src/sorobanAuthorizationPlan.js';
-import type { SorobanIntent } from '../../../../packages/stellar-core/src/sorobanIntent.js';
+import type { MachineCallerProvenance } from '@multisig-tools/stellar-core/coordinationActorTypes.js';
+import type { SorobanExecutionPolicy } from '@multisig-tools/stellar-core/executionPolicy.js';
+import type { SorobanIntentIntegrationContext } from '@multisig-tools/stellar-core/integrationTypes.js';
+import type { SorobanAuthorizationPlan } from '@multisig-tools/stellar-core/sorobanAuthorizationPlan.js';
+import type { SorobanIntent } from '@multisig-tools/stellar-core/sorobanIntent.js';
 import { blobSorobanIntentPrivateDataStore } from '../server/blobSorobanIntentPrivateDataStore.js';
 import type { SorobanIntentPrivateDataStore } from '../server/sorobanIntentPrivateDataStore.js';
 import {

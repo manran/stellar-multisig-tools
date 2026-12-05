@@ -7,35 +7,32 @@ import PaymentAssetPicker from './PaymentAssetPicker';
 import SigningAccountPicker from './SigningAccountPicker';
 import { useStellarWallet } from './StellarWalletContext';
 import { NetworkBadge, TransactionLifetimePicker, WorkflowProgress } from './MultiSigUi';
-import { isValidStellarAccountId, loadAccount, loadNetworkParameters } from '../../../packages/stellar-core/src/horizon';
-import type { StellarNetworkParameters } from '../../../packages/stellar-core/src/horizon';
-import { paymentAssetChoices } from '../../../packages/stellar-core/src/paymentAsset';
-import type { PaymentAssetChoice } from '../../../packages/stellar-core/src/paymentAsset';
+import { isValidStellarAccountId, loadAccount, loadNetworkParameters } from '@multisig-tools/stellar-core/horizon';
+import type { StellarNetworkParameters } from '@multisig-tools/stellar-core/horizon';
+import { paymentAssetChoices } from '@multisig-tools/stellar-core/paymentAsset';
+import type { PaymentAssetChoice } from '@multisig-tools/stellar-core/paymentAsset';
 import { clearPaymentDraft, loadPaymentDraft, paymentDraftStorageKey, savePaymentDraft } from './stellar/paymentDraft';
 import type { PaymentDraftAction, PaymentRecipientDraft } from './stellar/paymentDraft';
-import { assessPaymentSpendability, paymentSourceIssue } from '../../../packages/stellar-core/src/paymentPreflight';
-import { peekAccountsForSigner } from '../../../packages/stellar-core/src/signerAccounts';
-import { isValidStellarTextMemo, stellarTextMemoByteLength } from '../../../packages/stellar-core/src/memo';
-import { normalizePrivateNote, MAX_PRIVATE_NOTE_BYTES, privateNoteByteLength } from '../../../packages/stellar-core/src/privateNote';
-import { createPrivateCommitment } from '../../../packages/stellar-core/src/privateCommitment';
-import { stellarAmountToStroops, stroopsToStellarAmount } from '../../../packages/stellar-core/src/reserve';
+import { assessPaymentSpendability, paymentSourceIssue } from '@multisig-tools/stellar-core/paymentPreflight';
+import { peekAccountsForSigner } from '@multisig-tools/stellar-core/signerAccounts';
+import { isValidStellarTextMemo, stellarTextMemoByteLength } from '@multisig-tools/stellar-core/memo';
+import { normalizePrivateNote, MAX_PRIVATE_NOTE_BYTES, privateNoteByteLength } from '@multisig-tools/stellar-core/privateNote';
+import { createPrivateCommitment } from '@multisig-tools/stellar-core/privateCommitment';
+import { stellarAmountToStroops, stroopsToStellarAmount } from '@multisig-tools/stellar-core/reserve';
 import { writeReviewHandoff } from './stellar/reviewHandoff';
-import { getDefaultTransactionLifetime, setDefaultTransactionLifetime, transactionLifetimeLabel } from '../../../packages/stellar-core/src/transactionPreferences';
-import { parseStructuredTransfers, validateTransferRows } from '../../../packages/stellar-core/src/structuredTransfers';
-import { hasSharedSigningControl } from '../../../packages/stellar-core/src/treasuryModel';
-import { prepareClassicPayment } from '../../../packages/stellar-core/src/classicPaymentPrepare';
-import { prepareClassicCreateAccount } from '../../../packages/stellar-core/src/classicCreateAccountPrepare';
-import type { StellarAccountSnapshot, StellarNetwork } from '../../../packages/stellar-core/src/types';
-import type { ReusableTemplateRef, ReusableTemplateSummary } from '../../../packages/stellar-core/src/reusableTemplate';
-import { privateSessionAddressHeaders } from '../../../packages/stellar-core/src/privateSessionTransport';
+import { getDefaultTransactionLifetime, setDefaultTransactionLifetime, transactionLifetimeLabel } from '@multisig-tools/stellar-core/transactionPreferences';
+import { parseStructuredTransfers, validateTransferRows } from '@multisig-tools/stellar-core/structuredTransfers';
+import { hasSharedSigningControl } from '@multisig-tools/stellar-core/treasuryModel';
+import { prepareClassicPayment } from '@multisig-tools/stellar-core/classicPaymentPrepare';
+import { prepareClassicCreateAccount } from '@multisig-tools/stellar-core/classicCreateAccountPrepare';
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types';
+import type { ReusableTemplateRef, ReusableTemplateSummary } from '@multisig-tools/stellar-core/reusableTemplate';
+import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
 import { navigateWorkspace, stellarHref } from './workspaceNavigation';
+import { shortAddress } from './stellar/formatters';
 
 interface Props {
   network: StellarNetwork;
-}
-
-function shortAddress(address: string) {
-  return address.length <= 18 ? address : `${address.slice(0, 7)}…${address.slice(-6)}`;
 }
 
 function validAmount(value: string) {
@@ -573,7 +570,7 @@ export default function PaymentComposer({ network }: Props) {
                         {privateUnlocked && savedAccounts.length > 0 ? (
                           <select aria-label={`Choose saved recipient ${index + 1}`} value="" onChange={(event) => { if (event.target.value) updateRecipient(index, { destination: event.target.value }); }} className="rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-xs font-semibold text-neutral-600 outline-none dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
                             <option value="">Address Book…</option>
-                            {savedAccounts.map((entry) => <option key={entry.address} value={entry.address}>{labelFor(entry.address, 'account') || entry.label} · {shortAddress(entry.address)}</option>)}
+                            {savedAccounts.map((entry) => <option key={entry.address} value={entry.address}>{labelFor(entry.address, 'account') || entry.label} · {shortAddress(entry.address, 7, 6)}</option>)}
                           </select>
                         ) : (
                           <span className="text-xs text-neutral-400">Unlock to use Address Book</span>

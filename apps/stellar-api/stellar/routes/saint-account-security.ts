@@ -4,7 +4,7 @@ import { authConfigForRequest } from '../server/authConfig.js';
 import { configuredDeploymentNetwork } from '../server/deploymentNetworkPolicy.js';
 import { noStoreJson } from '../server/httpResponse.js';
 import { loadSaintAccountSecurity, SaintHistoryUnavailable } from '../server/saintAccountSecurity.js';
-import { isValidStellarAccountId } from '../../../../packages/stellar-core/src/horizon.js';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon.js';
 
 export async function GET(request: Request): Promise<Response> {
   try {

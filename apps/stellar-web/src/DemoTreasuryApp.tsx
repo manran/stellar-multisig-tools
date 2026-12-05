@@ -29,14 +29,11 @@ import {
 } from './stellar/demoRuntime';
 import type { DemoPaymentDraft, DemoProposal, DemoSignerName } from './stellar/demoRuntime';
 import { projectTransactionSemantics } from './stellar/transactionSemantics';
-import { inspectTransactionXdr } from '../../../packages/stellar-core/src/transactionXdr';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr';
 import { stellarHref } from './workspaceNavigation';
+import { shortAddress } from './stellar/formatters';
 
 type DemoStage = 'prepare' | 'review' | 'proposal' | 'details' | 'activity';
-
-function shortAddress(address: string) {
-  return `${address.slice(0, 10)}…${address.slice(-8)}`;
-}
 
 function DemoBanner() {
   return (

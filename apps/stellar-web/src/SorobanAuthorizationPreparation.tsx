@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 import { CircleAlert, KeyRound, LoaderCircle, Share2, ShieldCheck } from 'lucide-react';
 import { ActionButton } from './MultiSigUi';
 import { useStellarWallet } from './StellarWalletContext';
-import { loadAccount } from '../../../packages/stellar-core/src/horizon';
-import { analyzeSorobanGAccountAuthorization } from '../../../packages/stellar-core/src/sorobanAuthorization';
-import type { SorobanGAccountAuthorizationStatus } from '../../../packages/stellar-core/src/sorobanAuthorization';
-import { analyzeKnownSorobanContractAuthorization } from '../../../packages/stellar-core/src/sorobanContractAdapter';
-import type { KnownSorobanContractAuthorizationStatus } from '../../../packages/stellar-core/src/sorobanContractAdapter';
-import { privateSessionAddressHeaders } from '../../../packages/stellar-core/src/privateSessionTransport';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
+import { loadAccount } from '@multisig-tools/stellar-core/horizon';
+import { analyzeSorobanGAccountAuthorization } from '@multisig-tools/stellar-core/sorobanAuthorization';
+import type { SorobanGAccountAuthorizationStatus } from '@multisig-tools/stellar-core/sorobanAuthorization';
+import { analyzeKnownSorobanContractAuthorization } from '@multisig-tools/stellar-core/sorobanContractAdapter';
+import type { KnownSorobanContractAuthorizationStatus } from '@multisig-tools/stellar-core/sorobanContractAdapter';
+import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { navigateWorkspace } from './workspaceNavigation';
+import { shortAddress } from './stellar/formatters';
 
 export interface SorobanAuthorizationPreparationInput {
   xdr: string;
@@ -31,10 +32,6 @@ type PreparationState =
   | { status: 'ready'; xdr: string; analysis: SorobanGAccountAuthorizationStatus; currentLedger: number }
   | { status: 'contract'; xdr: string; authorization: KnownContractAuthorizer }
   | { status: 'blocked'; message: string };
-
-function compactAddress(address: string) {
-  return `${address.slice(0, 8)}…${address.slice(-8)}`;
-}
 
 export default function SorobanAuthorizationPreparation({ preparation, onPreparedXdrChange }: Props) {
   const wallet = useStellarWallet();
@@ -164,9 +161,9 @@ export default function SorobanAuthorizationPreparation({ preparation, onPrepare
         <div className="mt-4 space-y-3">
           {state.analysis.authorizers.map((authorizer) => (
             <div key={authorizer.entryIndex} className="rounded-xl border border-black/10 p-4 text-xs dark:border-white/10">
-              <div className="flex flex-wrap items-center justify-between gap-2"><div className="font-semibold">G-account authorizer · {compactAddress(authorizer.authorizer)}</div><div className={authorizer.ready ? 'font-semibold text-emerald-700 dark:text-emerald-300' : 'font-semibold text-neutral-500'}>{authorizer.threshold === 0 ? (authorizer.ready ? 'Signature present · medium threshold 0' : 'Signature required · medium threshold 0') : `${authorizer.signedWeight} / ${authorizer.threshold} approval power`}</div></div>
-              <div className="mt-1 break-all font-mono text-[11px] text-neutral-500">{authorizer.authorizer}</div>
-              <div className="mt-3 flex flex-wrap gap-2">{authorizer.signerEvidence.length > 0 ? authorizer.signerEvidence.map((signer) => <span key={signer.publicKey} className="rounded-full bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-800 dark:text-emerald-300">{compactAddress(signer.publicKey)} · +{signer.weight}</span>) : <span className="text-neutral-500">No detached signatures yet.</span>}</div>
+              <div className="flex flex-wrap items-center justify-between gap-2"><div className="font-semibold">G-account authorizer · {shortAddress(authorizer.authorizer)}</div><div className={authorizer.ready ? 'font-semibold text-[var(--color-success)]' : 'font-semibold text-[var(--color-muted)]'}>{authorizer.threshold === 0 ? (authorizer.ready ? 'Signature present · medium threshold 0' : 'Signature required · medium threshold 0') : `${authorizer.signedWeight} / ${authorizer.threshold} approval power`}</div></div>
+              <div className="mt-1 break-all font-mono text-[11px] text-[var(--color-muted)]">{authorizer.authorizer}</div>
+              <div className="mt-3 flex flex-wrap gap-2">{authorizer.signerEvidence.length > 0 ? authorizer.signerEvidence.map((signer) => <span key={signer.publicKey} className="rounded-full border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-2.5 py-1 font-semibold text-[var(--color-success)]">{shortAddress(signer.publicKey)} · +{signer.weight}</span>) : <span className="text-[var(--color-muted)]">No detached signatures yet.</span>}</div>
               {authorizer.expirationLedger > state.currentLedger && <div className="mt-3 text-neutral-500">Authorization valid through ledger {authorizer.expirationLedger}.</div>}
             </div>
           ))}
@@ -176,7 +173,7 @@ export default function SorobanAuthorizationPreparation({ preparation, onPrepare
       {!state.analysis.ready && (
         <div className="mt-4 rounded-xl bg-black/[0.03] p-4 dark:bg-white/[0.04]">
           <div className="flex items-center gap-2 text-xs font-semibold"><KeyRound className="h-4 w-4" /> Sign with a current G-account signer</div>
-          <div className="mt-2 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Selected wallet: {wallet.address ? compactAddress(wallet.address) : 'none'}. Each wallet signature is verified against the exact CAP-71 authorization payload and current Horizon signer weights before it is retained.</div>
+          <div className="mt-2 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Selected wallet: {wallet.address ? shortAddress(wallet.address) : 'none'}. Each wallet signature is verified against the exact CAP-71 authorization payload and current Horizon signer weights before it is retained.</div>
           <div className="mt-3 flex flex-wrap gap-2">
             <ActionButton variant="primary" size="sm" disabled={startingShared || wallet.authBusy} onClick={() => void startSharedAuthorization()}>{startingShared || wallet.authBusy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}{startingShared || wallet.authBusy ? 'Creating Intent…' : 'Continue as Soroban Intent'}</ActionButton>
           </div>

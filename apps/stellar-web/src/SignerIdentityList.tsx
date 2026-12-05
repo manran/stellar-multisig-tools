@@ -3,18 +3,15 @@ import { Trash2 } from 'lucide-react';
 import AddressAliasEditor from './AddressAliasEditor';
 import { useAddressBook } from './AddressBookContext';
 import { useStellarWallet } from './StellarWalletContext';
-import { isValidStellarAccountId } from '../../../packages/stellar-core/src/horizon';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon';
 import { addSavedSignerRow, removeSignerInputRow, updateSignerInputRows } from './stellar/signerInputs';
+import { shortAddress } from './stellar/formatters';
 
 interface Props {
   values: string[];
   errors: string[];
   masterAccountId: string;
   onChange: (values: string[]) => void;
-}
-
-function shortAddress(address: string) {
-  return address.length <= 18 ? address : `${address.slice(0, 7)}…${address.slice(-6)}`;
 }
 
 export default function SignerIdentityList({ values, errors, masterAccountId, onChange }: Props) {
@@ -42,7 +39,7 @@ export default function SignerIdentityList({ values, errors, masterAccountId, on
             className="max-w-full rounded-lg border border-black/10 bg-transparent px-2.5 py-1.5 text-xs font-semibold text-neutral-600 outline-none dark:border-white/10 dark:text-neutral-300"
           >
             <option value="">Saved signers…</option>
-            {savedSigners.map((entry) => <option key={entry.address} value={entry.address}>{entry.label} · {shortAddress(entry.address)}</option>)}
+            {savedSigners.map((entry) => <option key={entry.address} value={entry.address}>{entry.label} · {shortAddress(entry.address, 7, 6)}</option>)}
           </select>
         ) : !privateUnlocked ? (
           <button type="button" disabled={authBusy} onClick={() => void unlock()} className="rounded-lg border border-black/10 px-2.5 py-1.5 text-xs font-semibold text-neutral-500 disabled:opacity-50 dark:border-white/10 dark:text-neutral-400">{authBusy ? 'Confirming…' : 'Show saved signers'}</button>

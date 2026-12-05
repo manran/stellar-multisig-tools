@@ -1,9 +1,9 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { CheckCircle2 } from 'lucide-react';
-import type { SigningRequestStatus } from '../../../packages/stellar-core/src/requestTypes';
-import { TRANSACTION_LIFETIME_OPTIONS } from '../../../packages/stellar-core/src/transactionPreferences';
-import { fixedClientStellarDeploymentNetwork } from '../../../packages/stellar-core/src/deploymentNetwork';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import type { SigningRequestStatus } from '@multisig-tools/stellar-core/requestTypes';
+import { TRANSACTION_LIFETIME_OPTIONS } from '@multisig-tools/stellar-core/transactionPreferences';
+import { fixedClientStellarDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import {
   HUMAN_WORKFLOW_STEPS,
   requestStatusPresentation,
@@ -235,3 +235,39 @@ export function WorkflowProgress({
     </nav>
   );
 }
+
+export type PolicyEditorStep = 'signers' | 'approvals' | 'review';
+
+export function PolicyStepBar({
+  step,
+  onStep,
+  reviewLabel,
+}: {
+  step: PolicyEditorStep;
+  onStep: (step: PolicyEditorStep) => void;
+  reviewLabel: string;
+}) {
+  const steps: Array<{ id: PolicyEditorStep; label: string }> = [
+    { id: 'signers', label: 'Signers' },
+    { id: 'approvals', label: 'Approval rules' },
+    { id: 'review', label: reviewLabel },
+  ];
+  const activeIndex = steps.findIndex((item) => item.id === step);
+  return (
+    <div className="mb-5 flex items-center gap-2 text-xs font-semibold text-[var(--color-muted)]">
+      {steps.map((item, index) => (
+        <div key={item.id} className="flex min-w-0 items-center gap-2">
+          {index > 0 && <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-35" />}
+          <button
+            type="button"
+            onClick={() => index <= activeIndex && onStep(item.id)}
+            className={index === activeIndex ? 'text-[var(--color-ink)]' : index < activeIndex ? 'text-[var(--color-accent)]' : ''}
+          >
+            {item.label}
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+

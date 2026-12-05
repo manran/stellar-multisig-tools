@@ -5,7 +5,7 @@ import { ActionButton } from './MultiSigUi';
 import { useStellarWallet } from './StellarWalletContext';
 import { getDefaultUnlockDuration } from './stellar/unlockPreferences';
 import { isWalletUserRejected } from './stellar/walletKit';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 
 interface Props {
   title: string;

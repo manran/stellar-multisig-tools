@@ -4,18 +4,18 @@ import {
   isValidStellarAccountId,
   loadAccount,
   loadNetworkParameters,
-} from '../../../../packages/stellar-core/src/horizon.js';
-import { materializeSorobanIntent } from '../../../../packages/stellar-core/src/sorobanIntent.js';
-import { compareSorobanEffects, type SorobanEffectsDiff, type SorobanEffectsSnapshot } from '../../../../packages/stellar-core/src/sorobanEffects.js';
+} from '@multisig-tools/stellar-core/horizon.js';
+import { materializeSorobanIntent } from '@multisig-tools/stellar-core/sorobanIntent.js';
+import { compareSorobanEffects, type SorobanEffectsDiff, type SorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects.js';
 import {
   prepareEnforcedSorobanTransaction,
   SorobanSimulationError,
-} from '../../../../packages/stellar-core/src/sorobanRpc.js';
+} from '@multisig-tools/stellar-core/sorobanRpc.js';
 import {
   getSorobanIntentAuthorization,
   type SorobanIntentAuthorizationSnapshot,
 } from './sorobanIntentAuthorizationService.js';
-import type { MachineCallerProvenance } from '../../../../packages/stellar-core/src/coordinationActorTypes.js';
+import type { MachineCallerProvenance } from '@multisig-tools/stellar-core/coordinationActorTypes.js';
 import type { SorobanIntentStore, StoredSorobanIntentExecutionPreparation } from './sorobanIntentStore.js';
 
 export class SorobanIntentExecutionServiceError extends Error {

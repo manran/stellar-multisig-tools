@@ -15,16 +15,16 @@ import type { SorobanAuthorizationPreparationInput } from './SorobanAuthorizatio
 import type {
   SorobanAuthorizationEntryInspection,
   SorobanInvocationInspection,
-} from '../../../packages/stellar-core/src/sorobanInspection';
+} from '@multisig-tools/stellar-core/sorobanInspection';
 import {
   SorobanSimulationError,
   sorobanSimulationEligibility,
   stellarRpcUrl,
-} from '../../../packages/stellar-core/src/sorobanRpc';
-import type { SorobanSimulationSummary } from '../../../packages/stellar-core/src/sorobanRpc';
-import type { TransactionXdrInspection } from '../../../packages/stellar-core/src/transactionXdr';
-import { loadNetworkParameters } from '../../../packages/stellar-core/src/horizon';
-import { assertSorobanTransactionPreparedForFreeze } from '../../../packages/stellar-core/src/sorobanAuthorization';
+} from '@multisig-tools/stellar-core/sorobanRpc';
+import type { SorobanSimulationSummary } from '@multisig-tools/stellar-core/sorobanRpc';
+import type { TransactionXdrInspection } from '@multisig-tools/stellar-core/transactionXdr';
+import { loadNetworkParameters } from '@multisig-tools/stellar-core/horizon';
+import { assertSorobanTransactionPreparedForFreeze } from '@multisig-tools/stellar-core/sorobanAuthorization';
 
 interface Props {
   inspection: TransactionXdrInspection;

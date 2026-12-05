@@ -11,7 +11,7 @@ import {
 import {
   createSorobanIntent,
   materializeSorobanIntent,
-} from '../../../../packages/stellar-core/src/sorobanIntent.js';
+} from '@multisig-tools/stellar-core/sorobanIntent.js';
 
 function fixture() {
   const authorizer = Keypair.random();

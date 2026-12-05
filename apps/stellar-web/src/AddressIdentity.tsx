@@ -1,6 +1,7 @@
 import AddressAliasEditor from './AddressAliasEditor';
 import { useAddressBook } from './AddressBookContext';
 import type { AddressAliasSubjectType } from './AddressBookContext';
+import { shortAddress } from './stellar/formatters';
 
 interface Props {
   address: string;
@@ -8,10 +9,6 @@ interface Props {
   allowNaming?: boolean;
   labelOverride?: string;
   className?: string;
-}
-
-function shortAddress(address: string) {
-  return address.length <= 22 ? address : `${address.slice(0, 10)}…${address.slice(-8)}`;
 }
 
 export default function AddressIdentity({ address, subjectType, allowNaming = false, labelOverride = '', className = '' }: Props) {

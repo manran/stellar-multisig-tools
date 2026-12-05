@@ -4,9 +4,10 @@ import {
   TransactionBuilder,
   extractBaseAddress,
 } from '@stellar/stellar-sdk/base';
-import { analyzeAccountAuthorization } from '../../../../packages/stellar-core/src/authorization.js';
+import { analyzeAccountAuthorization } from '@multisig-tools/stellar-core/authorization.js';
 import { approvalPowerLabel, humanAuthorizationLevelLabel, humanAuthorizationRequirement } from './authorizationPresentation.js';
-import type { StellarAccountSnapshot, StellarNetwork, StellarSigner, ThresholdLevel } from '../../../../packages/stellar-core/src/types.js';
+import type { StellarAccountSnapshot, StellarNetwork, StellarSigner, ThresholdLevel } from '@multisig-tools/stellar-core/types.js';
+import { networkPassphrase } from './formatters';
 
 export interface AccountControlReviewChange {
   key: string;
@@ -49,10 +50,6 @@ type SetOptionsShape = {
 
 function record(value: unknown): AnyRecord | null {
   return value !== null && typeof value === 'object' ? value as AnyRecord : null;
-}
-
-function networkPassphrase(network: StellarNetwork) {
-  return network === 'testnet' ? Networks.TESTNET : Networks.PUBLIC;
 }
 
 function signerKey(value: unknown): string | null {

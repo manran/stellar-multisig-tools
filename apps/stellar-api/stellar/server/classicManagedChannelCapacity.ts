@@ -1,6 +1,6 @@
-import { stellarAmountToStroops, stroopsToStellarAmount } from '../../../../packages/stellar-core/src/reserve.js';
-import type { StellarNetworkParameters } from '../../../../packages/stellar-core/src/horizon.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+import { stellarAmountToStroops, stroopsToStellarAmount } from '@multisig-tools/stellar-core/reserve.js';
+import type { StellarNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 import {
   configuredClassicManagedChannelCreatorBalanceThresholds,
   configuredClassicManagedChannelInitialBalance,

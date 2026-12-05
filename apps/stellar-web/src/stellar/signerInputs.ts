@@ -1,4 +1,4 @@
-import { isValidStellarAccountId } from '../../../../packages/stellar-core/src/horizon';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon';
 
 export interface SignerInputAnalysis {
   normalized: string[];

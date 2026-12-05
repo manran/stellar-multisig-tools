@@ -11,7 +11,7 @@ const designer = source('../MultisigDesignerApp.tsx');
 const existing = source('../ExistingMultisigPolicyEditor.tsx');
 const newTransaction = source('../NewTransactionApp.tsx');
 const signingRoom = source('../SigningRoomApp.tsx');
-const request = source('../RequestApp.tsx');
+const request = source('../RequestApp.tsx') + '\n' + source('../RequestSubmissionPanel.tsx') + '\n' + source('../RequestAdvancedPanel.tsx');
 const routes = source('../workspaceRoutes.ts');
 
 test('standalone multisig is a low-frequency entry into the shared account-signing flow', () => {

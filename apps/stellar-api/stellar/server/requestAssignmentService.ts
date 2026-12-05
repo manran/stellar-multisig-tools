@@ -1,5 +1,5 @@
-import { isValidStellarAccountId } from '../../../../packages/stellar-core/src/horizon.js';
-import type { SigningRequestAssignment, SigningRequestSnapshot } from '../../../../packages/stellar-core/src/requestTypes.js';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon.js';
+import type { SigningRequestAssignment, SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes.js';
 import { signerCanAccessTransaction, signerHasSignedTransaction } from './requestAccess.js';
 import { getSigningRequest } from './requestService.js';
 import type { SigningRequestStore } from './requestStore.js';

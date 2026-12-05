@@ -8,9 +8,9 @@ import {
   Operation,
   TransactionBuilder,
 } from '@stellar/stellar-sdk/base';
-import { analyzeTransactionAuthorization } from '../../../../packages/stellar-core/src/transactionAuthorization.js';
-import { inspectTransactionXdr } from '../../../../packages/stellar-core/src/transactionXdr.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+import { analyzeTransactionAuthorization } from '@multisig-tools/stellar-core/transactionAuthorization.js';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 
 function accountSnapshot(
   accountId: string,

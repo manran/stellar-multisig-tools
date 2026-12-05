@@ -5,7 +5,7 @@ import {
   fixedStellarDeploymentNetwork,
   parseStellarDeploymentNetwork,
   resolveDeploymentNetwork,
-} from '../../../../packages/stellar-core/src/deploymentNetwork.js';
+} from '@multisig-tools/stellar-core/deploymentNetwork.js';
 
 test('deployment network policy defaults safely to Mainnet and keeps dual explicit', () => {
   assert.equal(parseStellarDeploymentNetwork(undefined), 'public');

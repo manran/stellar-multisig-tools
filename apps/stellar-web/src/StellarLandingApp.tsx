@@ -1,92 +1,193 @@
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
-import { ArrowRight, CheckCircle2, Inbox, KeyRound, Send, ShieldCheck, UsersRound, Vault } from 'lucide-react';
+import { ArrowRight, Bot, CheckCircle2, Inbox, KeyRound, RotateCcw, Send, ShieldCheck, UsersRound, Vault } from 'lucide-react';
+import { ActionButton } from './MultiSigUi';
 import StellarFooter from './StellarFooter';
 import StellarHeader from './StellarHeader';
 import { useStellarWallet } from './StellarWalletContext';
 import { landingDemoScenarioForCycle } from './stellar/landingDemo';
 import { isWalletUserRejected } from './stellar/walletKit';
-import { stellarHref } from './workspaceNavigation';
+import { navigateWorkspace, stellarHref } from './workspaceNavigation';
 
-function TreasuryApprovalDemo() {
+function InteractiveTreasuryApproval() {
   const [cycle, setCycle] = useState(0);
   const [sequenceSeed] = useState(() => Math.floor(Math.random() * 0x1_0000_0000));
+  const [signedNames, setSignedNames] = useState<string[]>([]);
+  const [submitted, setSubmitted] = useState(false);
   const scenario = landingDemoScenarioForCycle(cycle, sequenceSeed);
+  const required = 2;
+  const quorumReached = signedNames.length >= required;
+  const progressPercent = submitted ? 100 : Math.min(100, Math.round((signedNames.length / required) * 84));
+
+  function toggleSigner(name: string) {
+    if (submitted) return;
+    setSignedNames((current) => {
+      if (current.includes(name)) return current.filter((item) => item !== name);
+      if (current.length >= required) return current;
+      return [...current, name];
+    });
+  }
+
+  function resetScenario(advance = false) {
+    setSignedNames([]);
+    setSubmitted(false);
+    if (advance) setCycle((value) => value + 1);
+  }
+
+  const chipLabel = submitted
+    ? 'Submitted'
+    : quorumReached
+      ? `${signedNames.length} of ${required} · Ready`
+      : `${signedNames.length} of ${required} signed`;
 
   return (
-    <div className="landing-demo relative" aria-label="Animated example 2-of-3 treasury approval flow">
-      <div
-        className="landing-demo-cycle rounded-[1.75rem] border border-black/10 bg-white p-5 shadow-xl shadow-black/[0.04] dark:border-white/10 dark:bg-[#111] sm:p-6"
-        onAnimationIteration={(event) => {
-          if (event.target !== event.currentTarget) return;
-          setCycle((value) => value + 1);
-        }}
-      >
-        <div className="flex items-center justify-between gap-4 border-b border-black/10 pb-4 dark:border-white/10">
-          <div className="min-w-0">
-            <div className="text-xs font-bold uppercase tracking-wider text-neutral-400">Treasury</div>
-            <div className="landing-demo-scenario-swap mt-1 min-h-6 truncate font-bold">{scenario.treasury}</div>
-          </div>
-          <span className="relative inline-flex h-7 min-w-[7.5rem] items-center justify-center overflow-hidden rounded-full bg-emerald-500/10 px-3 text-center text-xs font-bold text-emerald-700 dark:text-emerald-300">
-            <span className="landing-demo-stage landing-demo-stage-zero">0 of 2</span>
-            <span className="landing-demo-stage landing-demo-stage-one">1 of 2</span>
-            <span className="landing-demo-stage landing-demo-stage-ready">2 of 2 · Ready</span>
-            <span className="landing-demo-stage landing-demo-stage-submitted">Submitted</span>
-          </span>
+    <div className="mst-interactive-demo" aria-label="Interactive 2-of-3 treasury approval walkthrough">
+      <div className="mst-interactive-demo__head">
+        <div className="min-w-0">
+          <div className="text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Interactive walkthrough</div>
+          <div className="mt-1 truncate font-bold text-[var(--color-ink)]">{scenario.treasury}</div>
         </div>
+        <span className="mst-interactive-demo__chip" data-ready={quorumReached || submitted ? 'true' : 'false'}>
+          {submitted && <CheckCircle2 className="h-3.5 w-3.5" />}
+          {chipLabel}
+        </span>
+      </div>
 
-        <div className="landing-demo-scenario-swap py-5">
-          <div className="text-sm text-neutral-500 dark:text-neutral-400">Payment proposal</div>
-          <div className="mt-1 flex items-end justify-between gap-4">
-            <div className="whitespace-nowrap text-3xl font-bold tracking-tight">{scenario.amount} {scenario.asset}</div>
-            <Send className="mb-1 h-5 w-5 shrink-0 text-neutral-400" />
-          </div>
-          <div className="mt-2 truncate text-sm text-neutral-500 dark:text-neutral-400">To {scenario.destination}</div>
+      <div className="mst-interactive-demo__body">
+        <div className="text-xs font-semibold text-[var(--color-muted)]">Payment proposal · simulated</div>
+        <div className="mt-1 flex items-end justify-between gap-4">
+          <div className="mst-interactive-demo__amount whitespace-nowrap">{scenario.amount} {scenario.asset}</div>
+          <Send className="mb-1 h-5 w-5 shrink-0 text-[var(--color-muted)]" />
         </div>
+        <div className="mt-1.5 truncate text-sm text-[var(--color-ink-2)]">To {scenario.destination}</div>
+      </div>
 
-        <div className="space-y-2 border-t border-black/10 pt-4 dark:border-white/10">
-          {scenario.signers.map((name, index) => {
-            const signedOrder = scenario.signedIndexes.indexOf(index);
-            const stateClass = signedOrder === 0
-              ? 'landing-demo-first-check'
-              : signedOrder === 1
-                ? 'landing-demo-second-check'
-                : '';
-            return (
-              <div key={name} className="flex items-center justify-between rounded-xl bg-black/[0.025] px-3.5 py-3 text-sm dark:bg-white/[0.04]">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/5 text-xs font-bold dark:bg-white/10">{name[0]}</span>
-                  <span className="font-semibold">{name}</span>
-                </div>
-                {stateClass ? (
-                  <span className="relative inline-block h-5 min-w-[4.75rem] text-right">
-                    <span className={`landing-demo-waiting ${stateClass}`}>Waiting</span>
-                    <span className={`landing-demo-signed ${stateClass}`}>
-                      <CheckCircle2 className="mr-1 inline h-4 w-4" />Signed
-                    </span>
-                  </span>
-                ) : (
-                  <span className="text-neutral-400">Waiting</span>
-                )}
-              </div>
-            );
-          })}
-        </div>
+      <div className="mst-interactive-demo__signers">
+        {scenario.signers.map((name) => {
+          const signed = signedNames.includes(name);
+          const disabled = submitted || (!signed && quorumReached);
+          return (
+            <button
+              key={name}
+              type="button"
+              disabled={disabled}
+              data-signed={signed ? 'true' : 'false'}
+              onClick={() => toggleSigner(name)}
+              className="mst-interactive-signer"
+            >
+              <span className="flex items-center gap-2.5">
+                <span className="mst-interactive-signer__avatar">{name[0]}</span>
+                <span className="font-semibold">{name}</span>
+              </span>
+              <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${signed ? 'text-[var(--color-success)]' : disabled ? 'text-[var(--color-muted)]' : 'text-[var(--color-action)]'}`}>
+                {signed ? <><CheckCircle2 className="h-4 w-4" />Signed</> : disabled ? 'Not needed' : `Sign as ${name}`}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-        <div className="mt-5">
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-400">
-            <span>Prepared</span>
-            <span className="landing-demo-ready-label text-emerald-700 dark:text-emerald-300">Quorum reached</span>
-            <span>Stellar</span>
+      <div className="mst-tally-meter">
+        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--color-muted)]">
+          <span>Prepared</span>
+          <span className={quorumReached ? 'text-[var(--color-success)]' : ''}>Quorum matched</span>
+          <span className={submitted ? 'text-[var(--color-success)]' : ''}>Stellar</span>
+        </div>
+        <div className="mst-tally-meter__track">
+          <div className="mst-tally-meter__fill" style={{ width: `${progressPercent}%` }} />
+        </div>
+        <div className="mst-tally-meter__actions">
+          {!submitted ? (
+            <ActionButton
+              size="sm"
+              disabled={!quorumReached}
+              onClick={() => setSubmitted(true)}
+            >
+              <Send className="h-3.5 w-3.5" />
+              {quorumReached ? 'Submit to Stellar' : `Collect ${required - signedNames.length} more signature${required - signedNames.length === 1 ? '' : 's'}`}
+            </ActionButton>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-success)]">
+              <CheckCircle2 className="h-4 w-4" />Submitted to Stellar (simulated)
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => resetScenario(submitted)}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            {submitted ? 'Next example' : 'Reset'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HumanAndAgentProof() {
+  const [tab, setTab] = useState<'human' | 'agent'>('human');
+  return (
+    <div className="mst-landing-proof">
+      <div className="mst-proof-panel">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--color-muted)]">Readable proposal</span>
+          <span className="mst-tabular text-xs font-semibold text-[var(--color-success)]">2 of 3 approvals</span>
+        </div>
+        <div className="mt-4 text-lg font-bold text-[var(--color-ink)]">Send 25,000 USDC to Acme Operations</div>
+        <p className="mt-2 text-sm leading-6 text-[var(--color-ink-2)]">
+          Signers inspect the exact recipient, asset, memo, and on-chain signing threshold before adding a wallet signature. Final submission remains a separate, explicit step.
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--color-rule)] pt-4 text-xs">
+          <div>
+            <div className="text-[var(--color-muted)]">Signing rule</div>
+            <div className="mst-tabular mt-1 font-semibold text-[var(--color-ink)]">Medium threshold · 2 of 3</div>
           </div>
-          <div className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
-            <div className="landing-demo-progress absolute inset-y-0 left-0 rounded-full bg-emerald-500" />
-            <span className="landing-demo-pulse absolute top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-emerald-500 shadow-[0_0_0_5px_rgba(16,185,129,0.12)]" />
-          </div>
-          <div className="landing-demo-submitted mt-3 flex items-center justify-end gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-            <CheckCircle2 className="h-4 w-4" />Submitted to Stellar
+          <div>
+            <div className="text-[var(--color-muted)]">Execution boundary</div>
+            <div className="mt-1 font-semibold text-[var(--color-ink)]">Sign ≠ Submit</div>
           </div>
         </div>
+      </div>
+
+      <div className="mst-proof-panel mst-proof-panel--code">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div role="tablist" aria-label="Evidence view" className="mst-proof-tabs">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'human'}
+              onClick={() => setTab('human')}
+              className="mst-proof-tab"
+            >
+              Human signers
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'agent'}
+              onClick={() => setTab('agent')}
+              className="mst-proof-tab"
+            >
+              <Bot className="mr-1 inline h-3.5 w-3.5" />Agents & CLI
+            </button>
+          </div>
+          <span className="font-mono text-xs opacity-70">One Request core</span>
+        </div>
+        {tab === 'human' ? (
+          <pre className="mst-proof-code">{`Source      GDX4…9K2P  (Operations Treasury)
+Operation   Payment · 25,000.00 USDC
+Recipient   GACM…4R8Q  (Acme Operations)
+Policy      live Horizon check · 2 of 3 required
+Evidence    exact XDR hash + verifiable signatures`}</pre>
+        ) : (
+          <pre className="mst-proof-code">{`POST https://api.multisig.tools/stellar/request
+Authorization: Bearer msa_...   # scoped API actor, no key custody
+Idempotency-Key: inv-2026-12-05
+
+{ "network": "public", "xdr": "AAAAAgAAA..." }
+# Agents propose or contribute; humans keep final Submit control.`}</pre>
+        )}
       </div>
     </div>
   );
@@ -97,15 +198,15 @@ export default function StellarLandingApp() {
   const workspaceHref = stellarHref('');
   const effectiveNetwork = sessionNetwork ?? 'public';
 
-  async function openPrivateDestination(event: MouseEvent<HTMLAnchorElement>, href: string) {
+  async function openPrivateDestination(event: MouseEvent<HTMLAnchorElement>, path: string) {
     if (privateUnlocked) return;
     event.preventDefault();
     if (authBusy) return;
     try {
       await unlock();
-      window.location.assign(href);
+      navigateWorkspace(path);
     } catch (cause) {
-      if (!isWalletUserRejected(cause)) window.location.assign(href);
+      if (!isWalletUserRejected(cause)) navigateWorkspace(path);
     }
   }
 
@@ -121,29 +222,31 @@ export default function StellarLandingApp() {
             <p className="mst-lede mt-6">Create Stellar treasuries, prepare exact transactions, collect the approvals they require, and submit only when the on-chain signing rules are satisfied.</p>
 
             <div className="mst-actions">
-              <a href={workspaceHref} onClick={(event) => void openPrivateDestination(event, workspaceHref)} className="mst-action-primary">
+              <a href={workspaceHref} onClick={(event) => void openPrivateDestination(event, '')} className="mst-action-primary">
                 {authBusy ? 'Confirm in wallet…' : 'Open workspace'}<ArrowRight className="h-4 w-4" />
               </a>
               <a href={stellarHref('/demo')} className="mst-action-secondary">Try live demo</a>
             </div>
 
             <div className="mst-trust-line">
-              <span><KeyRound className="h-4 w-4" />Keys stay in your wallet</span>
-              <span><ShieldCheck className="h-4 w-4" />Signing rules stay on Stellar</span>
+              <span><KeyRound className="h-4 w-4" />Browser & hardware wallets</span>
+              <span><ShieldCheck className="h-4 w-4" />On-chain Stellar quorum</span>
             </div>
           </div>
 
-          <TreasuryApprovalDemo />
+          <InteractiveTreasuryApproval />
         </section>
 
         <section className="mst-section">
           <div className="mst-section__inner">
             <header className="mst-section__intro">
-              <div className="mst-kicker">One transaction, one readable path</div>
-              <h2 className="mst-section__title">Shared authorization should stay understandable from preparation to submission.</h2>
+              <div className="mst-kicker">Evidence over spectacle</div>
+              <h2 className="mst-section__title">One shared authorization core for humans, wallets, and AI agents.</h2>
             </header>
 
-            <div className="mst-sequence" aria-label="How MultiSig Tools works">
+            <HumanAndAgentProof />
+
+            <div className="mst-sequence mt-10" aria-label="How MultiSig Tools works">
               {[
                 ['01', 'Create shared control', 'Choose who can sign and how many approvals the Stellar account requires.'],
                 ['02', 'Prepare the transaction', 'Build the payment or account-control change without moving funds yet.'],
@@ -160,51 +263,41 @@ export default function StellarLandingApp() {
           </div>
         </section>
 
-        <section className="mst-section">
-          <div className="mst-section__inner">
-            <header className="mst-section__intro">
-              <div className="mst-kicker">Start from your job</div>
-              <h2 className="mst-section__title">The workspace opens around what you need to do next.</h2>
-            </header>
-
-            <div className="mst-task-index">
-              <div className="mst-task-row">
-                <Inbox className="mst-task-link__icon h-5 w-5" />
-                <span className="mst-task-link__title">Review and sign</span>
-                <span className="mst-task-link__copy">Open transactions that need your signature or attention.</span>
-                <a href={stellarHref('/inbox')} onClick={(event) => void openPrivateDestination(event, stellarHref('/inbox'))} className="mst-task-row__action">Open Inbox<ArrowRight className="h-4 w-4" /></a>
-              </div>
-
-              <div className="mst-task-row">
-                <Vault className="mst-task-link__icon h-5 w-5" />
-                <span className="mst-task-link__title">Create or manage a treasury</span>
-                <span className="mst-task-link__copy">Set shared control, inspect current signers, and prepare treasury work.</span>
-                <a href={stellarHref('/treasury')} className="mst-task-row__action">Open Treasury<ArrowRight className="h-4 w-4" /></a>
-              </div>
-
-              <div className="mst-task-row">
-                <UsersRound className="mst-task-link__icon h-5 w-5" />
-                <span className="mst-task-link__title">See the full flow</span>
-                <span className="mst-task-link__copy">Walk through a multisig proposal without putting real assets at risk.</span>
-                <a href={stellarHref('/demo')} className="mst-task-row__action">Open demo<ArrowRight className="h-4 w-4" /></a>
-              </div>
-            </div>
-          </div>
-        </section>
-
         <section className="mst-section mst-trust-band">
           <div className="mst-section__inner mst-trust-layout">
             <div>
-              <div className="mst-kicker">Authority stays where it belongs</div>
-              <h2 className="mst-section__title">Your keys stay in your wallet.</h2>
+              <div className="mst-kicker">Direct wallet signing</div>
+              <h2 className="mst-section__title">Built for teams that sign together.</h2>
+              <div className="mst-history-note mt-6">
+                <strong>Why the linked-authority mark?</strong> Surviving Qin and Han tiger tallies — 虎符 — split authority between holders so a match was required before an order could move. MultiSig Tools brings that same clarity to Stellar multisig with modern cryptographic signatures.
+              </div>
             </div>
 
             <div className="mst-trust-copy">
-              <p>MultiSig Tools does not hold treasury assets or private keys. Account signing rules live on Stellar.</p>
+              <p>Every signature comes directly from a signer's own wallet or hardware device and is verified against live Stellar account rules.</p>
               <p>Private share links identify a transaction; they do not grant signing authority. Each signer can inspect the exact XDR before signing it.</p>
 
-              <div className="mst-history-note">
-                <strong>Why the linked-authority mark?</strong> Surviving Qin and Han tiger tallies — 虎符 — document an old authorization pattern: authority divided between holders, with a match required before an order could proceed. MultiSig Tools uses modern cryptographic signatures, not the ancient mechanism; the shared idea is that one holder alone need not be enough to act.
+              <div className="mst-task-index mt-6">
+                <div className="mst-task-row">
+                  <Inbox className="mst-task-link__icon h-5 w-5" />
+                  <span className="mst-task-link__title">Review and sign</span>
+                  <span className="mst-task-link__copy">Open proposals that need your signature or attention.</span>
+                  <a href={stellarHref('/inbox')} onClick={(event) => void openPrivateDestination(event, '/inbox')} className="mst-task-row__action">Open Inbox<ArrowRight className="h-4 w-4" /></a>
+                </div>
+
+                <div className="mst-task-row">
+                  <Vault className="mst-task-link__icon h-5 w-5" />
+                  <span className="mst-task-link__title">Create or manage a treasury</span>
+                  <span className="mst-task-link__copy">Set shared control, inspect current signers, and prepare treasury work.</span>
+                  <a href={stellarHref('/treasury')} className="mst-task-row__action">Open Treasury<ArrowRight className="h-4 w-4" /></a>
+                </div>
+
+                <div className="mst-task-row">
+                  <UsersRound className="mst-task-link__icon h-5 w-5" />
+                  <span className="mst-task-link__title">See the full flow</span>
+                  <span className="mst-task-link__copy">Walk through a multisig proposal without putting real assets at risk.</span>
+                  <a href={stellarHref('/demo')} className="mst-task-row__action">Open demo<ArrowRight className="h-4 w-4" /></a>
+                </div>
               </div>
             </div>
           </div>

@@ -1,15 +1,15 @@
-import { loadAccount, loadNetworkParameters } from '../../../../packages/stellar-core/src/horizon.js';
-import type { StellarNetworkParameters } from '../../../../packages/stellar-core/src/horizon.js';
-import type { ActivityCoordinationEvent } from '../../../../packages/stellar-core/src/activityTypes.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
-import type { InboxRequestSnapshot } from '../../../../packages/stellar-core/src/inboxPresentation.js';
-import { projectInboxViewerAction } from '../../../../packages/stellar-core/src/inboxPresentation.js';
-import type { SigningRequestSnapshot } from '../../../../packages/stellar-core/src/requestTypes.js';
+import { loadAccount, loadNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
+import type { StellarNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
+import type { ActivityCoordinationEvent } from '@multisig-tools/stellar-core/activityTypes.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import type { InboxRequestSnapshot } from '@multisig-tools/stellar-core/inboxPresentation.js';
+import { projectInboxViewerAction } from '@multisig-tools/stellar-core/inboxPresentation.js';
+import type { SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes.js';
 import { isValidSigningRequestId } from './requestLocator.js';
 import type { SigningRequestStore, StoredSigningRequest } from './requestStore.js';
 import { getSigningRequest } from './requestService.js';
 import { signerCanAccessTransaction, signerHasSignedTransaction } from './requestAccess.js';
-import { inspectTransactionXdr } from '../../../../packages/stellar-core/src/transactionXdr.js';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr.js';
 
 interface InboxOptions {
   now?: Date;

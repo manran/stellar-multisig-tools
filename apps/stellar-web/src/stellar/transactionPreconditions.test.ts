@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assessTransactionPreconditions } from '../../../../packages/stellar-core/src/transactionPreconditions.js';
-import type { StellarNetworkParameters } from '../../../../packages/stellar-core/src/horizon.js';
-import type { TransactionXdrInspection } from '../../../../packages/stellar-core/src/transactionXdr.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+import { assessTransactionPreconditions } from '@multisig-tools/stellar-core/transactionPreconditions.js';
+import type { StellarNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
+import type { TransactionXdrInspection } from '@multisig-tools/stellar-core/transactionXdr.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 
 const source = (overrides: Partial<StellarAccountSnapshot> = {}): StellarAccountSnapshot => ({
   accountId: 'G...',

@@ -25,7 +25,7 @@ import {
   type BoxAuditEvent,
   type TreasuryBoxMetadata,
   type TreasuryBoxRef,
-} from '../../../../packages/stellar-core/src/boxTypes.js';
+} from '@multisig-tools/stellar-core/boxTypes.js';
 
 class MemoryBoxStore implements BoxStore {
   metadata = new Map<string, TreasuryBoxMetadata>();

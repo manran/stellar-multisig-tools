@@ -10,22 +10,20 @@ import type { NetworkFallbackChoiceSource } from './MultiSigUi';
 import StellarWorkspaceShell from './StellarWorkspaceShell';
 import { useStellarWallet } from './StellarWalletContext';
 import { writeReviewHandoff } from './stellar/reviewHandoff';
-import { isValidStellarAccountId } from '../../../packages/stellar-core/src/horizon';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon';
 import { resolveStellarNetwork } from './stellar/networkPreference';
-import { inspectTransactionXdr } from '../../../packages/stellar-core/src/transactionXdr';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
-import type { ReusableTemplateSummary } from '../../../packages/stellar-core/src/reusableTemplate';
-import { privateSessionAddressHeaders } from '../../../packages/stellar-core/src/privateSessionTransport';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
+import type { ReusableTemplateSummary } from '@multisig-tools/stellar-core/reusableTemplate';
+import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
 import { navigateWorkspace, stellarHref, stellarHrefWithSearch } from './workspaceNavigation';
 import { parseTreasuryRoute } from './treasuryNavigation';
 import { isWalletUserRejected } from './stellar/walletKit';
 
 const ContractCallComposer = lazy(() => import('./ContractCallComposer'));
 
-function ChoiceRow({ href, icon, title, description, network, badge }: { href: string; icon: ReactNode; title: string; description: string; network: StellarNetwork | null; badge?: string }) {
-  const accentClass = network === 'testnet'
-    ? 'text-sky-700 dark:text-sky-300'
-    : 'text-emerald-700 dark:text-emerald-300';
+function ChoiceRow({ href, icon, title, description, badge }: { href: string; icon: ReactNode; title: string; description: string; network?: StellarNetwork | null; badge?: string }) {
+  const accentClass = 'text-[var(--color-action)]';
   return (
     <div className="mst-choice-row">
       <div className={'mst-choice-row__icon ' + accentClass}>{icon}</div>
@@ -109,9 +107,7 @@ function NewTransactionChoices() {
   const currentTemplates = templateScope && templateLoad?.scope === templateScope ? templateLoad : null;
   const templateLoading = Boolean(templateScope && (!currentTemplates || currentTemplates.status === 'loading'));
   const networkLabel = proposalNetwork === 'testnet' ? 'Testnet' : 'Mainnet';
-  const accentClass = proposalNetwork === 'testnet'
-    ? 'text-sky-700 dark:text-sky-300'
-    : 'text-emerald-700 dark:text-emerald-300';
+  const accentClass = 'text-[var(--color-action)]';
 
   useEffect(() => {
     setTemplateUnlockError('');
@@ -157,6 +153,13 @@ function NewTransactionChoices() {
       }
     }
   }
+
+  const orderedTemplates = currentTemplates?.status === 'ready'
+    ? [...currentTemplates.items].sort((left, right) =>
+      Number(proposalAccount && right.definition.source === proposalAccount)
+      - Number(proposalAccount && left.definition.source === proposalAccount),
+    )
+    : [];
 
   return (
     <main className="mst-workbench-page">
@@ -221,16 +224,16 @@ function NewTransactionChoices() {
 
           {templateUnlockError && <p role="alert" className="mt-3 text-sm text-[var(--color-danger)]">{templateUnlockError}</p>}
 
-          {currentTemplates?.status === 'ready' && currentTemplates.items.length === 0 && (
+          {currentTemplates?.status === 'ready' && orderedTemplates.length === 0 && (
             <div className="mt-3 border-y border-[var(--color-rule)] py-4 text-sm leading-6 text-[var(--color-ink-2)]">
               <p>No saved templates on {networkLabel} yet.</p>
               <p className="mt-1 text-[var(--color-muted)]">Start a payment, then choose Save as template to reuse its source account, recipients, assets, and signing window.</p>
             </div>
           )}
 
-          {currentTemplates?.status === 'ready' && currentTemplates.items.length > 0 && (
+          {currentTemplates?.status === 'ready' && orderedTemplates.length > 0 && (
             <div className="mst-work-list mst-compose-template-list">
-              {currentTemplates.items.map((template) => (
+              {orderedTemplates.map((template) => (
                 <div key={template.id} className="mst-work-row">
                   <div className="min-w-0">
                     <div className={'mst-work-row__meta ' + accentClass}>{template.kind === 'batch_payment' ? 'Batch payment' : 'Payment'}</div>

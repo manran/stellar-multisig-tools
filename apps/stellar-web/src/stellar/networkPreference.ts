@@ -1,5 +1,5 @@
-import { clientStellarDeploymentNetwork, resolveDeploymentNetwork } from '../../../../packages/stellar-core/src/deploymentNetwork.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import { clientStellarDeploymentNetwork, resolveDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 
 export function resolveStellarNetwork(
   explicitNetwork: string | null | undefined,

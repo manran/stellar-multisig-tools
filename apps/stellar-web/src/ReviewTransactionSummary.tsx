@@ -6,13 +6,13 @@ import PrivateCommitmentDisclosure from './PrivateCommitmentDisclosure';
 import { useStellarWallet } from './StellarWalletContext';
 import { summarizeAccountControlReview } from './stellar/accountControlReview';
 import { compactAssetIssuer, inspectedAssetIdentity } from './stellar/assetPresentation';
-import type { PrivateCommitmentDraft, PrivateCommitmentRecord } from '../../../packages/stellar-core/src/privateCommitment';
+import type { PrivateCommitmentDraft, PrivateCommitmentRecord } from '@multisig-tools/stellar-core/privateCommitment';
 import { projectTransactionSemantics } from './stellar/transactionSemantics';
 import type { PaymentSemanticFacts } from './stellar/transactionSemantics';
-import { stellarAmountToStroops, stroopsToStellarAmount } from '../../../packages/stellar-core/src/reserve';
-import type { TransactionXdrInspection } from '../../../packages/stellar-core/src/transactionXdr';
-import { hasSharedSigningControl } from '../../../packages/stellar-core/src/treasuryModel';
-import type { StellarAccountSnapshot } from '../../../packages/stellar-core/src/types';
+import { stellarAmountToStroops, stroopsToStellarAmount } from '@multisig-tools/stellar-core/reserve';
+import type { TransactionXdrInspection } from '@multisig-tools/stellar-core/transactionXdr';
+import { hasSharedSigningControl } from '@multisig-tools/stellar-core/treasuryModel';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types';
 import { cachedTreasuryName, loadSharedTreasuryNames } from './treasuryMetadataCache';
 import { treasuryDisplayLabel } from './treasuryDisplay';
 

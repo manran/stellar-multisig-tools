@@ -12,9 +12,9 @@ import {
   nativeToScVal,
   xdr,
 } from '@stellar/stellar-sdk/base';
-import { initializeSorobanGAccountAuthorizationWindow } from '../../../../packages/stellar-core/src/sorobanAuthorization.js';
-import { createSorobanIntent, materializeSorobanIntent } from '../../../../packages/stellar-core/src/sorobanIntent.js';
-import { emptySorobanEffectsSnapshot } from '../../../../packages/stellar-core/src/sorobanEffects.js';
+import { initializeSorobanGAccountAuthorizationWindow } from '@multisig-tools/stellar-core/sorobanAuthorization.js';
+import { createSorobanIntent, materializeSorobanIntent } from '@multisig-tools/stellar-core/sorobanIntent.js';
+import { emptySorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects.js';
 import { createImportedSorobanIntent } from './importedSorobanIntentService.js';
 import type { SorobanIntentStore, StoredSorobanIntent } from './sorobanIntentStore.js';
 

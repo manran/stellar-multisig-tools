@@ -1,3 +1,4 @@
+import { readStellarStylesheet } from './readStylesheet.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -9,10 +10,10 @@ function source(relativePath: string) {
 const ui = source('../MultiSigUi.tsx');
 const shell = source('../StellarWorkspaceShell.tsx');
 const tokens = source('../../tokens.css');
-const stylesheet = source('../index.css');
-const dashboard = source('../StellarDashboardApp.tsx');
+const stylesheet = readStellarStylesheet(import.meta.url);
+const dashboard = source('../StellarDashboardApp.tsx') + '\n' + source('./useWalletScopedInbox.ts');
 const inbox = source('../InboxApp.tsx');
-const request = source('../RequestApp.tsx');
+const request = source('../RequestApp.tsx') + '\n' + source('../RequestGateView.tsx') + '\n' + source('../RequestSubmissionPanel.tsx') + '\n' + source('../RequestAdvancedPanel.tsx');
 const intent = source('../SorobanIntentApp.tsx');
 const treasury = source('../TreasuryApp.tsx');
 const treasurySettings = source('../TreasuryBoxSettingsApp.tsx');
@@ -319,7 +320,7 @@ test('Human CTAs have semantic Action ownership without turning actions into sta
   assert.match(tokens, /--color-danger-ink:/);
   assert.match(stylesheet, /--color-action: var\(--color-info\)/);
   assert.match(accountSigningEntry, /<ActionButton type="submit"/);
-  assert.match(request, /<ActionButton variant="secondary" size="sm" onClick=\{\(\) => void copyXdr\(\)\}/);
+  assert.match(request, /<ActionButton variant="secondary" size="sm" onClick=\{onCopyXdr\}/);
 });
 
 test('Proposal signing and sharing use semantic actions', () => {

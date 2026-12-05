@@ -21,7 +21,7 @@ import {
   prepareEnforcedSorobanTransaction,
   simulateSorobanTransaction,
   stellarRpcUrl,
-} from '../../../../packages/stellar-core/src/sorobanRpc.js';
+} from '@multisig-tools/stellar-core/sorobanRpc.js';
 
 const CONTRACT_ID = 'CA3D5KRYM6CB7OWQ6TWYRR3Z4T7GNZLKERYNZGGA5SOAOPIFY6YQGAXE';
 

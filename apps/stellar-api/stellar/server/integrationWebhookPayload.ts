@@ -1,10 +1,10 @@
-import type { IntegrationSorobanJobProjection } from '../../../../packages/stellar-core/src/sorobanIntentApiTypes.js';
+import type { IntegrationSorobanJobProjection } from '@multisig-tools/stellar-core/sorobanIntentApiTypes.js';
 import type {
   SigningRequestSnapshot,
   SigningRequestStatus,
   SigningRequestStatusReason,
-} from '../../../../packages/stellar-core/src/requestTypes.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+} from '@multisig-tools/stellar-core/requestTypes.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import type { IntegrationOutboxRecord } from '../db/postgresIntegrationOutboxDispatch.js';
 import { projectIntegrationSorobanJob } from './integrationSorobanJobProjection.js';
 import type { IntegrationWebhookPayloadBuilder } from './integrationWebhookDispatcher.js';

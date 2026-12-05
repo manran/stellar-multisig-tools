@@ -14,8 +14,8 @@ import {
   classifyHumanNotificationHttpStatus,
   classifyHumanNotificationTransportFailure,
 } from './humanNotificationDeliveryPolicy.js';
-import { transactionSystemTypeLabel } from '../../../../packages/stellar-core/src/transactionPresentation.js';
-import { inspectTransactionXdr } from '../../../../packages/stellar-core/src/transactionXdr.js';
+import { transactionSystemTypeLabel } from '@multisig-tools/stellar-core/transactionPresentation.js';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr.js';
 import { buildSignatureRequestedEmail } from './humanNotificationEmail.js';
 import {
   ResendEmailTransportError,

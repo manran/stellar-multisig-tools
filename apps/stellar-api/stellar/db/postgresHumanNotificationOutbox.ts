@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 import type {
   SigningRequestNotificationSummary,
-} from '../../../../packages/stellar-core/src/requestTypes.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+} from '@multisig-tools/stellar-core/requestTypes.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import { coordinationPool, withPostgresTransaction } from './postgres.js';
 
 export type HumanNotificationEventType = 'signature_requested' | 'signature_reminder';

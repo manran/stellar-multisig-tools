@@ -1,3 +1,4 @@
+import { readStellarStylesheet } from './readStylesheet.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -16,7 +17,7 @@ const signingRoom = source('../SigningRoomApp.tsx');
 const accountSigningEntry = source('../AccountSigningEntryApp.tsx');
 const accountControl = source('../StellarAccountControl.tsx');
 const header = source('../StellarHeader.tsx');
-const stylesheet = source('../index.css');
+const stylesheet = readStellarStylesheet(import.meta.url);
 const request = source('../RequestApp.tsx');
 const receipt = source('../TransactionReceiptApp.tsx');
 const treasury = source('../TreasuryApp.tsx');

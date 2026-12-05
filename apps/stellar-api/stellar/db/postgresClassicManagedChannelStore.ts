@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import type {
   ClassicManagedChannelLeaseStore,
   StoredClassicManagedChannelLease,

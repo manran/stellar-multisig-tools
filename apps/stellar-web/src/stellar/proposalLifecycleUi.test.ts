@@ -1,12 +1,13 @@
+import { readStellarStylesheet } from './readStylesheet.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 
-const requestApi = readFileSync(new URL('../../../stellar-api/stellar/routes/request.ts', import.meta.url), 'utf8');
+const requestApi = ['request.ts', 'request/requestRouteContext.ts', 'request/requestGetHandler.ts', 'request/requestPostHandler.ts', 'request/requestMutationHandlers.ts'].map((f) => readFileSync(new URL('../../../stellar-api/stellar/routes/' + f, import.meta.url), 'utf8')).join('\n');
 const requestService = readFileSync(new URL('../../../stellar-api/stellar/server/requestService.ts', import.meta.url), 'utf8');
 const signingRoom = readFileSync(new URL('../SigningRoomApp.tsx', import.meta.url), 'utf8');
 const settings = readFileSync(new URL('../TreasuryBoxSettingsApp.tsx', import.meta.url), 'utf8');
-const requestUi = readFileSync(new URL('../RequestApp.tsx', import.meta.url), 'utf8');
+const requestUi = ['../RequestApp.tsx', '../RequestGateView.tsx', '../RequestSubmissionPanel.tsx', '../RequestAdvancedPanel.tsx'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n');
 const activityRetention = readFileSync(new URL('../ActivityRetentionNotice.tsx', import.meta.url), 'utf8');
 const signingGuidance = readFileSync(new URL('../SigningGuidance.tsx', import.meta.url), 'utf8');
 const addressIdentity = readFileSync(new URL('../AddressIdentity.tsx', import.meta.url), 'utf8');
@@ -20,9 +21,8 @@ const signerIdentityList = readFileSync(new URL('../SignerIdentityList.tsx', imp
 const inbox = readFileSync(new URL('../InboxApp.tsx', import.meta.url), 'utf8');
 const inboxApi = readFileSync(new URL('../../../stellar-api/stellar/routes/inbox.ts', import.meta.url), 'utf8');
 const requestInbox = readFileSync(new URL('../../../stellar-api/stellar/server/requestInbox.ts', import.meta.url), 'utf8');
-const dashboard = readFileSync(new URL('../StellarDashboardApp.tsx', import.meta.url), 'utf8');
+const dashboard = readFileSync(new URL('../StellarDashboardApp.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('./useWalletScopedInbox.ts', import.meta.url), 'utf8');
 const inboxPresentation = readFileSync(new URL('../../../../packages/stellar-core/src/inboxPresentation.ts', import.meta.url), 'utf8');
-const workspaceOnboarding = readFileSync(new URL('../WorkspaceModeOnboarding.tsx', import.meta.url), 'utf8');
 const landing = readFileSync(new URL('../StellarLandingApp.tsx', import.meta.url), 'utf8');
 const demoApp = readFileSync(new URL('../DemoTreasuryApp.tsx', import.meta.url), 'utf8');
 const multisigDesigner = readFileSync(new URL('../MultisigDesignerApp.tsx', import.meta.url), 'utf8');
@@ -42,7 +42,7 @@ const accountControl = readFileSync(new URL('../StellarAccountControl.tsx', impo
 const treasury = readFileSync(new URL('../TreasuryApp.tsx', import.meta.url), 'utf8');
 const treasuryPreferences = readFileSync(new URL('./treasuryPreferences.ts', import.meta.url), 'utf8');
 const walletContext = readFileSync(new URL('../StellarWalletContext.tsx', import.meta.url), 'utf8');
-const stellarCss = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
+const stellarCss = readStellarStylesheet(import.meta.url);
 const stellarTsconfig = readFileSync(new URL('../../../../tsconfig.stellar.json', import.meta.url), 'utf8');
 const productSemantics = readFileSync(new URL('../../../internal-docs/content/stellar/architecture/product-semantics.md', import.meta.url), 'utf8');
 const activityUi = readFileSync(new URL('../ActivityApp.tsx', import.meta.url), 'utf8');
@@ -266,7 +266,7 @@ test('Human Inbox separates Request status from the current signer next action',
   assert.match(inbox, /Needs me/);
   assert.match(inbox, /viewerAction/);
   assert.match(inbox, /Review & sign|inboxViewerActionPresentation/);
-  assert.match(inbox, /window\.matchMedia\('\(min-width: 1280px\)'\)/);
+  assert.match(inbox, /window\.matchMedia\('\(min-width: 1024px\)'\)/);
   assert.doesNotMatch(inbox, /xl:hidden sm:p-6[\s\S]{0,200}<DetailPane/);
   assert.match(dashboard, /action_counts/);
   assert.match(dashboard, /inboxActionCountPresentations/);
@@ -375,15 +375,16 @@ test('freeze point hands every post-review action to Request', () => {
 });
 
 test('known creator Activity access survives Review to Proposal navigation', () => {
+  const requestLocatorClient = readFileSync(new URL('./requestLocatorClient.ts', import.meta.url), 'utf8');
   assert.match(signingRoom, /activityBound: body\.access\?\.activityBound \?\? false/);
   assert.match(signingRoom, /requestActivityBound: request\.activityBound/);
-  assert.match(requestUi, /requestActivityBound\?: boolean/);
+  assert.match(requestLocatorClient, /requestActivityBound\?: boolean/);
   assert.match(requestUi, /useState\(navigation\.activityBound\)/);
 });
 
 
 test('retained Activity access never substitutes for active Request authority', () => {
-  const getBody = requestApi.match(/export async function GET\(request: Request\): Promise<Response> \{([\s\S]*?)\n\}\n\nexport async function POST/)?.[1] ?? '';
+  const getBody = readFileSync(new URL('../../../stellar-api/stellar/routes/request/requestGetHandler.ts', import.meta.url), 'utf8');
   assert.ok(getBody);
   assert.match(requestApi, /type RequestAuthorizationPurpose = 'active' \| 'history'/);
   assert.match(requestApi, /session && purpose === 'history'/);
@@ -649,7 +650,6 @@ test('Human collaboration surfaces use Proposal while Request stays technical', 
   assert.match(requestUi, /Anyone with this private link can view the active Proposal/);
   assert.match(inbox, /buttonLabel="Open Inbox"/);
   assert.doesNotMatch(inbox, /Unlock Inbox|Unlock to view proposals/);
-  assert.match(workspaceOnboarding, /review proposals waiting for you/);
   assert.match(landing, /Payment proposal/);
   assert.doesNotMatch(requestUi, /This wallet cannot open this request|Wallet and request are on different networks/);
   assert.doesNotMatch(inbox, /Unlock to view requests/);

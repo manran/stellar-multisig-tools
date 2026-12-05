@@ -1,5 +1,5 @@
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types.js';
-import { privateSessionAddressHeaders } from '../../../packages/stellar-core/src/privateSessionTransport.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport.js';
 
 const CACHE_PREFIX = 'multisig-tools.treasury-name.v2';
 const CACHE_TTL_MS = 5 * 60_000;

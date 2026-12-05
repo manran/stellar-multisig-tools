@@ -1,3 +1,4 @@
+import { readStellarStylesheet } from './readStylesheet.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -8,7 +9,7 @@ function source(relativePath: string) {
 
 test('workspace navigation prioritizes user work and keeps tools accessible', () => {
   const shell = source('../StellarWorkspaceShell.tsx');
-  const css = source('../index.css');
+  const css = readStellarStylesheet(import.meta.url);
   assert.doesNotMatch(shell, /WorkspaceModeOnboarding|getWorkspaceMode|resolveWorkspaceMode/);
   assert.match(shell, />Overview</);
   assert.match(shell, />Inbox</);
@@ -24,7 +25,7 @@ test('workspace navigation prioritizes user work and keeps tools accessible', ()
   assert.match(shell, /event.key === 'Escape'/);
   assert.match(shell, /openPrivateWorkspace/);
   assert.match(css, /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
-  assert.match(css, /\.mst-rail-desktop, \.mst-rail-tools, \.mst-rail-note \{ display: none; \}/);
+  assert.match(css, /\.mst-rail-desktop,\s*\.mst-rail-tools,\s*\.mst-rail-note\s*\{\s*display:\s*none;\s*\}/);
   assert.match(css, /\.mst-rail-tools \{[\s\S]*display: flex/);
   assert.doesNotMatch(shell, /Sign mode|Manage mode/);
 });
@@ -87,7 +88,7 @@ test('transaction lifetime uses one shared button-group primitive across Human c
 test('connected home switches to an actionable Dashboard without a first-use choice modal', () => {
   const home = source('../StellarHomeApp.tsx');
   const main = source('../main.tsx');
-  const dashboard = source('../StellarDashboardApp.tsx');
+  const dashboard = source('../StellarDashboardApp.tsx') + '\n' + source('./useWalletScopedInbox.ts');
   assert.match(home, /if \(sessionAddress\) return <StellarDashboardApp \/>/);
   assert.match(home, /fixedClientStellarDeploymentNetwork\(\) === 'testnet' \? <StellarTestnetLandingApp \/> : <StellarLandingApp \/>/);
   assert.match(main, /case 'home': Component = StellarHomeApp/);
@@ -105,14 +106,15 @@ test('connected home switches to an actionable Dashboard without a first-use cho
 
 test('Inbox and Dashboard surface source-free Soroban Intents in the same work queue', () => {
   const inbox = source('../InboxApp.tsx');
-  const dashboard = source('../StellarDashboardApp.tsx');
+  const dashboard = source('../StellarDashboardApp.tsx') + '\n' + source('./useWalletScopedInbox.ts');
   const intent = source('../SorobanIntentApp.tsx');
   const routes = source('../workspaceRoutes.ts');
 
   assert.match(inbox, /intents: InboxSorobanIntentSnapshot\[\]/);
   assert.match(inbox, /openIntentDetails/);
   assert.match(inbox, /navigateWorkspace\('\/a'/);
-  assert.match(inbox, /Soroban Intent/);
+  assert.match(inbox, /Contract authorization/);
+  assert.doesNotMatch(inbox, /text-violet|bg-violet/);
   assert.doesNotMatch(inbox, /transactionSourceAccount|openPreparationDetails/);
   assert.match(dashboard, /intentAttention/);
   assert.match(dashboard, /intentViewerActionPresentation/);
@@ -159,7 +161,7 @@ test('Activity shows Human coordination progress without turning email delivery 
 
 test('assigned signer view progress requires verified Human session and stays outside Activity retention', () => {
   const guidance = source('../SigningGuidance.tsx');
-  const requestApi = source('../../../stellar-api/stellar/routes/request.ts');
+  const requestApi = ['request.ts', 'request/requestRouteContext.ts', 'request/requestGetHandler.ts', 'request/requestPostHandler.ts', 'request/requestMutationHandlers.ts'].map((f) => source('../../../stellar-api/stellar/routes/' + f)).join('\n');
 
   assert.match(guidance, /assignment\?\.viewedAt/);
   assert.match(guidance, />\s*Viewed\s*</);
@@ -185,7 +187,7 @@ test('Inbox waiting rows reuse sender coordination without inventing signer orde
 
 test('Activity retention explains that the share link ends without implying the confirmed transaction disappears', () => {
   const notice = source('../ActivityRetentionNotice.tsx');
-  const request = source('../RequestApp.tsx');
+  const request = source('../RequestApp.tsx') + '\n' + source('../RequestSubmissionPanel.tsx') + '\n' + source('../RequestAdvancedPanel.tsx');
   assert.match(notice, /confirmed transaction remains recorded on Stellar/);
   assert.match(notice, /private share link stops showing proposal details/);
   assert.doesNotMatch(notice, /will close as soon as|Submission will close this private link/);
@@ -196,9 +198,9 @@ test('Activity retention explains that the share link ends without implying the 
 });
 
 test('external-service work keeps final execution out of signer UI', () => {
-  const request = source('../RequestApp.tsx');
+  const request = source('../RequestApp.tsx') + '\n' + source('../RequestSubmissionPanel.tsx') + '\n' + source('../RequestAdvancedPanel.tsx');
   const intent = source('../SorobanIntentApp.tsx');
-  const requestApi = source('../../../stellar-api/stellar/routes/request.ts');
+  const requestApi = ['request.ts', 'request/requestRouteContext.ts', 'request/requestGetHandler.ts', 'request/requestPostHandler.ts', 'request/requestMutationHandlers.ts'].map((f) => source('../../../stellar-api/stellar/routes/' + f)).join('\n');
   const intentApi = source('../../../stellar-api/stellar/routes/intent.ts');
 
   assert.match(request, /snapshot\.execution\?\.mode === 'external'/);
@@ -248,9 +250,9 @@ test('Testnet is a network-bound runtime while public Docs live on the dedicated
   assert.match(main, /isCanonicalStellarContentPath\(window\.location\.pathname\)/);
   assert.match(main, /window\.location\.replace\(canonicalContentRedirect\)/);
   assert.doesNotMatch(main, /DocsApp/);
-  assert.match(testnetLanding, /Testnet runtime/);
-  assert.match(testnetLanding, /Network stays fixed/);
-  assert.match(testnetLanding, /Product content stays canonical/);
+  assert.match(testnetLanding, /Stellar Testnet/);
+  assert.match(testnetLanding, /Dedicated Testnet sandbox/);
+  assert.match(testnetLanding, /Full workflow parity/);
   assert.match(testnetLanding, /href=\{STELLAR_PUBLIC_DOCS_BASE\}/);
   assert.match(testnetLanding, /STELLAR_PUBLIC_DOCS_BASE}\/developers/);
   assert.match(footer, /href=\{STELLAR_PUBLIC_DOCS_BASE\}/);

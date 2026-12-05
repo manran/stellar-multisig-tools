@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canonicalStellarPath } from '../../../web/src/workspaceNavigation.js';
+import { canonicalStellarPath } from '../../../stellar-web/src/workspaceNavigation.js';
 import {
   CANONICAL_STELLAR_ROUTES,
   isCanonicalStellarContentPath,
   isStellarWorkspaceHost,
   stellarActivityScopeForPath,
   stellarWorkspaceRouteForPath,
-} from '../../../web/src/workspaceRoutes.js';
+} from '../../../stellar-web/src/workspaceRoutes.js';
 
 const expectedCanonicalPaths = [
   '/',
@@ -15,6 +15,7 @@ const expectedCanonicalPaths = [
   '/inbox',
   '/new',
   '/new/payment',
+  '/new/proposer',
   '/new/create-account',
   '/new/batch',
   '/new/claimable',

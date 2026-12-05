@@ -1,5 +1,5 @@
-import type { SorobanIntentWorkActivityItem } from '../../../../packages/stellar-core/src/workActivityTypes.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import type { SorobanIntentWorkActivityItem } from '@multisig-tools/stellar-core/workActivityTypes.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import { projectSorobanIntentEvidence } from './sorobanIntentEvidence.js';
 import type { SorobanIntentStore, StoredSorobanIntent } from './sorobanIntentStore.js';
 

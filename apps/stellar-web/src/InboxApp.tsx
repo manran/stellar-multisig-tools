@@ -9,8 +9,8 @@ import { useStellarWallet } from './StellarWalletContext';
 import {
   inboxViewerActionNeedsAction,
   inboxViewerActionPresentation,
-} from '../../../packages/stellar-core/src/inboxPresentation';
-import type { InboxActionCounts, InboxRequestSnapshot } from '../../../packages/stellar-core/src/inboxPresentation';
+} from '@multisig-tools/stellar-core/inboxPresentation';
+import type { InboxActionCounts, InboxRequestSnapshot } from '@multisig-tools/stellar-core/inboxPresentation';
 import {
   describeInboxRequest,
   inboxDeadlineLabel,
@@ -18,11 +18,12 @@ import {
 } from './stellar/inboxRequestPresentation';
 import { inboxHasFailedSignerEmail, inboxSenderProgress } from './stellar/inboxSenderProgress';
 import { intentAuthorizationWindowLabel, intentViewerActionNeedsAction, intentViewerActionPresentation } from './stellar/sorobanIntentPresentation';
-import type { InboxSorobanIntentSnapshot } from '../../../packages/stellar-core/src/sorobanIntentApiTypes';
+import type { InboxSorobanIntentSnapshot } from '@multisig-tools/stellar-core/sorobanIntentApiTypes';
 import type { InboxRequestDescription } from './stellar/inboxRequestPresentation';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { navigateWorkspace, stellarHref } from './workspaceNavigation';
 import { isWalletUserRejected } from './stellar/walletKit';
+import { shortAddress } from './stellar/formatters';
 
 interface InboxResponse {
   address: string;
@@ -56,10 +57,6 @@ function openIntentDetails(intent: InboxSorobanIntentSnapshot) {
       returnLabel: 'Back to Inbox',
     },
   });
-}
-
-function shortAddress(address: string) {
-  return address.length <= 24 ? address : `${address.slice(0, 12)}…${address.slice(-9)}`;
 }
 
 function isCreatorWaitingForSigners(request: InboxRequestSnapshot, viewerAddress: string): boolean {
@@ -323,7 +320,7 @@ export default function InboxApp() {
 
   const selectedRequest = visibleRequests.find((request) => request.id === selectedId) ?? null;
   const selectedDescription = selectedRequest ? descriptions.get(selectedRequest.id) ?? null : null;
-  const signerLabel = (address: string) => labelFor(address, 'signer') || shortAddress(address);
+  const signerLabel = (address: string) => labelFor(address, 'signer') || shortAddress(address, 12, 9);
   return (
     <StellarWorkspaceShell active={view === 'needs' ? 'inbox' : view}>
       <main className="mst-workbench-page">
@@ -396,8 +393,8 @@ export default function InboxApp() {
                           <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400"><NetworkBadge network={intent.network} /><span>{intentAuthorizationWindowLabel(intent)}</span></div>
                         </div>
                         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                          <div className="min-w-0"><h2 className="text-lg font-bold">Soroban Intent</h2><p className="mt-1 text-sm leading-6 text-neutral-600 dark:text-neutral-300">{action.detail}</p><div className="mt-2 font-mono text-xs text-neutral-400">Created by {intent.creatorAddress ? shortAddress(intent.creatorAddress) : (intent.creatorActor?.label ?? intent.creatorActor?.id ?? 'external service')}</div></div>
-                          <span className="inline-flex shrink-0 items-center gap-2 self-start text-sm font-bold text-violet-700 dark:text-violet-300 sm:self-auto">{action.cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></span>
+                          <div className="min-w-0"><h2 className="text-lg font-bold">Contract authorization</h2><p className="mt-1 text-sm leading-6 text-[var(--color-ink-2)]">{action.detail}</p><div className="mt-2 font-mono text-xs text-[var(--color-muted)]">Created by {intent.creatorAddress ? shortAddress(intent.creatorAddress, 12, 9) : (intent.creatorActor?.label ?? intent.creatorActor?.id ?? 'external service')}</div></div>
+                          <span className="inline-flex shrink-0 items-center gap-2 self-start text-sm font-bold text-[var(--color-action)] sm:self-auto">{action.cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></span>
                         </div>
                       </button>
                     );
@@ -418,7 +415,7 @@ export default function InboxApp() {
                     const viewerAction = inboxViewerActionPresentation(request.viewerAction);
                     const urgentEmailFailure = failedEmail && !inboxViewerActionNeedsAction(request.viewerAction);
                     return (
-                      <button key={request.id} type="button" data-selected={selected ? 'true' : 'false'} aria-current={selected ? 'true' : undefined} onClick={() => { if (window.matchMedia('(min-width: 1280px)').matches) setSelectedId(request.id); else openRequestDetails(request, followUp); }} className="mst-inbox-item">
+                      <button key={request.id} type="button" data-selected={selected ? 'true' : 'false'} aria-current={selected ? 'true' : undefined} onClick={() => { if (window.matchMedia('(min-width: 1024px)').matches) setSelectedId(request.id); else openRequestDetails(request, followUp); }} className="mst-inbox-item">
                         <div className="mst-inbox-item__head">
                           <StatusBadge tone={urgentEmailFailure ? 'danger' : viewerAction.tone}>{urgentEmailFailure ? 'Follow-up needed' : viewerAction.label}</StatusBadge>
                           <span className="mst-inbox-item__deadline">{inboxDeadlineLabel(description.inspection)}</span>
@@ -433,7 +430,7 @@ export default function InboxApp() {
                         )}
                         {!followUp && <InboxAttentionCue request={request} viewerAddress={unlockedAddress} signerLabel={signerLabel} />}
                         <div className="mst-inbox-item__foot">
-                          <span className="truncate" title={description.source}>{sourceAlias || shortAddress(description.source)}</span>
+                          <span className="truncate" title={description.source}>{sourceAlias || shortAddress(description.source, 12, 9)}</span>
                           <span className="mst-inbox-item__open">{followUp ? 'Follow up' : inboxViewerActionPresentation(request.viewerAction).cta}<ArrowRight className="h-4 w-4 shrink-0" /></span>
                         </div>
                       </button>
@@ -442,7 +439,7 @@ export default function InboxApp() {
                 </div>
 
                 {selectedRequest && selectedDescription && (
-                  <div className="mst-inbox-detail hidden xl:block">
+                  <div className="mst-inbox-detail hidden lg:block">
                     <DetailPane
                       request={selectedRequest}
                       description={selectedDescription}

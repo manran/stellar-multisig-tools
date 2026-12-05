@@ -3,19 +3,16 @@ import type { FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, CircleAlert, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { ActionButton, NetworkBadge, WorkflowProgress } from './MultiSigUi';
 import { useStellarWallet } from './StellarWalletContext';
-import { privateSessionAddressHeaders } from '../../../packages/stellar-core/src/privateSessionTransport';
-import { isValidStellarTextMemo } from '../../../packages/stellar-core/src/memo';
-import type { ReusableTemplateSummary } from '../../../packages/stellar-core/src/reusableTemplate';
-import type { CreateSigningRequestResponse } from '../../../packages/stellar-core/src/requestTypes';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
+import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
+import { isValidStellarTextMemo } from '@multisig-tools/stellar-core/memo';
+import type { ReusableTemplateSummary } from '@multisig-tools/stellar-core/reusableTemplate';
+import type { CreateSigningRequestResponse } from '@multisig-tools/stellar-core/requestTypes';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { navigateWorkspace, stellarHref } from './workspaceNavigation';
 import { isWalletUserRejected } from './stellar/walletKit';
+import { shortAddress } from './stellar/formatters';
 
 interface Props { network: StellarNetwork }
-
-function shortAddress(address: string): string {
-  return address.length > 22 ? `${address.slice(0, 10)}…${address.slice(-8)}` : address;
-}
 
 function assetName(assetKey: string): string {
   return assetKey === 'native' ? 'XLM' : assetKey.split(':')[1] || assetKey;

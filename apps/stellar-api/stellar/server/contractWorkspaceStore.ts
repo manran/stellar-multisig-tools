@@ -1,5 +1,5 @@
-import type { SignerPrincipalRef } from '../../../../packages/stellar-core/src/agentAccessTypes.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import type { SignerPrincipalRef } from '@multisig-tools/stellar-core/agentAccessTypes.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 
 export interface StoredContractWorkspace {
   version: 1;

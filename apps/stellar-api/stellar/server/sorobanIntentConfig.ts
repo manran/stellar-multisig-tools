@@ -1,5 +1,5 @@
-import { isValidStellarAccountId } from '../../../../packages/stellar-core/src/horizon.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import { SorobanIntentPlanningError } from './sorobanIntentPlanningService.js';
 
 function environmentName(network: StellarNetwork): string {

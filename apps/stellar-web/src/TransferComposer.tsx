@@ -4,20 +4,21 @@ import { useAddressBook } from './AddressBookContext';
 import SigningAccountPicker from './SigningAccountPicker';
 import { useStellarWallet } from './StellarWalletContext';
 import { NetworkBadge, TransactionLifetimePicker, WorkflowProgress } from './MultiSigUi';
-import { AccountNotFoundError, isValidStellarAccountId, loadAccount, loadNetworkParameters } from '../../../packages/stellar-core/src/horizon';
+import { AccountNotFoundError, isValidStellarAccountId, loadAccount, loadNetworkParameters } from '@multisig-tools/stellar-core/horizon';
 import { appendBatchRecipientRow, batchRecipientRowsFromInput, batchRecipientRowsToInput, removeBatchRecipientRow } from './stellar/batchRecipientEditor';
 import type { BatchRecipientDraftRow } from './stellar/batchRecipientEditor';
-import { MAX_PRIVATE_NOTE_BYTES, normalizePrivateNote, privateNoteByteLength } from '../../../packages/stellar-core/src/privateNote';
-import { isValidStellarTextMemo, stellarTextMemoByteLength } from '../../../packages/stellar-core/src/memo';
+import { MAX_PRIVATE_NOTE_BYTES, normalizePrivateNote, privateNoteByteLength } from '@multisig-tools/stellar-core/privateNote';
+import { isValidStellarTextMemo, stellarTextMemoByteLength } from '@multisig-tools/stellar-core/memo';
 import { writeReviewHandoff } from './stellar/reviewHandoff';
-import { parseStructuredTransfers, validateTransferRows } from '../../../packages/stellar-core/src/structuredTransfers';
-import type { TransferIssue } from '../../../packages/stellar-core/src/structuredTransfers';
-import { buildTransferTransaction, transferDestinationIssues, transferFundingIssues } from '../../../packages/stellar-core/src/transferTransactions';
+import { parseStructuredTransfers, validateTransferRows } from '@multisig-tools/stellar-core/structuredTransfers';
+import type { TransferIssue } from '@multisig-tools/stellar-core/structuredTransfers';
+import { buildTransferTransaction, transferDestinationIssues, transferFundingIssues } from '@multisig-tools/stellar-core/transferTransactions';
 import { clearTransactionTemplateDraft, loadTransactionTemplateDraft, saveTransactionTemplateDraft } from './stellar/transactionTemplateDraft';
-import { getDefaultTransactionLifetime } from '../../../packages/stellar-core/src/transactionPreferences';
-import { hasSharedSigningControl } from '../../../packages/stellar-core/src/treasuryModel';
-import type { StellarAccountSnapshot, StellarNetwork } from '../../../packages/stellar-core/src/types';
+import { getDefaultTransactionLifetime } from '@multisig-tools/stellar-core/transactionPreferences';
+import { hasSharedSigningControl } from '@multisig-tools/stellar-core/treasuryModel';
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { navigateWorkspace, stellarHref } from './workspaceNavigation';
+import { initialSourceFromUrl } from './stellar/formatters';
 
 interface Props {
   network: StellarNetwork;
@@ -35,11 +36,6 @@ interface StoredDraft {
 function formatIssue(issue: TransferIssue, mode: 'batch' | 'multi_party'): string {
   if (!issue.line) return issue.message;
   return `${mode === 'batch' ? 'Recipient' : 'Line'} ${issue.line}: ${issue.message}`;
-}
-
-function initialSourceFromUrl() {
-  const value = new URLSearchParams(window.location.search).get('account')?.trim() ?? '';
-  return isValidStellarAccountId(value) ? value : '';
 }
 
 async function loadSources(ids: string[], network: StellarNetwork): Promise<Map<string, StellarAccountSnapshot>> {
@@ -220,7 +216,6 @@ export default function TransferComposer({ network, mode }: Props) {
       setBusy(false);
     }
   }
-
 
   const testnet = network === 'testnet';
 

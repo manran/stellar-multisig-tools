@@ -1,7 +1,7 @@
 import type {
   AgentAccessLevel,
   SignerPrincipalRef,
-} from '../../../../packages/stellar-core/src/agentAccessTypes.js';
+} from '@multisig-tools/stellar-core/agentAccessTypes.js';
 
 export interface StoredSignerAgentCredential {
   version: 1;

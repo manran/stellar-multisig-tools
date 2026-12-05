@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AccountNotFoundError } from '../../../../packages/stellar-core/src/horizon.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+import { AccountNotFoundError } from '@multisig-tools/stellar-core/horizon.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 import type {
   ClassicManagedChannelLeaseStore,
   StoredClassicManagedChannelLease,

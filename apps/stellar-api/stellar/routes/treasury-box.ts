@@ -22,9 +22,9 @@ import {
   semanticRateLimitKey,
 } from '../server/semanticRateLimit.js';
 import { canViewTreasuryActivity } from '../server/treasuryActivityAccess.js';
-import { AccountNotFoundError, isValidStellarAccountId, loadAccount } from '../../../../packages/stellar-core/src/horizon.js';
-import { privateSessionAddressFromRequest } from '../../../../packages/stellar-core/src/privateSessionTransport.js';
-import { loadAccountsForSigner } from '../../../../packages/stellar-core/src/signerAccounts.js';
+import { AccountNotFoundError, isValidStellarAccountId, loadAccount } from '@multisig-tools/stellar-core/horizon.js';
+import { privateSessionAddressFromRequest } from '@multisig-tools/stellar-core/privateSessionTransport.js';
+import { loadAccountsForSigner } from '@multisig-tools/stellar-core/signerAccounts.js';
 
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_BATCH_TREASURY_ACCOUNTS = 50;

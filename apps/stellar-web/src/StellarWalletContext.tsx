@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { fixedClientStellarDeploymentNetwork } from '../../../packages/stellar-core/src/deploymentNetwork';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
+import { fixedClientStellarDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { explicitNetworkFromSearch, resolveNetworklessWalletContext } from './stellar/networkContext';
 import {
   connectWalletIdentity,
@@ -18,6 +18,7 @@ import {
 import type { WalletIdentity, WalletNetworkSource } from './stellar/walletKit';
 import { getDefaultUnlockDuration } from './stellar/unlockPreferences';
 import type { UnlockDurationSeconds } from './stellar/unlockPreferences';
+import { errorMessage } from './stellar/errorMessage';
 export type { UnlockDurationSeconds } from './stellar/unlockPreferences';
 
 const STORAGE_KEY = 'multisig-tools.stellar.connected-wallet';
@@ -130,10 +131,6 @@ function storedAutoConnectSuppression() {
 function rememberAutoConnectSuppression(suppressed: boolean) {
   if (suppressed) sessionStorage.setItem(AUTO_CONNECT_SUPPRESSED_KEY, '1');
   else sessionStorage.removeItem(AUTO_CONNECT_SUPPRESSED_KEY);
-}
-
-function errorMessage(cause: unknown, fallback: string): string {
-  return walletActionErrorMessage(cause, fallback);
 }
 
 async function apiBody<T>(response: Response): Promise<T & { error?: string }> {

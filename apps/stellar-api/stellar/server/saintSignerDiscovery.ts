@@ -1,4 +1,4 @@
-import { isValidStellarAccountId } from '../../../../packages/stellar-core/src/horizon.js';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon.js';
 
 export interface SaintSignerDiscovery {
   source: 'saint';

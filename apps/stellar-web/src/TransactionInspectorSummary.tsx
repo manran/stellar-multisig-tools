@@ -1,14 +1,11 @@
 import { AlertTriangle, CheckCircle2, CircleAlert } from 'lucide-react';
-import type { TransactionReviewAuthorizationStatus } from '../../../packages/stellar-core/src/transactionReviewAnalysis';
-import type { TransactionXdrInspection } from '../../../packages/stellar-core/src/transactionXdr';
+import type { TransactionReviewAuthorizationStatus } from '@multisig-tools/stellar-core/transactionReviewAnalysis';
+import type { TransactionXdrInspection } from '@multisig-tools/stellar-core/transactionXdr';
+import { shortAddress } from './stellar/formatters';
 
 interface Props {
   inspection: TransactionXdrInspection;
   status: TransactionReviewAuthorizationStatus;
-}
-
-function shortKey(key: string) {
-  return key.length <= 24 ? key : `${key.slice(0, 12)}…${key.slice(-10)}`;
 }
 
 export default function TransactionInspectorSummary({ inspection, status }: Props) {
@@ -146,7 +143,7 @@ export default function TransactionInspectorSummary({ inspection, status }: Prop
                     <h3 className="font-semibold">{operation.title}</h3>
                   </div>
                   <div className="mt-2 break-words text-sm font-medium">{operation.summary}</div>
-                  <div className="mt-2 font-mono text-[11px] opacity-40" title={operation.sourceAccount}>Source {shortKey(operation.sourceAccount)}</div>
+                  <div className="mt-2 font-mono text-[11px] opacity-40" title={operation.sourceAccount}>Source {shortAddress(operation.sourceAccount)}</div>
                 </div>
                 <div className="w-fit rounded-full bg-black/5 px-3 py-1 text-xs font-semibold capitalize dark:bg-white/10">{operation.soroban ? `Envelope: ${operation.threshold}` : `${operation.threshold} auth`}</div>
               </div>

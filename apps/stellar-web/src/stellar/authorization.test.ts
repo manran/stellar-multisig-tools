@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { analyzeAccountAuthorization } from '../../../../packages/stellar-core/src/authorization.js';
-import { thresholdLevelForOperation } from '../../../../packages/stellar-core/src/operationThreshold.js';
-import { summarizeTransactionSources } from '../../../../packages/stellar-core/src/transactionRequirements.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+import { analyzeAccountAuthorization } from '@multisig-tools/stellar-core/authorization.js';
+import { thresholdLevelForOperation } from '@multisig-tools/stellar-core/operationThreshold.js';
+import { summarizeTransactionSources } from '@multisig-tools/stellar-core/transactionRequirements.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 
 const baseAccount: StellarAccountSnapshot = {
   accountId: 'GMASTER',

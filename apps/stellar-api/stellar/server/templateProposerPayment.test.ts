@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FeeBumpTransaction, Keypair, Networks, TransactionBuilder } from '@stellar/stellar-sdk/base';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 import type { ReusableTemplateStore, StoredReusableTemplateVersion } from './reusableTemplateStore.js';
 import { createReusableTemplate, listWalletTemplates, updateTemplateProposer, ReusableTemplateServiceError } from './reusableTemplateService.js';
 import { prepareTemplateProposerPayment } from './templateProposerPayment.js';

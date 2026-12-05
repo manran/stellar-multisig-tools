@@ -1,9 +1,9 @@
-import type { AgentAccessLevel } from '../../../../packages/stellar-core/src/agentAccessTypes.js';
+import type { AgentAccessLevel } from '@multisig-tools/stellar-core/agentAccessTypes.js';
 import type {
   AgentTaskAction,
   AgentTaskProjection,
-} from '../../../../packages/stellar-core/src/agentTaskTypes.js';
-import type { SigningRequestSnapshot } from '../../../../packages/stellar-core/src/requestTypes.js';
+} from '@multisig-tools/stellar-core/agentTaskTypes.js';
+import type { SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes.js';
 import type { SorobanIntentAuthorizationSnapshot } from './sorobanIntentAuthorizationService.js';
 import type {
   StoredSorobanIntent,

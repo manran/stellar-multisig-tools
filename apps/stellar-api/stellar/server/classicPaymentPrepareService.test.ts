@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FeeBumpTransaction, Keypair, Networks, TransactionBuilder } from '@stellar/stellar-sdk/base';
-import { AccountNotFoundError, type StellarNetworkParameters } from '../../../../packages/stellar-core/src/horizon.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
-import { ClassicPaymentPrepareError, prepareClassicPayment } from '../../../../packages/stellar-core/src/classicPaymentPrepare.js';
+import { AccountNotFoundError, type StellarNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
+import { ClassicPaymentPrepareError, prepareClassicPayment } from '@multisig-tools/stellar-core/classicPaymentPrepare.js';
 
 const SOURCE = Keypair.random().publicKey();
 const A = Keypair.random().publicKey();

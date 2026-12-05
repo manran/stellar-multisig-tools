@@ -1,9 +1,9 @@
 import { Claimant, Operation } from '@stellar/stellar-sdk/base';
-import type { PaymentAssetChoice } from '../../../../packages/stellar-core/src/paymentAsset.js';
-import { stellarAssetForChoice } from '../../../../packages/stellar-core/src/paymentAsset.js';
-import { assessPaymentSpendability, paymentSourceIssue } from '../../../../packages/stellar-core/src/paymentPreflight.js';
-import type { StellarNetworkParameters } from '../../../../packages/stellar-core/src/horizon.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+import type { PaymentAssetChoice } from '@multisig-tools/stellar-core/paymentAsset.js';
+import { stellarAssetForChoice } from '@multisig-tools/stellar-core/paymentAsset.js';
+import { assessPaymentSpendability, paymentSourceIssue } from '@multisig-tools/stellar-core/paymentPreflight.js';
+import type { StellarNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 
 export interface ClaimWindowOption {
   seconds: number;

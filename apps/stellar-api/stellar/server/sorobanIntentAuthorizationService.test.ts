@@ -12,11 +12,11 @@ import {
 import {
   initializeSorobanGAccountAuthorizationWindow,
   sorobanAuthorizationEntryPreimageXdr,
-} from '../../../../packages/stellar-core/src/sorobanAuthorization.js';
-import { createSorobanAuthorizationPlan, authorizationEntriesFromPlan } from '../../../../packages/stellar-core/src/sorobanAuthorizationPlan.js';
-import { emptySorobanEffectsSnapshot } from '../../../../packages/stellar-core/src/sorobanEffects.js';
-import { initializeSorobanContractAccountAuthorizationWindow } from '../../../../packages/stellar-core/src/sorobanCustomAuthorization.js';
-import { createSorobanIntent, materializeSorobanIntent } from '../../../../packages/stellar-core/src/sorobanIntent.js';
+} from '@multisig-tools/stellar-core/sorobanAuthorization.js';
+import { createSorobanAuthorizationPlan, authorizationEntriesFromPlan } from '@multisig-tools/stellar-core/sorobanAuthorizationPlan.js';
+import { emptySorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects.js';
+import { initializeSorobanContractAccountAuthorizationWindow } from '@multisig-tools/stellar-core/sorobanCustomAuthorization.js';
+import { createSorobanIntent, materializeSorobanIntent } from '@multisig-tools/stellar-core/sorobanIntent.js';
 import { createStoredSorobanIntent } from './sorobanIntentService.js';
 import {
   contributeSorobanIntentAuthorization,

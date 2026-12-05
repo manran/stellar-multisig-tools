@@ -1,8 +1,8 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { loadAccount } from '../../../../packages/stellar-core/src/horizon.js';
-import { analyzeEnvelopeSignatures } from '../../../../packages/stellar-core/src/signatureAnalysis.js';
-import type { StellarAccountSnapshot, StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
-import { inspectTransactionXdr } from '../../../../packages/stellar-core/src/transactionXdr.js';
+import { loadAccount } from '@multisig-tools/stellar-core/horizon.js';
+import { analyzeEnvelopeSignatures } from '@multisig-tools/stellar-core/signatureAnalysis.js';
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr.js';
 import type { StoredSigningRequest } from './requestStore.js';
 
 export type RequestAccountLoader = (

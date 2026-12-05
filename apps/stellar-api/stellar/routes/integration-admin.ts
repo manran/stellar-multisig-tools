@@ -28,7 +28,7 @@ import {
   assertDeploymentNetwork,
   DeploymentNetworkPolicyError,
 } from '../server/deploymentNetworkPolicy.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import { listRecentIntegrationWebhookDeliverySummaries } from '../db/postgresIntegrationWebhookDeliveryHistory.js';
 import { requeueIntegrationOutboxEvent } from '../db/postgresIntegrationOutboxDispatch.js';
 

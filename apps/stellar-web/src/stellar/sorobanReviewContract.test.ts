@@ -12,7 +12,7 @@ const authorization = source('../TransactionAuthorizationResults.tsx');
 const sorobanAuthorization = source('../SorobanAuthorizationResults.tsx');
 const sorobanPreparation = source('../SorobanAuthorizationPreparation.tsx');
 const sorobanIntentApp = source('../SorobanIntentApp.tsx');
-const requestApp = source('../RequestApp.tsx');
+const requestApp = source('../RequestApp.tsx') + '\n' + source('../RequestSubmissionPanel.tsx') + '\n' + source('../RequestAdvancedPanel.tsx');
 const reviewHandoff = source('./reviewHandoff.ts');
 const effectsDiffView = source('../SorobanEffectsDiffView.tsx');
 const sorobanAuthCore = source('../../../../packages/stellar-core/src/sorobanAuthorization.ts');
@@ -31,9 +31,9 @@ const intentEvidence = source('../../../stellar-api/stellar/server/sorobanIntent
 const intentPlanningService = source('../../../stellar-api/stellar/server/sorobanIntentPlanningService.ts');
 const viteConfig = source('../../vite.config.ts');
 const envExample = source('../../../../.env.example');
-const requestService = source('../../../stellar-api/stellar/server/requestService.ts');
+const requestService = source('../../../stellar-api/stellar/server/requestService.ts') + '\n' + source('../../../stellar-api/stellar/server/requestEvaluation.ts');
 const requestOriginService = source('../../../stellar-api/stellar/server/sorobanRequestOrigin.ts');
-const requestApi = source('../../../stellar-api/stellar/routes/request.ts');
+const requestApi = ['request.ts', 'request/requestRouteContext.ts', 'request/requestGetHandler.ts', 'request/requestPostHandler.ts', 'request/requestMutationHandlers.ts'].map((f) => source('../../../stellar-api/stellar/routes/' + f)).join('\n');
 const productSemantics = source('../../../internal-docs/content/stellar/architecture/product-semantics.md');
 const sorobanContract = source('../../../internal-docs/content/stellar/development/soroban-authorization.md');
 

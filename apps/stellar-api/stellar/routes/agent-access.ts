@@ -18,7 +18,7 @@ import {
   SemanticRateLimitError,
   semanticRateLimitKey,
 } from '../server/semanticRateLimit.js';
-import { privateSessionAddressFromRequest } from '../../../../packages/stellar-core/src/privateSessionTransport.js';
+import { privateSessionAddressFromRequest } from '@multisig-tools/stellar-core/privateSessionTransport.js';
 
 const MAX_BODY_BYTES = 16 * 1024;
 

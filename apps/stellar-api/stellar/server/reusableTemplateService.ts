@@ -1,14 +1,14 @@
 import { randomBytes } from 'node:crypto';
-import { isValidStellarAccountId, loadAccount } from '../../../../packages/stellar-core/src/horizon.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+import { isValidStellarAccountId, loadAccount } from '@multisig-tools/stellar-core/horizon.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 import type {
   ReusablePaymentTemplateDefinitionV1,
   ReusableTemplateKind,
   ReusableTemplateRef,
   ReusableTemplateSummary,
-} from '../../../../packages/stellar-core/src/reusableTemplate.js';
-import { isTransactionLifetimeSeconds } from '../../../../packages/stellar-core/src/transactionPreferences.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+} from '@multisig-tools/stellar-core/reusableTemplate.js';
+import { isTransactionLifetimeSeconds } from '@multisig-tools/stellar-core/transactionPreferences.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import type {
   ReusableTemplateStore,
   StoredReusableTemplateVersion,

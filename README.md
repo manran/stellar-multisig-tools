@@ -4,8 +4,7 @@ MultiSigTools is a Stellar shared-authorization operation base. Humans use `stel
 
 ## Current product model
 
-- **Sign** — Inbox is the workspace home, with `New / Inbox / Activity / Address Book` for Human transaction work.
-- **Manage** — Treasury is the workspace home, with `New / Treasury` for shared-account policy and Treasury operations.
+- **Workspace** — `Overview / Inbox / New proposal / Activity` for Human transaction work, with **Inbox** as the operational default and **Tools** (`Contracts / Treasuries / Contacts / Agent access`) subordinate in the rail.
 - **Contracts** — `/contracts` is the signer-owned workspace for saved Soroban contracts; saving a contract records work context, not authority.
 - **Signing Request** — the shared coordination object and `/request` resource under the public Stellar API used by Human and Agent clients.
 - **Signer Agent access** — one Stellar signer Principal (`network + G-address`) may delegate named `msa_...` credentials with cumulative `Read / Write / Sign` authority. The credential is an API actor, not a Stellar signer or private key.

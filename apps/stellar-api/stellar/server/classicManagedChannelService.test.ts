@@ -8,9 +8,9 @@ import {
   Operation,
   TransactionBuilder,
 } from '@stellar/stellar-sdk/base';
-import { AccountNotFoundError, TransactionSubmissionError } from '../../../../packages/stellar-core/src/horizon.js';
+import { AccountNotFoundError, TransactionSubmissionError } from '@multisig-tools/stellar-core/horizon.js';
 import { deriveClassicManagedChannel } from './classicManagedChannelConfig.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 import type {
   ClassicManagedChannelLeaseStore,
   StoredClassicManagedChannelLease,

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useCopyFeedback } from './stellar/useCopyFeedback';
 import { CheckCircle2, CircleAlert, LoaderCircle, Mail, Share2, WalletCards, X } from 'lucide-react';
 import AddressAliasEditor from './AddressAliasEditor';
 import AddressIdentity from './AddressIdentity';
@@ -9,14 +10,14 @@ import { cachedTreasuryNames, loadSharedTreasuryNames } from './treasuryMetadata
 import { treasuryDisplayLabel } from './treasuryDisplay';
 import { humanAuthorizationRequirement } from './stellar/authorizationPresentation';
 import { proposalWalletSigningState, weightedProposalRequirements } from './stellar/proposalAuthorizationPresentation';
-import type { SourceAnalysis } from '../../../packages/stellar-core/src/transactionReviewAnalysis';
-import type { TransactionAuthorizationStatus } from '../../../packages/stellar-core/src/transactionAuthorization';
+import type { SourceAnalysis } from '@multisig-tools/stellar-core/transactionReviewAnalysis';
+import type { TransactionAuthorizationStatus } from '@multisig-tools/stellar-core/transactionAuthorization';
 import type {
   SigningRequestAssignment,
   SigningRequestNotificationStatus,
   SigningRequestNotificationSummary,
-} from '../../../packages/stellar-core/src/requestTypes';
-import type { TransactionXdrInspection } from '../../../packages/stellar-core/src/transactionXdr';
+} from '@multisig-tools/stellar-core/requestTypes';
+import type { TransactionXdrInspection } from '@multisig-tools/stellar-core/transactionXdr';
 
 interface Props {
   inspection: TransactionXdrInspection;
@@ -67,7 +68,8 @@ export default function SigningGuidance({
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [shareLink, setShareLink] = useState('');
   const [shareError, setShareError] = useState('');
-  const [shareCopied, setShareCopied] = useState(false);
+  const { isCopied, copy: copyText } = useCopyFeedback(2000);
+  const shareCopied = isCopied('share');
   const [askBusy, setAskBusy] = useState('');
   const [inviteSelection, setInviteSelection] = useState<string[]>([]);
   const [inviteBusy, setInviteBusy] = useState(false);
@@ -161,17 +163,9 @@ export default function SigningGuidance({
       : `${exactSignaturesRemaining} more signatures are needed.`;
   const signedStateCopy = authorizationComplete ? 'Signed' : 'Signed · ' + remainingSignatureCopy;
 
-  useEffect(() => {
-    if (!shareCopied) return;
-    const timer = window.setTimeout(() => setShareCopied(false), 2_000);
-    return () => window.clearTimeout(timer);
-  }, [shareCopied]);
-
-  async function copyShareLink() {
-    if (!shareLink) return;
-    await navigator.clipboard.writeText(shareLink);
-    setShareCopied(true);
-  }
+  const copyShareLink = () => {
+    if (shareLink) void copyText(shareLink, 'share');
+  };
 
   async function askSigner(signerAddress: string) {
     if (!onAsk || !emailFor(signerAddress)) return;
@@ -357,7 +351,6 @@ export default function SigningGuidance({
     if (!onShare) return;
     setShareBusy(true);
     setShareError('');
-    setShareCopied(false);
     setShareModalOpen(true);
     try {
       const result = await onShare();

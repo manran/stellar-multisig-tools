@@ -1,10 +1,10 @@
-import type { MachineCallerProvenance } from '../../../../packages/stellar-core/src/coordinationActorTypes.js';
-import type { SorobanIntentIntegrationContext } from '../../../../packages/stellar-core/src/integrationTypes.js';
-import type { ExecutionPolicy } from '../../../../packages/stellar-core/src/executionPolicy.js';
-import { normalizePrivateNote } from '../../../../packages/stellar-core/src/privateNote.js';
-import type { PrivateNoteRevision } from '../../../../packages/stellar-core/src/privateNote.js';
-import type { SorobanAuthorizationPlan } from '../../../../packages/stellar-core/src/sorobanAuthorizationPlan.js';
-import type { SorobanIntent } from '../../../../packages/stellar-core/src/sorobanIntent.js';
+import type { MachineCallerProvenance } from '@multisig-tools/stellar-core/coordinationActorTypes.js';
+import type { SorobanIntentIntegrationContext } from '@multisig-tools/stellar-core/integrationTypes.js';
+import type { ExecutionPolicy } from '@multisig-tools/stellar-core/executionPolicy.js';
+import { normalizePrivateNote } from '@multisig-tools/stellar-core/privateNote.js';
+import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote.js';
+import type { SorobanAuthorizationPlan } from '@multisig-tools/stellar-core/sorobanAuthorizationPlan.js';
+import type { SorobanIntent } from '@multisig-tools/stellar-core/sorobanIntent.js';
 import { normalizeExternalReference } from './boxService.js';
 import { createSigningRequestId } from './requestLocator.js';
 import type { SorobanIntentStore, StoredSorobanIntent } from './sorobanIntentStore.js';

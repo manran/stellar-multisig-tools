@@ -9,9 +9,9 @@ import {
   TimeoutInfinite,
   TransactionBuilder,
 } from '@stellar/stellar-sdk/base';
-import type { ActivityCoordinationEvent, ActivityEvent } from '../../../../packages/stellar-core/src/activityTypes.js';
-import type { PrivateNoteRevision } from '../../../../packages/stellar-core/src/privateNote.js';
-import { inspectTransactionXdr } from '../../../../packages/stellar-core/src/transactionXdr.js';
+import type { ActivityCoordinationEvent, ActivityEvent } from '@multisig-tools/stellar-core/activityTypes.js';
+import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote.js';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr.js';
 import {
   getSignerActivityItemForRequest,
   listSignerActivity,

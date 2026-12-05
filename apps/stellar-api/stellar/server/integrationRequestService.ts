@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import type { Keypair } from '@stellar/stellar-sdk/base';
-import type { PrivateCommitmentRecord } from '../../../../packages/stellar-core/src/privateCommitment.js';
-import { loadNetworkParameters } from '../../../../packages/stellar-core/src/horizon.js';
-import { normalizeClassicPaymentInstruction, prepareClassicPayment, type ClassicPaymentInstruction } from '../../../../packages/stellar-core/src/classicPaymentPrepare.js';
-import type { SigningRequestSnapshot } from '../../../../packages/stellar-core/src/requestTypes.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
-import { inspectTransactionXdr } from '../../../../packages/stellar-core/src/transactionXdr.js';
+import type { PrivateCommitmentRecord } from '@multisig-tools/stellar-core/privateCommitment.js';
+import { loadNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
+import { normalizeClassicPaymentInstruction, prepareClassicPayment, type ClassicPaymentInstruction } from '@multisig-tools/stellar-core/classicPaymentPrepare.js';
+import type { SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr.js';
 import type { ConfiguredIntegrationCredential } from './integrationCredentialService.js';
 import { integrationCallerForCredential } from './integrationCredentialService.js';
 import {

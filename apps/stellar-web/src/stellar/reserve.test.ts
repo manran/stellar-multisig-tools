@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assessMultisigReserve, stellarAmountToStroops, stroopsToStellarAmount, stroopsToXlm, xlmToStroops } from '../../../../packages/stellar-core/src/reserve.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+import { assessMultisigReserve, stellarAmountToStroops, stroopsToStellarAmount, stroopsToXlm, xlmToStroops } from '@multisig-tools/stellar-core/reserve.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 
 const MASTER = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 

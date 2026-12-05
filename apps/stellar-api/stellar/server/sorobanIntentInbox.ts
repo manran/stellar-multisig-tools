@@ -1,6 +1,6 @@
-import type { InboxSorobanIntentSnapshot } from '../../../../packages/stellar-core/src/sorobanIntentApiTypes.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
-import { loadAccount, loadNetworkParameters } from '../../../../packages/stellar-core/src/horizon.js';
+import type { InboxSorobanIntentSnapshot } from '@multisig-tools/stellar-core/sorobanIntentApiTypes.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import { loadAccount, loadNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
 import { getSorobanIntentAuthorization } from './sorobanIntentAuthorizationService.js';
 import type {
   SorobanIntentStore,

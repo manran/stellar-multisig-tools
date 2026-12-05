@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isValidStellarTextMemo, stellarTextMemoByteLength } from '../../../../packages/stellar-core/src/memo.js';
+import { isValidStellarTextMemo, stellarTextMemoByteLength } from '@multisig-tools/stellar-core/memo.js';
 
 test('accepts an empty or 28-byte Stellar text memo', () => {
   assert.equal(isValidStellarTextMemo(''), true);
