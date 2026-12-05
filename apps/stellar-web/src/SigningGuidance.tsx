@@ -343,7 +343,7 @@ export default function SigningGuidance({
             {askBusy === signerAddress ? 'Sending…' : canRetryFailed ? 'Retry email' : canSendFirstEmailAsCreator ? 'Send email' : 'Remind'}
           </ActionButton>
         )}
-        {askError?.address === signerAddress && <span className="basis-full text-xs text-red-600 dark:text-red-400">{askError.message}</span>}
+        {askError?.address === signerAddress && <span className="basis-full text-xs text-[var(--color-danger)]">{askError.message}</span>}
       </div>
     );
   }
@@ -469,8 +469,8 @@ export default function SigningGuidance({
             </div>
 
             {walletAddress && !walletCanSign && !walletAlreadySigned && <div className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">This wallet is not an authorized signer for this Proposal. Choose another signer wallet, ask a saved Contact, or share the private link.</div>}
-            {walletError && <div className="mt-3 flex gap-2 text-sm text-red-600 dark:text-red-400"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />{walletError}</div>}
-            {shareError && <div className="mt-3 flex gap-2 text-sm text-red-600 dark:text-red-400"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />{shareError}</div>}
+            {walletError && <div className="mt-3 flex gap-2 text-sm text-[var(--color-danger)]"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />{walletError}</div>}
+            {shareError && <div className="mt-3 flex gap-2 text-sm text-[var(--color-danger)]"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />{shareError}</div>}
           </div>
         </div>
       )}
@@ -560,7 +560,7 @@ export default function SigningGuidance({
                               <AddressIdentity address={key} subjectType="signer" />
                               {!signed && !currentSigner && signerContactControl(key)}
                             </div>
-                            <span className={`shrink-0 text-xs font-semibold ${signed ? 'text-emerald-700 dark:text-emerald-300' : currentSigner ? 'text-amber-700 dark:text-amber-300' : 'text-neutral-400'}`}>{signed ? 'Signed' : currentSigner ? 'You can sign' : 'Can sign'}</span>
+                            <span className={`shrink-0 text-xs font-semibold ${signed ? 'text-[var(--color-success)]' : currentSigner ? 'text-[var(--color-warning)]' : 'text-[var(--color-muted)]'}`}>{signed ? 'Signed' : currentSigner ? 'You can sign' : 'Can sign'}</span>
                           </div>
                         );
                       })}

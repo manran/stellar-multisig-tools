@@ -393,7 +393,7 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
       </div>
     </div>
 
-    {error && <div role="alert" className="mt-4 border-y border-red-500/30 bg-red-500/[0.06] px-1 py-3 text-sm text-red-700 dark:text-red-300">{error}</div>}
+    {error && <div role="alert" className="mt-4 border-y border-[var(--color-danger)] bg-[var(--color-paper-2)] px-1 py-3 text-sm text-[var(--color-danger)]">{error}</div>}
 
     <div className="ia-wizard__stage">
       {step === 0 && <div className="max-w-3xl space-y-5">
@@ -404,11 +404,11 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-semibold">Service id
             <input value={serviceId} onChange={(event) => setServiceId(event.target.value)} placeholder="fednetwork" aria-invalid={attemptedStep === 0 && !serviceIdValid} aria-describedby={attemptedStep === 0 && !serviceIdValid ? "service-id-error" : undefined} className="ia-input mt-2 font-mono text-sm" />
-            {attemptedStep === 0 && !serviceIdValid && <span id="service-id-error" className="mt-1 block text-xs text-red-700 dark:text-red-300">Use 1–40 letters, digits or hyphens, beginning with a letter or digit.</span>}
+            {attemptedStep === 0 && !serviceIdValid && <span id="service-id-error" className="mt-1 block text-xs text-[var(--color-danger)]">Use 1–40 letters, digits or hyphens, beginning with a letter or digit.</span>}
           </label>
           <label className="text-sm font-semibold">Display name
             <input value={label} onChange={(event) => setLabel(event.target.value)} placeholder="FedNetwork" aria-invalid={attemptedStep === 0 && !labelValid} aria-describedby={attemptedStep === 0 && !labelValid ? "display-name-error" : undefined} className="ia-input mt-2 text-sm" />
-            {attemptedStep === 0 && !labelValid && <span id="display-name-error" className="mt-1 block text-xs text-red-700 dark:text-red-300">Enter a display name.</span>}
+            {attemptedStep === 0 && !labelValid && <span id="display-name-error" className="mt-1 block text-xs text-[var(--color-danger)]">Enter a display name.</span>}
           </label>
         </div>
         <div>
@@ -527,7 +527,7 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
           </div>
 
           {selectedMethodCount > 0 && sorobanManagedAvailable !== true && (
-            <p className="mt-3 text-sm text-amber-700 dark:text-amber-300">Managed Soroban execution is unavailable. Choose “Manage execution myself”, then add and select an executor for each contract.</p>
+            <p className="mt-3 text-sm text-[var(--color-warning)]">Managed Soroban execution is unavailable. Choose “Manage execution myself”, then add and select an executor for each contract.</p>
           )}
           {!manageExecution && ((classicManagedAvailable === false && treasuries.length > 0) || (selectedMethodCount > 0 && sorobanManagedAvailable !== true)
             ? <div className="mt-4 border-y border-amber-500/30 bg-amber-500/[0.06] px-1 py-3 text-sm text-amber-800 dark:text-amber-200">
@@ -602,7 +602,7 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
           </div>
           {webhookEnabled && <label className="mt-4 block text-sm font-semibold">Webhook URL
             <input value={webhookUrl} onChange={(event) => setWebhookUrl(event.target.value)} placeholder="https://example.com/webhooks/multisig-tools" aria-invalid={attemptedStep === 3 && !webhookValid} aria-describedby={attemptedStep === 3 && !webhookValid ? "webhook-url-error" : undefined} className="ia-input mt-2 font-mono text-sm" />
-            {attemptedStep === 3 && !webhookValid && <span id="webhook-url-error" className="mt-1 block text-xs text-red-700 dark:text-red-300">Webhook URL must use HTTPS.</span>}
+            {attemptedStep === 3 && !webhookValid && <span id="webhook-url-error" className="mt-1 block text-xs text-[var(--color-danger)]">Webhook URL must use HTTPS.</span>}
           </label>}
         </div>
       </div>}

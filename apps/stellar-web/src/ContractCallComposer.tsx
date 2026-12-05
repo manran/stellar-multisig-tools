@@ -233,7 +233,7 @@ export default function ContractCallComposer({ network }: Props) {
                 {loadingSpec ? 'Loading interface…' : loaded ? 'Reload interface' : contractValid && error ? 'Retry interface' : 'Load interface'}
               </button>
             </div>
-            {contractId && !contractValid && <p className="mt-2 text-sm text-red-700 dark:text-red-300">Enter a valid Stellar C... contract address.</p>}
+            {contractId && !contractValid && <p className="mt-2 text-sm text-[var(--color-danger)]">Enter a valid Stellar C... contract address.</p>}
           </div>
 
           {loaded && (
@@ -261,7 +261,7 @@ export default function ContractCallComposer({ network }: Props) {
                       ) : (
                         <input id={`contract-arg-${input.name}`} value={rawArgs[input.name] ?? ''} disabled={building} onChange={(event) => setRawArgs((current) => ({ ...current, [input.name]: event.target.value }))} placeholder={fieldPlaceholder(input)} spellCheck={false} className="mst-contract-control mt-2 w-full font-mono disabled:opacity-50" />
                       )}
-                      {invalidIntegerInputs.includes(input) && rawArgs[input.name] && <p role="alert" className="mt-1 text-sm text-red-700 dark:text-red-300">Enter a base-10 integer, without a decimal point.</p>}
+                      {invalidIntegerInputs.includes(input) && rawArgs[input.name] && <p role="alert" className="mt-1 text-sm text-[var(--color-danger)]">Enter a base-10 integer, without a decimal point.</p>}
                       {input.doc && <p className="mt-1.5 whitespace-pre-wrap text-xs leading-5 text-neutral-500 dark:text-neutral-400">Contract spec: {input.doc}</p>}
                       {input.kind === 'json' && <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">Enter structured JSON. MultiSigTools validates the complete value against the loaded Contract Spec before encoding it.</p>}
                       {(input.kind === 'bytes' || input.kind === 'bytesN') && <p className="mt-1.5 text-xs text-neutral-500 dark:text-neutral-400">Enter hexadecimal bytes; `0x` prefix is optional.</p>}

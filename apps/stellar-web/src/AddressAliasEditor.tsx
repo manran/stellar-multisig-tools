@@ -104,14 +104,14 @@ function ScopedAddressAliasEditor({
         {standaloneContact && currentLabel && (confirmRemoval ? (
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span>Remove this saved contact?</span>
-            <button type="button" disabled={busy} className="font-semibold text-red-700 dark:text-red-300" onClick={() => void remove()}>Confirm removal</button>
+            <button type="button" disabled={busy} className="font-semibold text-[var(--color-danger)]" onClick={() => void remove()}>Confirm removal</button>
             <button type="button" disabled={busy} className="font-semibold" onClick={() => setConfirmRemoval(false)}>Keep contact</button>
           </div>
         ) : (
           <button type="button" disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-neutral-600 hover:bg-black/5 dark:text-neutral-300 dark:hover:bg-white/10" onClick={() => setConfirmRemoval(true)}><Trash2 className="h-3.5 w-3.5" />Remove contact</button>
         ))}
         {allowNotificationEmail && showEmailPreview && currentEmail && <div className="mt-1 max-w-[240px] break-all text-[11px] text-neutral-400">{currentEmail}</div>}
-        {error && <div className="mt-1 max-w-[240px] text-xs text-red-700 dark:text-red-300">{error}</div>}
+        {error && <div className="mt-1 max-w-[240px] text-xs text-[var(--color-danger)]">{error}</div>}
       </div>
     );
   }
@@ -153,9 +153,9 @@ function ScopedAddressAliasEditor({
         </div>
         <button type="button" disabled={busy || !draft.trim()} onClick={save} className="rounded-lg p-2 text-emerald-700 hover:bg-emerald-500/10 disabled:opacity-40 dark:text-emerald-300" aria-label={allowNotificationEmail ? 'Save contact' : noteMode ? 'Save note' : 'Save name'}><Check className="h-4 w-4" /></button>
         <button type="button" disabled={busy} onClick={() => setEditing(false)} className="rounded-lg p-2 text-neutral-500 hover:bg-black/5 dark:hover:bg-white/10" aria-label={allowNotificationEmail ? 'Cancel contact editing' : noteMode ? 'Cancel note' : 'Cancel naming'}><X className="h-4 w-4" /></button>
-        {currentLabel && !standaloneContact && <button type="button" disabled={busy} onClick={() => void remove()} className="rounded-lg p-2 text-red-600 hover:bg-red-500/10 disabled:opacity-40" aria-label={allowNotificationEmail ? 'Remove contact' : noteMode ? 'Remove note' : 'Remove name'}><Trash2 className="h-4 w-4" /></button>}
+        {currentLabel && !standaloneContact && <button type="button" disabled={busy} onClick={() => void remove()} className="rounded-lg p-2 text-[var(--color-danger)] hover:bg-[var(--color-paper-2)] disabled:opacity-40" aria-label={allowNotificationEmail ? 'Remove contact' : noteMode ? 'Remove note' : 'Remove name'}><Trash2 className="h-4 w-4" /></button>}
       </div>
-      {error && <div className="mt-1.5 text-xs text-red-700 dark:text-red-300">{error}</div>}
+      {error && <div className="mt-1.5 text-xs text-[var(--color-danger)]">{error}</div>}
       <div className="mt-1 text-[11px] text-neutral-400">{allowNotificationEmail
         ? 'Private contact metadata only. Email never proves identity or signing authority.'
         : noteMode ? 'Personal note · private to you. It never changes the shared Treasury name.' : 'Private to your MultiSig Tools address book.'}</div>

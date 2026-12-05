@@ -86,7 +86,7 @@ async function loadHardwareWalletModules() {
   ];
 }
 
-const FALLBACK_WALLET_ICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#e1e8e4"/><rect x="8" y="12" width="24" height="17" rx="3" fill="none" stroke="#315b4c" stroke-width="2"/><path d="M25 18h7v6h-7z" fill="#315b4c"/></svg>');
+const FALLBACK_WALLET_ICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="gainsboro"/><rect x="8" y="12" width="24" height="17" rx="3" fill="none" stroke="darkslategray" stroke-width="2"/><path d="M25 18h7v6h-7z" fill="darkslategray"/></svg>');
 
 export function walletIconForCsp(icon: string): string {
   // Keep the current image policy. Other providers use a local generic icon.
