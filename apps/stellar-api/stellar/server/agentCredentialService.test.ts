@@ -13,7 +13,7 @@ import type {
   StoredAgentIdempotencyClaim,
   StoredSignerAgentCredential,
 } from './agentCredentialStore.js';
-import type { SignerPrincipalRef } from '../../../../packages/stellar-core/src/agentAccessTypes.js';
+import type { SignerPrincipalRef } from '@multisig-tools/stellar-core/agentAccessTypes.js';
 
 class MemoryAgentStore implements AgentCredentialStore {
   credentials = new Map<string, StoredSignerAgentCredential>();

@@ -1,5 +1,5 @@
-import { AccountNotFoundError, loadAccount, loadNetworkParameters } from '../../../../packages/stellar-core/src/horizon.js';
-import type { StellarAccountSnapshot, StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import { AccountNotFoundError, loadAccount, loadNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import {
   configuredClassicManagedChannelCreatorBalanceThresholds,
   effectiveClassicManagedChannelSoftLimit,

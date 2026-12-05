@@ -1,8 +1,8 @@
 import { BlobError, get, list, put } from './privateObjectStorage.js';
-import { AccountNotFoundError, isValidStellarAccountId, loadAccount } from '../../../../packages/stellar-core/src/horizon.js';
-import type { ActivityEvent, ActivityFactEvent } from '../../../../packages/stellar-core/src/activityTypes.js';
-import type { PrivateNoteRevision } from '../../../../packages/stellar-core/src/privateNote.js';
-import type { StellarAccountSnapshot, StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import { AccountNotFoundError, isValidStellarAccountId, loadAccount } from '@multisig-tools/stellar-core/horizon.js';
+import type { ActivityEvent, ActivityFactEvent } from '@multisig-tools/stellar-core/activityTypes.js';
+import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote.js';
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import { requestDiscoverySignerKeys, requestDiscoverySubjects } from './requestDiscovery.js';
 import { isValidSigningRequestId } from './requestLocator.js';
 import type {

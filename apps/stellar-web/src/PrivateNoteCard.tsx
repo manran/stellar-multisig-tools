@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Eye, EyeOff, FileText, LoaderCircle, LockKeyhole } from 'lucide-react';
-import { MAX_PRIVATE_NOTE_BYTES, privateNoteByteLength } from '../../../packages/stellar-core/src/privateNote';
-import type { PrivateNoteRevision } from '../../../packages/stellar-core/src/privateNote';
+import { MAX_PRIVATE_NOTE_BYTES, privateNoteByteLength } from '@multisig-tools/stellar-core/privateNote';
+import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote';
 
 interface Props {
   note: PrivateNoteRevision | null;

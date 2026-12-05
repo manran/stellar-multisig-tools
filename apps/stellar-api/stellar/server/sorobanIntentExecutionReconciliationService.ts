@@ -1,7 +1,7 @@
 import {
   loadTransactionByHash,
   type TransactionSubmissionResult,
-} from '../../../../packages/stellar-core/src/horizon.js';
+} from '@multisig-tools/stellar-core/horizon.js';
 import type {
   SorobanIntentStore,
   StoredSorobanIntentExecutionObservation,

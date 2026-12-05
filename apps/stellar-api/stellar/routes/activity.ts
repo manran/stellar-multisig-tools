@@ -28,9 +28,9 @@ import {
 import { canViewTreasuryActivity } from '../server/treasuryActivityAccess.js';
 import { listWorkActivityPage } from '../server/workActivity.js';
 import { noStoreJson } from '../server/httpResponse.js';
-import { AccountNotFoundError, isValidStellarAccountId, loadAccount } from '../../../../packages/stellar-core/src/horizon.js';
+import { AccountNotFoundError, isValidStellarAccountId, loadAccount } from '@multisig-tools/stellar-core/horizon.js';
 import { isValidSigningRequestId } from '../server/requestLocator.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 
 const signingRequestStore = runtimeSigningRequestStore();
 const sorobanIntentStore = runtimeSorobanIntentStore();

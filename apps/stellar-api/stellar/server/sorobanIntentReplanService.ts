@@ -1,5 +1,5 @@
 import { getSorobanIntentAuthorization, type SorobanIntentAuthorizationSnapshot } from './sorobanIntentAuthorizationService.js';
-import { compareSorobanEffects } from '../../../../packages/stellar-core/src/sorobanEffects.js';
+import { compareSorobanEffects } from '@multisig-tools/stellar-core/sorobanEffects.js';
 import { planSorobanIntentForStorage } from './sorobanIntentPlanningService.js';
 import {
   SorobanIntentStoreConflictError,

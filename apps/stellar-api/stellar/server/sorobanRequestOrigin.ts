@@ -1,5 +1,5 @@
-import type { SorobanRequestOrigin } from '../../../../packages/stellar-core/src/requestTypes.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import type { SorobanRequestOrigin } from '@multisig-tools/stellar-core/requestTypes.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import { isValidSigningRequestId } from './requestLocator.js';
 import type { SorobanIntentStore } from './sorobanIntentStore.js';
 

@@ -1,6 +1,6 @@
-import { inspectTransactionXdr } from '../../../../packages/stellar-core/src/transactionXdr.js';
-import type { TransactionXdrInspection } from '../../../../packages/stellar-core/src/transactionXdr.js';
-import type { StellarAccountSnapshot, StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr.js';
+import type { TransactionXdrInspection } from '@multisig-tools/stellar-core/transactionXdr.js';
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 
 export interface RequestDiscoverySubjects {
   sourceAccountIds: string[];

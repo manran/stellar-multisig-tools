@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import { coordinationPool } from './postgres.js';
 
 export type IntegrationWorkKind = 'classic_request' | 'soroban_intent';

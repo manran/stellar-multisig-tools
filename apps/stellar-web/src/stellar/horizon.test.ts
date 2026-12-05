@@ -6,7 +6,7 @@ import {
   loadTransactionByHash,
   submitTransactionXdr,
   TransactionSubmissionError,
-} from '../../../../packages/stellar-core/src/horizon.js';
+} from '@multisig-tools/stellar-core/horizon.js';
 
 const ACCOUNT = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 

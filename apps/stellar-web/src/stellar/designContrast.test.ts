@@ -1,9 +1,10 @@
+import { readStellarStylesheet } from './readStylesheet.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 const tokens = readFileSync(new URL('../../tokens.css', import.meta.url), 'utf8');
-const runtime = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
+const runtime = readStellarStylesheet(import.meta.url);
 const darkStart = tokens.indexOf('\n.dark {');
 assert.ok(darkStart > 0, 'Light and dark tokens must be present');
 

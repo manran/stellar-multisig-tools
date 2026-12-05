@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Account, Asset, Keypair, Networks, Operation, TransactionBuilder } from '@stellar/stellar-sdk';
-import type { SigningRequestSnapshot } from '../../../../packages/stellar-core/src/requestTypes.js';
+import type { SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes.js';
 import type {
   SigningRequestStore,
   StoredRequestAssignment,

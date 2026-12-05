@@ -9,8 +9,8 @@ import {
   type AgentAccessLevel,
   type SignerAgentCredentialSummary,
   type SignerPrincipalRef,
-} from '../../../packages/stellar-core/src/agentAccessTypes';
-import { privateSessionAddressHeaders } from '../../../packages/stellar-core/src/privateSessionTransport';
+} from '@multisig-tools/stellar-core/agentAccessTypes';
+import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
 
 const ACCESS_OPTIONS: readonly { value: AgentAccessLevel; title: string; detail: string }[] = [
   {

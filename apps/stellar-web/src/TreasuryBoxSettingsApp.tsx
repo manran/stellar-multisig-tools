@@ -12,8 +12,8 @@ import {
 } from 'lucide-react';
 import PrivateWorkspaceUnlock from './PrivateWorkspaceUnlock';
 import { PageHeader } from './MultiSigUi';
-import { STELLAR_PUBLIC_DOCS_BASE } from '../../../packages/stellar-core/src/apiOrigins';
-import { analyzeAccountAuthorization } from '../../../packages/stellar-core/src/authorization';
+import { STELLAR_PUBLIC_DOCS_BASE } from '@multisig-tools/stellar-core/apiOrigins';
+import { analyzeAccountAuthorization } from '@multisig-tools/stellar-core/authorization';
 import StellarWorkspaceShell from './StellarWorkspaceShell';
 import { useStellarWallet } from './StellarWalletContext';
 import {
@@ -21,12 +21,12 @@ import {
   type BoxAuditEvent,
   type TreasuryAuditKeySummary,
   type TreasuryBoxMetadata,
-} from '../../../packages/stellar-core/src/boxTypes';
-import { loadAccount } from '../../../packages/stellar-core/src/horizon';
-import { privateSessionAddressHeaders } from '../../../packages/stellar-core/src/privateSessionTransport';
-import { loadAccountsForSigner } from '../../../packages/stellar-core/src/signerAccounts';
-import { hasSharedSigningControl } from '../../../packages/stellar-core/src/treasuryModel';
-import type { StellarAccountSnapshot } from '../../../packages/stellar-core/src/types';
+} from '@multisig-tools/stellar-core/boxTypes';
+import { loadAccount } from '@multisig-tools/stellar-core/horizon';
+import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
+import { loadAccountsForSigner } from '@multisig-tools/stellar-core/signerAccounts';
+import { hasSharedSigningControl } from '@multisig-tools/stellar-core/treasuryModel';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types';
 import {
   parseTreasuryRoute,
   treasuryOverviewHref,

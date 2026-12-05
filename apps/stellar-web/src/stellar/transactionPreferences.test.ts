@@ -5,7 +5,7 @@ import {
   getDefaultTransactionLifetime,
   setDefaultTransactionLifetime,
   transactionLifetimeLabel,
-} from '../../../../packages/stellar-core/src/transactionPreferences.js';
+} from '@multisig-tools/stellar-core/transactionPreferences.js';
 
 function memoryStorage(initial: string | null = null) {
   let value = initial;

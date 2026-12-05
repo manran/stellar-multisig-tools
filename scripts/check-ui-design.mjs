@@ -14,7 +14,7 @@ let diff;
 try {
   diff = execFileSync('git', [
     'diff', '--no-ext-diff', '--unified=0', '--diff-filter=ACMR',
-    base + '...HEAD', '--', 'apps/stellar-web/src', 'apps/web/src',
+    base + '...HEAD', '--', 'apps/stellar-web/src',
   ], { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
 } catch (error) {
   console.error('Unable to compare UI changes with the PR base:', error.message);

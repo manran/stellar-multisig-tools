@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import { CircleAlert, KeyRound, LoaderCircle, Share2, ShieldCheck } from 'lucide-react';
 import { ActionButton } from './MultiSigUi';
 import { useStellarWallet } from './StellarWalletContext';
-import { loadAccount } from '../../../packages/stellar-core/src/horizon';
-import { analyzeSorobanGAccountAuthorization } from '../../../packages/stellar-core/src/sorobanAuthorization';
-import type { SorobanGAccountAuthorizationStatus } from '../../../packages/stellar-core/src/sorobanAuthorization';
-import { analyzeKnownSorobanContractAuthorization } from '../../../packages/stellar-core/src/sorobanContractAdapter';
-import type { KnownSorobanContractAuthorizationStatus } from '../../../packages/stellar-core/src/sorobanContractAdapter';
-import { privateSessionAddressHeaders } from '../../../packages/stellar-core/src/privateSessionTransport';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
+import { loadAccount } from '@multisig-tools/stellar-core/horizon';
+import { analyzeSorobanGAccountAuthorization } from '@multisig-tools/stellar-core/sorobanAuthorization';
+import type { SorobanGAccountAuthorizationStatus } from '@multisig-tools/stellar-core/sorobanAuthorization';
+import { analyzeKnownSorobanContractAuthorization } from '@multisig-tools/stellar-core/sorobanContractAdapter';
+import type { KnownSorobanContractAuthorizationStatus } from '@multisig-tools/stellar-core/sorobanContractAdapter';
+import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { navigateWorkspace } from './workspaceNavigation';
 
 export interface SorobanAuthorizationPreparationInput {

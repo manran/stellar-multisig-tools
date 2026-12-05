@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, LoaderCircle } from 'lucide-react';
 import { useAddressBook } from './AddressBookContext';
 import { useStellarWallet } from './StellarWalletContext';
-import { analyzeAccountAuthorization } from '../../../packages/stellar-core/src/authorization';
+import { analyzeAccountAuthorization } from '@multisig-tools/stellar-core/authorization';
 import { humanAuthorizationRequirement } from './stellar/authorizationPresentation';
-import { isValidStellarAccountId } from '../../../packages/stellar-core/src/horizon';
-import { loadAccountsForSigner, peekAccountsForSigner } from '../../../packages/stellar-core/src/signerAccounts';
-import { hasSharedSigningControl } from '../../../packages/stellar-core/src/treasuryModel';
-import type { StellarAccountSnapshot, StellarNetwork } from '../../../packages/stellar-core/src/types';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon';
+import { loadAccountsForSigner, peekAccountsForSigner } from '@multisig-tools/stellar-core/signerAccounts';
+import { hasSharedSigningControl } from '@multisig-tools/stellar-core/treasuryModel';
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { cachedTreasuryName } from './treasuryMetadataCache';
 
 function shortAddress(address: string) {

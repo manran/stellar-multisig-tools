@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
-import { isValidStellarAccountId } from '../../../../packages/stellar-core/src/horizon.js';
-import type { SorobanExecutorBinding, SorobanExecutionPolicy } from '../../../../packages/stellar-core/src/executionPolicy.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon.js';
+import type { SorobanExecutorBinding, SorobanExecutionPolicy } from '@multisig-tools/stellar-core/executionPolicy.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import { buildContractIntent } from './contractIntentService.js';
 import type { ConfiguredIntegrationCredential } from './integrationCredentialService.js';
 import { integrationCallerForCredential } from './integrationCredentialService.js';

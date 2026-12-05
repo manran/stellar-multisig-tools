@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
-import { normalizePrivateNote } from '../../../../packages/stellar-core/src/privateNote.js';
-import type { PrivateNoteRevision } from '../../../../packages/stellar-core/src/privateNote.js';
-import type { SigningRequestSnapshot } from '../../../../packages/stellar-core/src/requestTypes.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
-import { inspectTransactionXdr } from '../../../../packages/stellar-core/src/transactionXdr.js';
+import { normalizePrivateNote } from '@multisig-tools/stellar-core/privateNote.js';
+import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote.js';
+import type { SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr.js';
 import {
   agentActorForCredential,
   AgentCredentialServiceError,

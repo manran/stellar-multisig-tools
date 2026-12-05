@@ -17,7 +17,7 @@ import { projectClassicAgentTask } from '../server/agentTaskProjection.js';
 import { signerHasSignedTransaction } from '../server/requestAccess.js';
 import { listSorobanIntentInbox } from '../server/sorobanIntentInbox.js';
 import { noStoreJson } from '../server/httpResponse.js';
-import { summarizeInboxActions } from '../../../../packages/stellar-core/src/inboxPresentation.js';
+import { summarizeInboxActions } from '@multisig-tools/stellar-core/inboxPresentation.js';
 
 const signingRequestStore = runtimeSigningRequestStore();
 const sorobanIntentStore = runtimeSorobanIntentStore();

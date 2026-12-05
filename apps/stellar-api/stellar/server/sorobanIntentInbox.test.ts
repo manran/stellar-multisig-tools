@@ -7,10 +7,10 @@ import {
   nativeToScVal,
   xdr,
 } from '@stellar/stellar-sdk/base';
-import { initializeSorobanGAccountAuthorizationWindow } from '../../../../packages/stellar-core/src/sorobanAuthorization.js';
-import { createSorobanAuthorizationPlan } from '../../../../packages/stellar-core/src/sorobanAuthorizationPlan.js';
-import { emptySorobanEffectsSnapshot } from '../../../../packages/stellar-core/src/sorobanEffects.js';
-import { createSorobanIntent, materializeSorobanIntent } from '../../../../packages/stellar-core/src/sorobanIntent.js';
+import { initializeSorobanGAccountAuthorizationWindow } from '@multisig-tools/stellar-core/sorobanAuthorization.js';
+import { createSorobanAuthorizationPlan } from '@multisig-tools/stellar-core/sorobanAuthorizationPlan.js';
+import { emptySorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects.js';
+import { createSorobanIntent, materializeSorobanIntent } from '@multisig-tools/stellar-core/sorobanIntent.js';
 import { createStoredSorobanIntent } from './sorobanIntentService.js';
 import {
   listSorobanIntentInbox,

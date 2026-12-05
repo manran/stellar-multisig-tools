@@ -2,7 +2,7 @@ import StellarDashboardApp from './StellarDashboardApp';
 import StellarLandingApp from './StellarLandingApp';
 import StellarTestnetLandingApp from './StellarTestnetLandingApp';
 import { useStellarWallet } from './StellarWalletContext';
-import { fixedClientStellarDeploymentNetwork } from '../../../packages/stellar-core/src/deploymentNetwork';
+import { fixedClientStellarDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork';
 
 export default function StellarHomeApp() {
   const { sessionAddress } = useStellarWallet();

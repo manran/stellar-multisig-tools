@@ -15,19 +15,19 @@ import PrivateWorkspaceUnlock from './PrivateWorkspaceUnlock';
 import StellarWorkspaceShell from './StellarWorkspaceShell';
 import SorobanIntentActivityCard from './SorobanIntentActivityCard';
 import { useStellarWallet } from './StellarWalletContext';
-import { horizonTransactionUrl, isValidStellarAccountId } from '../../../packages/stellar-core/src/horizon';
+import { horizonTransactionUrl, isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon';
 import type {
   ActivityCoordinationEvent,
   ActivityRequestItem,
   ActivityResponse,
   ActivityTimelineEvent,
-} from '../../../packages/stellar-core/src/activityTypes';
-import type { WorkActivityItem, WorkActivityResponse } from '../../../packages/stellar-core/src/workActivityTypes';
-import { privateSessionAddressHeaders } from '../../../packages/stellar-core/src/privateSessionTransport';
+} from '@multisig-tools/stellar-core/activityTypes';
+import type { WorkActivityItem, WorkActivityResponse } from '@multisig-tools/stellar-core/workActivityTypes';
+import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
 import { projectTransactionSemantics } from './stellar/transactionSemantics';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { loadAdoptedTreasuryAccountIds } from './stellar/treasuryPreferences';
-import { inspectTransactionXdr } from '../../../packages/stellar-core/src/transactionXdr';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr';
 import { parseTreasuryRoute, treasuryOverviewHref } from './treasuryNavigation';
 import { cachedTreasuryNames, loadSharedTreasuryNames } from './treasuryMetadataCache';
 import { treasuryDisplayLabel } from './treasuryDisplay';
@@ -174,9 +174,9 @@ function eventCopy(event: ActivityTimelineEvent, currentAddress: string, signerL
 }
 
 function dotClass(tone: 'neutral' | 'positive' | 'warning') {
-  if (tone === 'positive') return 'bg-emerald-500';
-  if (tone === 'warning') return 'bg-amber-500';
-  return 'bg-neutral-400';
+  if (tone === 'positive') return 'bg-[var(--color-success)]';
+  if (tone === 'warning') return 'bg-[var(--color-warning)]';
+  return 'bg-[var(--color-muted)]';
 }
 
 function ActivityCard({
@@ -210,19 +210,19 @@ function ActivityCard({
       <summary className="mst-activity-summary">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--color-muted)]">
               <span>{accountLabel}</span>
-              {item.network === 'testnet' && <><span>·</span><span className="text-sky-700 dark:text-sky-300">Testnet</span></>}
+              {item.network === 'testnet' && <><span>·</span><span className="text-[var(--color-info)]">Testnet</span></>}
             </div>
             <h2 className="mt-2 break-words text-xl font-bold tracking-tight">{description.title}</h2>
-            <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{description.summary}</p>
+            <p className="mt-1 text-sm text-[var(--color-muted)]">{description.summary}</p>
           </div>
           <div className="flex shrink-0 items-start gap-3">
-            <div className="text-right text-xs text-neutral-400">
+            <div className="text-right text-xs text-[var(--color-muted)]">
               <div>{new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</div>
               <div className="mt-1 font-mono">{item.requestId.match(/.{1,4}/g)?.join('-') ?? item.requestId}</div>
             </div>
-            <ChevronDown className={`mt-0.5 h-4 w-4 text-neutral-400 transition ${open ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`mt-0.5 h-4 w-4 text-[var(--color-muted)] transition ${open ? 'rotate-180' : ''}`} />
           </div>
         </div>
       </summary>
@@ -234,14 +234,14 @@ function ActivityCard({
             const isLast = index === timelineEvents.length - 1;
             return (
               <div key={event.eventId} className="relative grid grid-cols-[18px_minmax(0,1fr)] gap-3 pb-5 last:pb-0">
-                {!isLast && <div className="absolute left-[4px] top-3 h-[calc(100%-0.25rem)] w-px bg-black/10 dark:bg-white/10" />}
+                {!isLast && <div className="absolute left-[4px] top-3 h-[calc(100%-0.25rem)] w-px bg-[var(--color-rule)]" />}
                 <div className={`relative z-10 mt-1.5 h-2.5 w-2.5 rounded-full ${dotClass(copy.tone)}`} />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div className="text-sm font-semibold">{copy.title}</div>
-                    <time className="text-xs text-neutral-400">{new Date(event.occurredAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</time>
+                    <time className="text-xs text-[var(--color-muted)]">{new Date(event.occurredAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</time>
                   </div>
-                  {event.detail && <p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">{event.detail}</p>}
+                  {event.detail && <p className="mt-1 text-xs leading-5 text-[var(--color-muted)]">{event.detail}</p>}
                 </div>
               </div>
             );
@@ -250,12 +250,12 @@ function ActivityCard({
 
         <div className="mst-activity-actions">
           <div>
-            {confirmed && <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><CheckCircle2 className="h-4 w-4" />Confirmed</div>}
+            {confirmed && <div className="flex items-center gap-2 text-sm font-semibold text-[var(--color-success)]"><CheckCircle2 className="h-4 w-4" />Confirmed</div>}
           </div>
           <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-xs font-semibold">
-            {confirmed ? <a href={stellarHrefWithSearch('/receipt', { request: item.requestId, account: scopeAccountId, network: item.network })} className="underline decoration-black/20 underline-offset-4 dark:decoration-white/20">Transaction receipt</a> : <a href={stellarHrefWithSearch('/s', { request: item.requestId, network: item.network })} className="underline decoration-emerald-600/30 text-emerald-700 underline-offset-4 dark:text-emerald-300">Review & Submit</a>}
-            {confirmed && <a href={horizonTransactionUrl(item.transactionHash, item.network)} target="_blank" rel="noreferrer" className="underline decoration-black/20 underline-offset-4 dark:decoration-white/20">View network record</a>}
-            {confirmed && <a href={stellarExpertTransactionUrl(item.transactionHash, item.network)} target="_blank" rel="noreferrer" className="underline decoration-black/20 underline-offset-4 dark:decoration-white/20">View on StellarExpert</a>}
+            {confirmed ? <a href={stellarHrefWithSearch('/receipt', { request: item.requestId, account: scopeAccountId, network: item.network })} className="underline decoration-[var(--color-rule)] underline-offset-4">Transaction receipt</a> : <a href={stellarHrefWithSearch('/s', { request: item.requestId, network: item.network })} className="text-[var(--color-action)] underline underline-offset-4">Review & Submit</a>}
+            {confirmed && <a href={horizonTransactionUrl(item.transactionHash, item.network)} target="_blank" rel="noreferrer" className="underline decoration-[var(--color-rule)] underline-offset-4">View network record</a>}
+            {confirmed && <a href={stellarExpertTransactionUrl(item.transactionHash, item.network)} target="_blank" rel="noreferrer" className="underline decoration-[var(--color-rule)] underline-offset-4">View on StellarExpert</a>}
           </div>
         </div>
       </div>

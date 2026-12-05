@@ -1,8 +1,8 @@
 import type {
   ReusableTemplateDefinition,
   ReusableTemplateKind,
-} from '../../../../packages/stellar-core/src/reusableTemplate.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+} from '@multisig-tools/stellar-core/reusableTemplate.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 
 export interface StoredReusableTemplate {
   id: string;

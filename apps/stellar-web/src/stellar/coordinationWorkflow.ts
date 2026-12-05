@@ -1,5 +1,5 @@
-import type { SigningRequestStatus } from '../../../../packages/stellar-core/src/requestTypes.js';
-import type { SorobanIntentAuthorizationSnapshot } from '../../../../packages/stellar-core/src/sorobanIntentApiTypes.js';
+import type { SigningRequestStatus } from '@multisig-tools/stellar-core/requestTypes.js';
+import type { SorobanIntentAuthorizationSnapshot } from '@multisig-tools/stellar-core/sorobanIntentApiTypes.js';
 
 export type CoordinationWorkflowPhase =
   | 'authorization'

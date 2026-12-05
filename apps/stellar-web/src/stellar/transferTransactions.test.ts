@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Keypair, Networks, TransactionBuilder } from '@stellar/stellar-sdk/base';
-import { buildTransferTransaction, transferFundingIssues } from '../../../../packages/stellar-core/src/transferTransactions.js';
-import type { StellarNetworkParameters } from '../../../../packages/stellar-core/src/horizon.js';
-import type { ResolvedTransferRow } from '../../../../packages/stellar-core/src/structuredTransfers.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+import { buildTransferTransaction, transferFundingIssues } from '@multisig-tools/stellar-core/transferTransactions.js';
+import type { StellarNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
+import type { ResolvedTransferRow } from '@multisig-tools/stellar-core/structuredTransfers.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 
 const A = Keypair.random().publicKey();
 const B = Keypair.random().publicKey();

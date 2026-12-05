@@ -11,12 +11,12 @@ import {
 import {
   authorizationEntriesFromPlan,
   createSorobanAuthorizationPlan,
-} from '../../../../packages/stellar-core/src/sorobanAuthorizationPlan.js';
-import { emptySorobanEffectsSnapshot } from '../../../../packages/stellar-core/src/sorobanEffects.js';
+} from '@multisig-tools/stellar-core/sorobanAuthorizationPlan.js';
+import { emptySorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects.js';
 import {
   createSorobanIntent,
   materializeSorobanIntent,
-} from '../../../../packages/stellar-core/src/sorobanIntent.js';
+} from '@multisig-tools/stellar-core/sorobanIntent.js';
 
 function fixture() {
   const authorizer = Keypair.random();

@@ -1,17 +1,17 @@
-import { isValidStellarAccountId } from '../../../../packages/stellar-core/src/horizon.js';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon.js';
 import type {
   ActivityCoordinationEvent,
   ActivityEvent,
   ActivityFactEvent,
   ActivityNotificationKind,
-} from '../../../../packages/stellar-core/src/activityTypes.js';
-import type { MachineCallerProvenance } from '../../../../packages/stellar-core/src/coordinationActorTypes.js';
-import type { ExecutionPolicy } from '../../../../packages/stellar-core/src/executionPolicy.js';
-import type { RequestIntegrationContext } from '../../../../packages/stellar-core/src/integrationTypes.js';
-import type { SorobanEffectsSnapshot } from '../../../../packages/stellar-core/src/sorobanEffects.js';
-import type { ReusableTemplateKind } from '../../../../packages/stellar-core/src/reusableTemplate.js';
-import type { SorobanRequestOrigin } from '../../../../packages/stellar-core/src/requestTypes.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+} from '@multisig-tools/stellar-core/activityTypes.js';
+import type { MachineCallerProvenance } from '@multisig-tools/stellar-core/coordinationActorTypes.js';
+import type { ExecutionPolicy } from '@multisig-tools/stellar-core/executionPolicy.js';
+import type { RequestIntegrationContext } from '@multisig-tools/stellar-core/integrationTypes.js';
+import type { SorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects.js';
+import type { ReusableTemplateKind } from '@multisig-tools/stellar-core/reusableTemplate.js';
+import type { SorobanRequestOrigin } from '@multisig-tools/stellar-core/requestTypes.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import type { Pool, PoolClient } from 'pg';
 import { blobRequestPrivateDataStore } from '../server/blobRequestPrivateDataStore.js';
 import type { RequestPrivateDataStore } from '../server/requestPrivateDataStore.js';

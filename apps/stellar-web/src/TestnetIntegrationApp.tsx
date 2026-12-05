@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Check, ClipboardCopy, FlaskConical, KeyRound } from 'lucide-react';
 import IntegrationProfileWizard, { type IntegrationProfileWizardResult } from './IntegrationProfileWizard';
-import { STELLAR_PUBLIC_DOCS_BASE } from '../../../packages/stellar-core/src/apiOrigins';
-import { STELLAR_TESTNET_ORIGIN } from '../../../packages/stellar-core/src/deploymentOrigins';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
+import { STELLAR_PUBLIC_DOCS_BASE } from '@multisig-tools/stellar-core/apiOrigins';
+import { STELLAR_TESTNET_ORIGIN } from '@multisig-tools/stellar-core/deploymentOrigins';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import './integration-admin.css';
 
 interface RuntimeConfig {

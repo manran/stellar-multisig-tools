@@ -1,5 +1,5 @@
-import { paymentAssetChoices } from '../../../../packages/stellar-core/src/paymentAsset.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+import { paymentAssetChoices } from '@multisig-tools/stellar-core/paymentAsset.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 
 export type AssetPresentationKind = 'native' | 'credit';
 

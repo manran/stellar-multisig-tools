@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { SourceAnalysis } from '../../../../packages/stellar-core/src/transactionReviewAnalysis.js';
-import type { TransactionAuthorizationStatus } from '../../../../packages/stellar-core/src/transactionAuthorization.js';
+import type { SourceAnalysis } from '@multisig-tools/stellar-core/transactionReviewAnalysis.js';
+import type { TransactionAuthorizationStatus } from '@multisig-tools/stellar-core/transactionAuthorization.js';
 import { proposalWalletSigningState, weightedProposalRequirements } from './proposalAuthorizationPresentation.js';
 
 const alice = 'GALICE';

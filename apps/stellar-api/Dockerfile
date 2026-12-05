@@ -4,7 +4,6 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 COPY apps/stellar-api/package.json apps/stellar-api/package.json
-COPY apps/web/package.json apps/web/package.json
 COPY packages/stellar-core/package.json packages/stellar-core/package.json
 
 RUN npm ci --workspace @multisig-tools/stellar-api --include-workspace-root=false --no-audit --no-fund

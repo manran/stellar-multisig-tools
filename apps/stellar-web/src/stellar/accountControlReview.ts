@@ -4,9 +4,9 @@ import {
   TransactionBuilder,
   extractBaseAddress,
 } from '@stellar/stellar-sdk/base';
-import { analyzeAccountAuthorization } from '../../../../packages/stellar-core/src/authorization.js';
+import { analyzeAccountAuthorization } from '@multisig-tools/stellar-core/authorization.js';
 import { approvalPowerLabel, humanAuthorizationLevelLabel, humanAuthorizationRequirement } from './authorizationPresentation.js';
-import type { StellarAccountSnapshot, StellarNetwork, StellarSigner, ThresholdLevel } from '../../../../packages/stellar-core/src/types.js';
+import type { StellarAccountSnapshot, StellarNetwork, StellarSigner, ThresholdLevel } from '@multisig-tools/stellar-core/types.js';
 
 export interface AccountControlReviewChange {
   key: string;

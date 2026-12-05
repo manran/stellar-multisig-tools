@@ -29,13 +29,13 @@ import type {
   StoredSigningRequest,
   StoredSubmissionResult,
 } from './requestStore.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
-import type { SorobanEffectsSnapshot } from '../../../../packages/stellar-core/src/sorobanEffects.js';
-import type { ActivityFactEvent } from '../../../../packages/stellar-core/src/activityTypes.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
+import type { SorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects.js';
+import type { ActivityFactEvent } from '@multisig-tools/stellar-core/activityTypes.js';
 import {
   mergeSorobanGAccountSignature,
   sorobanAuthorizationPreimageXdr,
-} from '../../../../packages/stellar-core/src/sorobanAuthorization.js';
+} from '@multisig-tools/stellar-core/sorobanAuthorization.js';
 
 class MemoryStore implements SigningRequestStore {
   requests = new Map<string, StoredSigningRequest>();

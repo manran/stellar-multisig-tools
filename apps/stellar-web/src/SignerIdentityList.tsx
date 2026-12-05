@@ -3,7 +3,7 @@ import { Trash2 } from 'lucide-react';
 import AddressAliasEditor from './AddressAliasEditor';
 import { useAddressBook } from './AddressBookContext';
 import { useStellarWallet } from './StellarWalletContext';
-import { isValidStellarAccountId } from '../../../packages/stellar-core/src/horizon';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon';
 import { addSavedSignerRow, removeSignerInputRow, updateSignerInputRows } from './stellar/signerInputs';
 
 interface Props {

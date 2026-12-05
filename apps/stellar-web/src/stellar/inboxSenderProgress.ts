@@ -1,10 +1,10 @@
-import { analyzeEnvelopeSignatures } from '../../../../packages/stellar-core/src/signatureAnalysis.js';
-import { inspectTransactionXdr } from '../../../../packages/stellar-core/src/transactionXdr.js';
-import { isValidStellarAccountId } from '../../../../packages/stellar-core/src/horizon.js';
-import type { SigningRequestSnapshot } from '../../../../packages/stellar-core/src/requestTypes.js';
+import { analyzeEnvelopeSignatures } from '@multisig-tools/stellar-core/signatureAnalysis.js';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr.js';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon.js';
+import type { SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes.js';
 import { inboxOutgoingSignerProgress } from './inboxRequestPresentation.js';
 import type { InboxOutgoingSignerProgress } from './inboxRequestPresentation.js';
-import type { InboxRequestSnapshot } from '../../../../packages/stellar-core/src/inboxPresentation.js';
+import type { InboxRequestSnapshot } from '@multisig-tools/stellar-core/inboxPresentation.js';
 
 export interface InboxSenderProgress extends InboxOutgoingSignerProgress {
   signature: 'transaction' | 'fee' | 'none' | 'unknown';

@@ -12,11 +12,11 @@ import {
   Trash2,
   WalletCards,
 } from 'lucide-react';
-import { analyzeAccountAuthorization } from '../../../packages/stellar-core/src/authorization';
-import { isValidContractId } from '../../../packages/stellar-core/src/contractSpec';
-import { isValidStellarAccountId, loadAccount } from '../../../packages/stellar-core/src/horizon';
+import { analyzeAccountAuthorization } from '@multisig-tools/stellar-core/authorization';
+import { isValidContractId } from '@multisig-tools/stellar-core/contractSpec';
+import { isValidStellarAccountId, loadAccount } from '@multisig-tools/stellar-core/horizon';
 import { buildIntegrationAdminConfiguration } from './stellar/integrationProvisioning';
-import type { AccountAuthorizationAnalysis, StellarAccountSnapshot, StellarNetwork } from '../../../packages/stellar-core/src/types';
+import type { AccountAuthorizationAnalysis, StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types';
 
 type AuthorizationExperience = 'hosted' | 'native' | 'headless';
 type ExecutionOwner = 'multisigtools' | 'integration';

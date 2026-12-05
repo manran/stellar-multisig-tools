@@ -1,9 +1,9 @@
 import {
   fixedStellarDeploymentNetwork,
   parseStellarDeploymentNetwork,
-} from '../../../../packages/stellar-core/src/deploymentNetwork.js';
-import type { StellarDeploymentNetwork } from '../../../../packages/stellar-core/src/deploymentNetwork.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+} from '@multisig-tools/stellar-core/deploymentNetwork.js';
+import type { StellarDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 
 export class DeploymentNetworkPolicyError extends Error {
   constructor(

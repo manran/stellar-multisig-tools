@@ -1,8 +1,8 @@
-import type { ContractAbiDescriptor, ContractMethodDescriptor } from '../../../packages/stellar-core/src/contractSpec';
-import { SorobanSimulationError } from '../../../packages/stellar-core/src/sorobanRpc';
-import type { SorobanSimulationSummary } from '../../../packages/stellar-core/src/sorobanRpc';
-import type { SorobanEffectsSnapshot } from '../../../packages/stellar-core/src/sorobanEffects';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
+import type { ContractAbiDescriptor, ContractMethodDescriptor } from '@multisig-tools/stellar-core/contractSpec';
+import { SorobanSimulationError } from '@multisig-tools/stellar-core/sorobanRpc';
+import type { SorobanSimulationSummary } from '@multisig-tools/stellar-core/sorobanRpc';
+import type { SorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 
 export interface ContractWorkspaceRef {
   contractId: string;

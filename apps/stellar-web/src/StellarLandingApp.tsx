@@ -6,7 +6,7 @@ import StellarHeader from './StellarHeader';
 import { useStellarWallet } from './StellarWalletContext';
 import { landingDemoScenarioForCycle } from './stellar/landingDemo';
 import { isWalletUserRejected } from './stellar/walletKit';
-import { stellarHref } from './workspaceNavigation';
+import { navigateWorkspace, stellarHref } from './workspaceNavigation';
 
 function TreasuryApprovalDemo() {
   const [cycle, setCycle] = useState(0);
@@ -97,15 +97,15 @@ export default function StellarLandingApp() {
   const workspaceHref = stellarHref('');
   const effectiveNetwork = sessionNetwork ?? 'public';
 
-  async function openPrivateDestination(event: MouseEvent<HTMLAnchorElement>, href: string) {
+  async function openPrivateDestination(event: MouseEvent<HTMLAnchorElement>, path: string) {
     if (privateUnlocked) return;
     event.preventDefault();
     if (authBusy) return;
     try {
       await unlock();
-      window.location.assign(href);
+      navigateWorkspace(path);
     } catch (cause) {
-      if (!isWalletUserRejected(cause)) window.location.assign(href);
+      if (!isWalletUserRejected(cause)) navigateWorkspace(path);
     }
   }
 
@@ -121,7 +121,7 @@ export default function StellarLandingApp() {
             <p className="mst-lede mt-6">Create Stellar treasuries, prepare exact transactions, collect the approvals they require, and submit only when the on-chain signing rules are satisfied.</p>
 
             <div className="mst-actions">
-              <a href={workspaceHref} onClick={(event) => void openPrivateDestination(event, workspaceHref)} className="mst-action-primary">
+              <a href={workspaceHref} onClick={(event) => void openPrivateDestination(event, '')} className="mst-action-primary">
                 {authBusy ? 'Confirm in wallet…' : 'Open workspace'}<ArrowRight className="h-4 w-4" />
               </a>
               <a href={stellarHref('/demo')} className="mst-action-secondary">Try live demo</a>
@@ -172,7 +172,7 @@ export default function StellarLandingApp() {
                 <Inbox className="mst-task-link__icon h-5 w-5" />
                 <span className="mst-task-link__title">Review and sign</span>
                 <span className="mst-task-link__copy">Open transactions that need your signature or attention.</span>
-                <a href={stellarHref('/inbox')} onClick={(event) => void openPrivateDestination(event, stellarHref('/inbox'))} className="mst-task-row__action">Open Inbox<ArrowRight className="h-4 w-4" /></a>
+                <a href={stellarHref('/inbox')} onClick={(event) => void openPrivateDestination(event, '/inbox')} className="mst-task-row__action">Open Inbox<ArrowRight className="h-4 w-4" /></a>
               </div>
 
               <div className="mst-task-row">

@@ -1,5 +1,5 @@
 import { get, list, put } from './privateObjectStorage.js';
-import type { PrivateNoteRevision } from '../../../../packages/stellar-core/src/privateNote.js';
+import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote.js';
 import { withBlobStorage } from './blobRequestStore.js';
 import type {
   RequestPrivateDataStore,

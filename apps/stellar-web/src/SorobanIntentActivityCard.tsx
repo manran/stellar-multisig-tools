@@ -1,8 +1,8 @@
 import { CheckCircle2, ChevronDown, CircleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { horizonTransactionUrl } from '../../../packages/stellar-core/src/horizon';
-import type { SorobanIntentEvidenceEvent } from '../../../packages/stellar-core/src/sorobanIntentApiTypes';
-import type { SorobanIntentWorkActivityItem } from '../../../packages/stellar-core/src/workActivityTypes';
+import { horizonTransactionUrl } from '@multisig-tools/stellar-core/horizon';
+import type { SorobanIntentEvidenceEvent } from '@multisig-tools/stellar-core/sorobanIntentApiTypes';
+import type { SorobanIntentWorkActivityItem } from '@multisig-tools/stellar-core/workActivityTypes';
 import { stellarHref } from './workspaceNavigation';
 
 function eventCopy(event: SorobanIntentEvidenceEvent, currentAddress: string) {

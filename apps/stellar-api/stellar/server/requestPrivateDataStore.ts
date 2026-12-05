@@ -1,5 +1,5 @@
-import type { PrivateCommitmentRecord } from '../../../../packages/stellar-core/src/privateCommitment.js';
-import type { PrivateNoteRevision } from '../../../../packages/stellar-core/src/privateNote.js';
+import type { PrivateCommitmentRecord } from '@multisig-tools/stellar-core/privateCommitment.js';
+import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote.js';
 
 export interface StoredRequestPrivateData {
   version: 1;

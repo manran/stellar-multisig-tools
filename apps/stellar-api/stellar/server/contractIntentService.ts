@@ -3,11 +3,11 @@ import {
   contractCallHostFunction,
   isValidContractId,
   loadContractInterface,
-} from '../../../../packages/stellar-core/src/contractSpec.js';
-import type { LoadedContractInterface } from '../../../../packages/stellar-core/src/contractSpec.js';
-import { createSorobanIntent } from '../../../../packages/stellar-core/src/sorobanIntent.js';
-import type { SorobanIntent } from '../../../../packages/stellar-core/src/sorobanIntent.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+} from '@multisig-tools/stellar-core/contractSpec.js';
+import type { LoadedContractInterface } from '@multisig-tools/stellar-core/contractSpec.js';
+import { createSorobanIntent } from '@multisig-tools/stellar-core/sorobanIntent.js';
+import type { SorobanIntent } from '@multisig-tools/stellar-core/sorobanIntent.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 
 export class ContractIntentServiceError extends Error {
   constructor(message: string, readonly status: number, readonly code: string) {

@@ -1,8 +1,8 @@
 import {
   STELLAR_PUBLIC_DOCS_BASE,
   stellarApiBaseForDeployment,
-} from '../../../../packages/stellar-core/src/apiOrigins.js';
-import { HEADLESS_OPERATION_CATALOG } from '../../../../packages/stellar-core/src/headlessOperations.js';
+} from '@multisig-tools/stellar-core/apiOrigins.js';
+import { HEADLESS_OPERATION_CATALOG } from '@multisig-tools/stellar-core/headlessOperations.js';
 import { configuredDeploymentNetwork } from '../server/deploymentNetworkPolicy.js';
 import { publicCorsHeaders, publicCorsJson } from '../server/httpResponse.js';
 

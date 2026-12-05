@@ -9,14 +9,14 @@ import { cachedTreasuryNames, loadSharedTreasuryNames } from './treasuryMetadata
 import { treasuryDisplayLabel } from './treasuryDisplay';
 import { humanAuthorizationRequirement } from './stellar/authorizationPresentation';
 import { proposalWalletSigningState, weightedProposalRequirements } from './stellar/proposalAuthorizationPresentation';
-import type { SourceAnalysis } from '../../../packages/stellar-core/src/transactionReviewAnalysis';
-import type { TransactionAuthorizationStatus } from '../../../packages/stellar-core/src/transactionAuthorization';
+import type { SourceAnalysis } from '@multisig-tools/stellar-core/transactionReviewAnalysis';
+import type { TransactionAuthorizationStatus } from '@multisig-tools/stellar-core/transactionAuthorization';
 import type {
   SigningRequestAssignment,
   SigningRequestNotificationStatus,
   SigningRequestNotificationSummary,
-} from '../../../packages/stellar-core/src/requestTypes';
-import type { TransactionXdrInspection } from '../../../packages/stellar-core/src/transactionXdr';
+} from '@multisig-tools/stellar-core/requestTypes';
+import type { TransactionXdrInspection } from '@multisig-tools/stellar-core/transactionXdr';
 
 interface Props {
   inspection: TransactionXdrInspection;

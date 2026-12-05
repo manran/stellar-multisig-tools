@@ -2,7 +2,7 @@ import type {
   BoxAuditEvent,
   TreasuryBoxMetadata,
   TreasuryBoxRef,
-} from '../../../../packages/stellar-core/src/boxTypes.js';
+} from '@multisig-tools/stellar-core/boxTypes.js';
 
 export interface StoredTreasuryAuditKey {
   version: 1;

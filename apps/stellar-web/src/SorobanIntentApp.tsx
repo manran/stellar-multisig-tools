@@ -7,7 +7,7 @@ import StellarWorkspaceShell from './StellarWorkspaceShell';
 import { useStellarWallet } from './StellarWalletContext';
 import {
   sorobanAuthorizationEntryPreimageXdr,
-} from '../../../packages/stellar-core/src/sorobanAuthorization';
+} from '@multisig-tools/stellar-core/sorobanAuthorization';
 import type {
   SorobanIntentAuthorizationSnapshot,
   SorobanIntentCancelResponse,
@@ -18,15 +18,15 @@ import type {
   SorobanIntentReplanResponse,
   SorobanIntentResponse,
   StoredSorobanIntentSnapshot,
-} from '../../../packages/stellar-core/src/sorobanIntentApiTypes';
-import { inspectSorobanAuthorizationEntry, type SorobanInvocationInspection } from '../../../packages/stellar-core/src/sorobanInspection';
-import type { SorobanEffectsDiff, SorobanEffectsSnapshot } from '../../../packages/stellar-core/src/sorobanEffects';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
-import { horizonTransactionUrl, isValidStellarAccountId } from '../../../packages/stellar-core/src/horizon';
-import { sorobanExecutionRoutes, type SorobanExecutionRoute } from '../../../packages/stellar-core/src/executionPolicy';
+} from '@multisig-tools/stellar-core/sorobanIntentApiTypes';
+import { inspectSorobanAuthorizationEntry, type SorobanInvocationInspection } from '@multisig-tools/stellar-core/sorobanInspection';
+import type { SorobanEffectsDiff, SorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
+import { horizonTransactionUrl, isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon';
+import { sorobanExecutionRoutes, type SorobanExecutionRoute } from '@multisig-tools/stellar-core/executionPolicy';
 import { sorobanAuthorizationStatusPresentation, sorobanIntentWorkflowStage } from './stellar/humanWorkflow';
 import { isWalletUserRejected } from './stellar/walletKit';
-import { privateSessionAddressHeaders } from '../../../packages/stellar-core/src/privateSessionTransport';
+import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
 import { writeReviewHandoff } from './stellar/reviewHandoff';
 import { navigateWorkspace, stellarHref } from './workspaceNavigation';
 

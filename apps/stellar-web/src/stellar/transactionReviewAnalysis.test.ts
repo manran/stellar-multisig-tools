@@ -4,9 +4,9 @@ import {
   canSubmitReviewedTransactionDirectly,
   loadTransactionSourceAnalyses,
   projectTransactionReviewAuthorizationStatus,
-} from '../../../../packages/stellar-core/src/transactionReviewAnalysis.js';
-import type { TransactionXdrInspection } from '../../../../packages/stellar-core/src/transactionXdr.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+} from '@multisig-tools/stellar-core/transactionReviewAnalysis.js';
+import type { TransactionXdrInspection } from '@multisig-tools/stellar-core/transactionXdr.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 
 const ACCOUNT_A = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 const ACCOUNT_B = 'GBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBFKQ';

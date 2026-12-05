@@ -1,9 +1,9 @@
 import {
   computePrivateCommitmentFromHex,
   PRIVATE_COMMITMENT_VERSION,
-} from '../../../../packages/stellar-core/src/privateCommitment.js';
-import type { PrivateCommitmentRecord } from '../../../../packages/stellar-core/src/privateCommitment.js';
-import type { InspectedMemo } from '../../../../packages/stellar-core/src/transactionXdr.js';
+} from '@multisig-tools/stellar-core/privateCommitment.js';
+import type { PrivateCommitmentRecord } from '@multisig-tools/stellar-core/privateCommitment.js';
+import type { InspectedMemo } from '@multisig-tools/stellar-core/transactionXdr.js';
 
 export class PrivateCommitmentValidationError extends Error {
   constructor(message: string) {

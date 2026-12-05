@@ -3,13 +3,13 @@ import {
   Networks,
   TransactionBuilder,
 } from '@stellar/stellar-sdk/base';
-import { assertSorobanTransactionPreparedForFreeze, initializeSorobanGAccountAuthorizationWindow } from '../../../../packages/stellar-core/src/sorobanAuthorization.js';
-import { createSorobanAuthorizationPlan } from '../../../../packages/stellar-core/src/sorobanAuthorizationPlan.js';
-import { createSorobanIntent } from '../../../../packages/stellar-core/src/sorobanIntent.js';
-import { initializeSorobanContractAccountAuthorizationWindow } from '../../../../packages/stellar-core/src/sorobanCustomAuthorization.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
-import { simulateSorobanTransaction, SorobanSimulationError } from '../../../../packages/stellar-core/src/sorobanRpc.js';
-import { loadAccount, loadNetworkParameters } from '../../../../packages/stellar-core/src/horizon.js';
+import { assertSorobanTransactionPreparedForFreeze, initializeSorobanGAccountAuthorizationWindow } from '@multisig-tools/stellar-core/sorobanAuthorization.js';
+import { createSorobanAuthorizationPlan } from '@multisig-tools/stellar-core/sorobanAuthorizationPlan.js';
+import { createSorobanIntent } from '@multisig-tools/stellar-core/sorobanIntent.js';
+import { initializeSorobanContractAccountAuthorizationWindow } from '@multisig-tools/stellar-core/sorobanCustomAuthorization.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import { simulateSorobanTransaction, SorobanSimulationError } from '@multisig-tools/stellar-core/sorobanRpc.js';
+import { loadAccount, loadNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
 import { discoverSorobanIntentSignerKeys } from './sorobanIntentPlanningService.js';
 import {
   createStoredSorobanIntent,

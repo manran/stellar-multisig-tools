@@ -20,30 +20,30 @@ import TransactionAuthorizationResults from './TransactionAuthorizationResults';
 import TransactionInspectorSummary from './TransactionInspectorSummary';
 import XdrQrCode from './XdrQrCode';
 import { accountSigningReviewOutcome } from './stellar/accountSigningFlow';
-import { loadNetworkParameters, submitTransactionXdr } from '../../../packages/stellar-core/src/horizon';
-import type { StellarNetworkParameters, TransactionSubmissionResult } from '../../../packages/stellar-core/src/horizon';
+import { loadNetworkParameters, submitTransactionXdr } from '@multisig-tools/stellar-core/horizon';
+import type { StellarNetworkParameters, TransactionSubmissionResult } from '@multisig-tools/stellar-core/horizon';
 import {
   canSubmitReviewedTransactionDirectly,
   loadTransactionSourceAnalyses,
   projectTransactionReviewAuthorizationStatus,
-} from '../../../packages/stellar-core/src/transactionReviewAnalysis';
-import type { SourceAnalysis } from '../../../packages/stellar-core/src/transactionReviewAnalysis';
-import { privateCommitmentMatchesHash } from '../../../packages/stellar-core/src/privateCommitment';
-import type { PrivateCommitmentDraft } from '../../../packages/stellar-core/src/privateCommitment';
+} from '@multisig-tools/stellar-core/transactionReviewAnalysis';
+import type { SourceAnalysis } from '@multisig-tools/stellar-core/transactionReviewAnalysis';
+import { privateCommitmentMatchesHash } from '@multisig-tools/stellar-core/privateCommitment';
+import type { PrivateCommitmentDraft } from '@multisig-tools/stellar-core/privateCommitment';
 import { resolveStellarNetwork } from './stellar/networkPreference';
 import { clearPaymentDraft } from './stellar/paymentDraft';
 import { takeReviewHandoff } from './stellar/reviewHandoff';
-import { analyzeTransactionAuthorization } from '../../../packages/stellar-core/src/transactionAuthorization';
-import { assessTransactionPreconditions } from '../../../packages/stellar-core/src/transactionPreconditions';
-import { inspectTransactionXdr } from '../../../packages/stellar-core/src/transactionXdr';
-import type { TransactionXdrInspection } from '../../../packages/stellar-core/src/transactionXdr';
-import { privateSessionAddressHeaders } from '../../../packages/stellar-core/src/privateSessionTransport';
+import { analyzeTransactionAuthorization } from '@multisig-tools/stellar-core/transactionAuthorization';
+import { assessTransactionPreconditions } from '@multisig-tools/stellar-core/transactionPreconditions';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr';
+import type { TransactionXdrInspection } from '@multisig-tools/stellar-core/transactionXdr';
+import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
 import { saveRequestLocalEffects } from './stellar/requestLocalEffects';
-import { mergeSignedTransactionXdr } from '../../../packages/stellar-core/src/signatureMerge';
-import type { CreateSigningRequestResponse, SigningRequestSnapshot } from '../../../packages/stellar-core/src/requestTypes';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
-import { compareSorobanEffects } from '../../../packages/stellar-core/src/sorobanEffects';
-import type { SorobanEffectsDiff } from '../../../packages/stellar-core/src/sorobanEffects';
+import { mergeSignedTransactionXdr } from '@multisig-tools/stellar-core/signatureMerge';
+import type { CreateSigningRequestResponse, SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
+import { compareSorobanEffects } from '@multisig-tools/stellar-core/sorobanEffects';
+import type { SorobanEffectsDiff } from '@multisig-tools/stellar-core/sorobanEffects';
 import { verifyPreparedContractCallOperation } from './contractOperationsClient';
 import { isCurrentWorkspaceNavigationState, navigateWorkspace, stellarHref } from './workspaceNavigation';
 
@@ -645,11 +645,11 @@ export default function SigningRoomApp() {
                     </section>
                   ) : (
                     <div className="flex flex-wrap items-center justify-end gap-3">
-                      {wallet.address && <div className="mr-auto text-xs text-neutral-500 dark:text-neutral-400">{wallet.networkSource === 'application' ? 'Selected hardware wallet' : 'Selected wallet'} · <span className="font-mono">{wallet.address.slice(0, 6)}…{wallet.address.slice(-6)}</span> <button type="button" onClick={() => void chooseAuthorizedSigner()} className="ml-2 font-semibold text-neutral-700 hover:underline dark:text-neutral-200">Choose another</button></div>}
-                      <button type="button" disabled={reviewCannotStart || startingRequest} onClick={() => void continueToSignatures()} className="flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-40">
+                      {wallet.address && <div className="mr-auto text-xs text-[var(--color-muted)]">{wallet.networkSource === 'application' ? 'Selected hardware wallet' : 'Selected wallet'} · <span className="font-mono">{wallet.address.slice(0, 6)}…{wallet.address.slice(-6)}</span> <button type="button" onClick={() => void chooseAuthorizedSigner()} className="ml-2 font-semibold text-[var(--color-ink)] hover:underline">Choose another</button></div>}
+                      <ActionButton type="button" disabled={reviewCannotStart || startingRequest} onClick={() => void continueToSignatures()}>
                         {startingRequest && <LoaderCircle className="h-4 w-4 animate-spin" />}
                         {startingRequest ? 'Starting proposal…' : wallet.networkSource === 'application' ? 'Continue with hardware wallet' : 'Continue to signatures'}
-                      </button>
+                      </ActionButton>
                     </div>
                   )
                 )}

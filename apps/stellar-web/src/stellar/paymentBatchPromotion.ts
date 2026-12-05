@@ -1,4 +1,4 @@
-import type { PaymentAssetChoice } from '../../../../packages/stellar-core/src/paymentAsset.js';
+import type { PaymentAssetChoice } from '@multisig-tools/stellar-core/paymentAsset.js';
 
 export interface BatchPromotionDraft {
   source: string;

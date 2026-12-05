@@ -1,7 +1,7 @@
-import type { ActivityFactType, ActivityRequestItem } from '../../../../packages/stellar-core/src/activityTypes';
-import type { SigningRequestSnapshot } from '../../../../packages/stellar-core/src/requestTypes';
-import type { SourceAnalysis } from '../../../../packages/stellar-core/src/transactionReviewAnalysis';
-import type { TransactionXdrInspection } from '../../../../packages/stellar-core/src/transactionXdr';
+import type { ActivityFactType, ActivityRequestItem } from '@multisig-tools/stellar-core/activityTypes';
+import type { SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes';
+import type { SourceAnalysis } from '@multisig-tools/stellar-core/transactionReviewAnalysis';
+import type { TransactionXdrInspection } from '@multisig-tools/stellar-core/transactionXdr';
 
 export type PortableEvidenceSignerRole = 'account_key' | 'signer';
 export type PortableEvidenceDecision = 'signed' | 'declined' | 'none';

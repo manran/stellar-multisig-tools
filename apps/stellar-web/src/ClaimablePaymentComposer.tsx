@@ -17,17 +17,17 @@ import {
   claimWindowLabel,
   createRecoverableClaimableBalanceOperation,
 } from './stellar/claimablePayment';
-import { isValidStellarAccountId, loadAccount, loadNetworkParameters } from '../../../packages/stellar-core/src/horizon';
-import type { StellarNetworkParameters } from '../../../packages/stellar-core/src/horizon';
-import { paymentAssetChoices } from '../../../packages/stellar-core/src/paymentAsset';
-import { assessPaymentSpendability } from '../../../packages/stellar-core/src/paymentPreflight';
-import { MAX_PRIVATE_NOTE_BYTES, normalizePrivateNote, privateNoteByteLength } from '../../../packages/stellar-core/src/privateNote';
+import { isValidStellarAccountId, loadAccount, loadNetworkParameters } from '@multisig-tools/stellar-core/horizon';
+import type { StellarNetworkParameters } from '@multisig-tools/stellar-core/horizon';
+import { paymentAssetChoices } from '@multisig-tools/stellar-core/paymentAsset';
+import { assessPaymentSpendability } from '@multisig-tools/stellar-core/paymentPreflight';
+import { MAX_PRIVATE_NOTE_BYTES, normalizePrivateNote, privateNoteByteLength } from '@multisig-tools/stellar-core/privateNote';
 import { writeReviewHandoff } from './stellar/reviewHandoff';
-import { resolveAddressToken } from '../../../packages/stellar-core/src/structuredTransfers';
+import { resolveAddressToken } from '@multisig-tools/stellar-core/structuredTransfers';
 import { clearTransactionTemplateDraft, loadTransactionTemplateDraft, saveTransactionTemplateDraft } from './stellar/transactionTemplateDraft';
-import { getDefaultTransactionLifetime, transactionLifetimeLabel } from '../../../packages/stellar-core/src/transactionPreferences';
-import { hasSharedSigningControl } from '../../../packages/stellar-core/src/treasuryModel';
-import type { StellarAccountSnapshot, StellarNetwork } from '../../../packages/stellar-core/src/types';
+import { getDefaultTransactionLifetime, transactionLifetimeLabel } from '@multisig-tools/stellar-core/transactionPreferences';
+import { hasSharedSigningControl } from '@multisig-tools/stellar-core/treasuryModel';
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { navigateWorkspace, stellarHref } from './workspaceNavigation';
 
 interface Props {

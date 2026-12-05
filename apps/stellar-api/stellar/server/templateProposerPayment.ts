@@ -1,7 +1,7 @@
-import { isValidStellarAccountId, loadAccount } from '../../../../packages/stellar-core/src/horizon.js';
-import type { ClassicPaymentAssetInput } from '../../../../packages/stellar-core/src/classicPaymentPrepare.js';
-import { prepareClassicPayment } from '../../../../packages/stellar-core/src/classicPaymentPrepare.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import { isValidStellarAccountId, loadAccount } from '@multisig-tools/stellar-core/horizon.js';
+import type { ClassicPaymentAssetInput } from '@multisig-tools/stellar-core/classicPaymentPrepare.js';
+import { prepareClassicPayment } from '@multisig-tools/stellar-core/classicPaymentPrepare.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import { authorizeTemplateProposer, ReusableTemplateServiceError } from './reusableTemplateService.js';
 import type { ReusableTemplateStore } from './reusableTemplateStore.js';
 

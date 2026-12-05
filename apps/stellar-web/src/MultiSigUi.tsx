@@ -1,9 +1,9 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { CheckCircle2 } from 'lucide-react';
-import type { SigningRequestStatus } from '../../../packages/stellar-core/src/requestTypes';
-import { TRANSACTION_LIFETIME_OPTIONS } from '../../../packages/stellar-core/src/transactionPreferences';
-import { fixedClientStellarDeploymentNetwork } from '../../../packages/stellar-core/src/deploymentNetwork';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
+import type { SigningRequestStatus } from '@multisig-tools/stellar-core/requestTypes';
+import { TRANSACTION_LIFETIME_OPTIONS } from '@multisig-tools/stellar-core/transactionPreferences';
+import { fixedClientStellarDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import {
   HUMAN_WORKFLOW_STEPS,
   requestStatusPresentation,

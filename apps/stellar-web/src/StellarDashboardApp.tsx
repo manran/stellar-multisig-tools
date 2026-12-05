@@ -1,37 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { ArrowRight, History, Inbox, Plus, Vault } from 'lucide-react';
 import { NetworkBadge, PageHeader, StatusBadge } from './MultiSigUi';
 import StellarWorkspaceShell from './StellarWorkspaceShell';
 import { useStellarWallet } from './StellarWalletContext';
 import { isWalletUserRejected } from './stellar/walletKit';
-import { inboxActionCountPresentations, inboxViewerActionNeedsAction, inboxViewerActionPresentation } from '../../../packages/stellar-core/src/inboxPresentation';
-import type { InboxActionCounts, InboxRequestSnapshot } from '../../../packages/stellar-core/src/inboxPresentation';
+import { inboxActionCountPresentations, inboxViewerActionNeedsAction, inboxViewerActionPresentation } from '@multisig-tools/stellar-core/inboxPresentation';
+import type { InboxRequestSnapshot } from '@multisig-tools/stellar-core/inboxPresentation';
 import { describeInboxRequest, inboxDeadlineLabel } from './stellar/inboxRequestPresentation';
-import { inboxHasFailedSignerEmail } from './stellar/inboxSenderProgress';
 import { intentAuthorizationWindowLabel, intentViewerActionNeedsAction, intentViewerActionPresentation } from './stellar/sorobanIntentPresentation';
-import type { InboxSorobanIntentSnapshot } from '../../../packages/stellar-core/src/sorobanIntentApiTypes';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
+import type { InboxSorobanIntentSnapshot } from '@multisig-tools/stellar-core/sorobanIntentApiTypes';
+import { useWalletScopedInbox, type WalletScopedInboxSummary } from './stellar/useWalletScopedInbox';
 import { navigateWorkspace, stellarHref, stellarHrefWithSearch } from './workspaceNavigation';
 
-interface InboxCountResponse {
-  address?: string;
-  network?: StellarNetwork;
-  pending_count?: number;
-  action_count?: number;
-  action_counts?: InboxActionCounts;
-  requests?: InboxRequestSnapshot[];
-  intents?: InboxSorobanIntentSnapshot[];
-}
-
-interface DashboardInboxSummary {
-  pendingCount: number;
-  actionCounts: InboxActionCounts;
-  requests: InboxRequestSnapshot[];
-  intents: InboxSorobanIntentSnapshot[];
-}
-
-function inboxAttentionCopy(summary: DashboardInboxSummary | null, emailAttentionCount = 0) {
+function inboxAttentionCopy(summary: WalletScopedInboxSummary | null, emailAttentionCount = 0) {
   if (!summary) return 'See proposals that need your signature, submission, or review.';
   const { pendingCount, actionCounts } = summary;
   if (actionCounts.actionRequired === 0 && emailAttentionCount === 0) {
@@ -60,63 +41,21 @@ export default function StellarDashboardApp() {
     authBusy,
     unlock,
   } = useStellarWallet();
-  const owner = privateUnlocked && unlockedAddress && unlockedNetwork ? `${unlockedNetwork}:${unlockedAddress}` : '';
-  const [loadedInbox, setLoadedInbox] = useState<{ owner: string; summary: DashboardInboxSummary } | null>(null);
-  // Never render a previous wallet's private Inbox summary, even briefly.
-  const inboxSummary = owner && loadedInbox?.owner === owner ? loadedInbox.summary : null;
+  const { summary: inboxSummary, failedEmails, actionRequired } = useWalletScopedInbox(
+    privateUnlocked,
+    unlockedAddress,
+    unlockedNetwork,
+  );
 
-  useEffect(() => {
-    if (!owner || !unlockedAddress || !unlockedNetwork) {
-      setLoadedInbox(null);
-      return;
-    }
-    const controller = new AbortController();
-    void fetch('/api/inbox', { cache: 'no-store', signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) return null;
-        return await response.json() as InboxCountResponse;
-      })
-      .then((body) => {
-        if (controller.signal.aborted) return;
-        if (
-          body?.address === unlockedAddress && body.network === unlockedNetwork
-          && typeof body.pending_count === 'number'
-          && body.action_counts
-          && typeof body.action_counts.actionRequired === 'number'
-          && Array.isArray(body.requests)
-        ) {
-          setLoadedInbox({ owner, summary: {
-            pendingCount: body.pending_count,
-            actionCounts: body.action_counts,
-            requests: body.requests,
-            intents: Array.isArray(body.intents) ? body.intents : [],
-          } });
-        } else setLoadedInbox(null);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setLoadedInbox(null);
-      });
-    return () => controller.abort();
-  }, [owner, unlockedAddress, unlockedNetwork]);
-
-  const failedEmails = useMemo(() => new Set(
-    (inboxSummary?.requests ?? [])
-      .filter((request) => inboxHasFailedSignerEmail(request, unlockedAddress))
-      .map((request) => request.id),
-  ), [inboxSummary, unlockedAddress]);
-  const actionRequired = (inboxSummary?.actionCounts.actionRequired ?? 0) +
-    (inboxSummary?.requests ?? []).filter((request) =>
-      failedEmails.has(request.id) && !inboxViewerActionNeedsAction(request.viewerAction)).length;
-
-  async function openPrivateDestination(event: MouseEvent<HTMLAnchorElement>, href: string) {
+  async function openPrivateDestination(event: MouseEvent<HTMLAnchorElement>, path: string) {
     if (privateUnlocked) return;
     event.preventDefault();
     if (authBusy) return;
     try {
       await unlock();
-      window.location.assign(href);
+      navigateWorkspace(path);
     } catch (cause) {
-      if (!isWalletUserRejected(cause)) window.location.assign(href);
+      if (!isWalletUserRejected(cause)) navigateWorkspace(path);
     }
   }
 
@@ -127,7 +66,7 @@ export default function StellarDashboardApp() {
         requestPreview: request,
         focusSignerFollowup,
         returnTo: window.location.href,
-        returnLabel: 'Back to Home',
+        returnLabel: 'Back to Overview',
       },
     });
   }
@@ -137,7 +76,7 @@ export default function StellarDashboardApp() {
       hash: intent.id,
       state: {
         returnTo: window.location.href,
-        returnLabel: 'Back to Home',
+        returnLabel: 'Back to Overview',
       },
     });
   }
@@ -148,8 +87,7 @@ export default function StellarDashboardApp() {
   const requestAttentionLimit = Math.max(0, 3 - intentAttention.length);
 
   const testnet = sessionNetwork === 'testnet';
-  const accentText = testnet ? 'text-sky-700 dark:text-sky-300' : 'text-emerald-700 dark:text-emerald-300';
-  const primaryBg = testnet ? 'bg-sky-700 hover:bg-sky-800' : 'bg-emerald-700 hover:bg-emerald-800';
+  const accentText = 'text-[var(--color-action)]';
 
   return (
     <StellarWorkspaceShell active="dashboard">
@@ -165,7 +103,7 @@ export default function StellarDashboardApp() {
             <div className="flex items-end justify-between gap-4">
               <div>
                 <div id="dashboard-attention" className="text-sm font-bold">Needs your attention</div>
-                <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{inboxAttentionCopy(inboxSummary, failedEmails.size)}</p>
+                <p className="mt-1 text-sm text-[var(--color-muted)]">{inboxAttentionCopy(inboxSummary, failedEmails.size)}</p>
               </div>
               {inboxSummary && inboxSummary.pendingCount > 0 && (
                 <a href={stellarHref('/inbox')} className={'shrink-0 text-sm font-bold ' + accentText}>Open Inbox</a>
@@ -176,7 +114,7 @@ export default function StellarDashboardApp() {
               <div className="mst-work-list mt-4">
                 <a
                   href={stellarHref('/inbox')}
-                  onClick={(event) => void openPrivateDestination(event, stellarHref('/inbox'))}
+                  onClick={(event) => void openPrivateDestination(event, '/inbox')}
                   className="mst-work-row"
                 >
                   <div>
@@ -224,9 +162,9 @@ export default function StellarDashboardApp() {
                         </div>
                         <div className="mst-work-row__title">Contract authorization</div>
                         <p className="mst-work-row__copy">{action.detail}</p>
-                        <div className="mt-2 font-mono text-xs text-neutral-400">Created by {intent.creatorAddress ? shortAddress(intent.creatorAddress) : (intent.creatorActor?.label ?? intent.creatorActor?.id ?? 'external service')}</div>
+                        <div className="mt-2 font-mono text-xs text-[var(--color-muted)]">Created by {intent.creatorAddress ? shortAddress(intent.creatorAddress) : (intent.creatorActor?.label ?? intent.creatorActor?.id ?? 'external service')}</div>
                       </div>
-                      <span className="mst-work-row__action text-violet-700 dark:text-violet-300">{action.cta} <ArrowRight className="h-4 w-4" /></span>
+                      <span className={'mst-work-row__action ' + accentText}>{action.cta} <ArrowRight className="h-4 w-4" /></span>
                     </button>
                   );
                 })}
@@ -247,7 +185,7 @@ export default function StellarDashboardApp() {
                         </div>
                         <div className="mst-work-row__title">{description.title}</div>
                         <p className="mst-work-row__copy">{description.summary}</p>
-                        <div className="mt-2 font-mono text-xs text-neutral-400">{shortAddress(description.source)}</div>
+                        <div className="mt-2 font-mono text-xs text-[var(--color-muted)]">{shortAddress(description.source)}</div>
                       </div>
                       <span className={'mst-work-row__action ' + accentText}>{failedEmail ? 'Follow up' : action.cta} <ArrowRight className="h-4 w-4" /></span>
                     </button>
@@ -262,7 +200,7 @@ export default function StellarDashboardApp() {
             <div className="mst-dashboard-shortcuts mt-3">
               <a href={stellarHref('/new')}><Plus className="h-4 w-4" />New proposal</a>
               <a href={stellarHref('/treasury')}><Vault className="h-4 w-4" />Treasuries</a>
-              <a href={stellarHref('/activity')} onClick={(event) => void openPrivateDestination(event, stellarHref('/activity'))}><History className="h-4 w-4" />Activity</a>
+              <a href={stellarHref('/activity')} onClick={(event) => void openPrivateDestination(event, '/activity')}><History className="h-4 w-4" />Activity</a>
             </div>
           </section>
         </div>

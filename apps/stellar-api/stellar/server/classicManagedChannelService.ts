@@ -12,9 +12,9 @@ import {
   loadNetworkParameters,
   submitTransactionXdr,
   TransactionSubmissionError,
-} from '../../../../packages/stellar-core/src/horizon.js';
-import { stellarAmountToStroops } from '../../../../packages/stellar-core/src/reserve.js';
-import type { StellarAccountSnapshot, StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+} from '@multisig-tools/stellar-core/horizon.js';
+import { stellarAmountToStroops } from '@multisig-tools/stellar-core/reserve.js';
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import {
   classicManagedChannelSoftLimit,
   effectiveClassicManagedChannelSoftLimit,

@@ -19,8 +19,8 @@ import {
   initializeSorobanGAccountAuthorizationWindow,
   mergeSorobanGAccountSignature,
   sorobanAuthorizationPreimageXdr,
-} from '../../../../packages/stellar-core/src/sorobanAuthorization.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+} from '@multisig-tools/stellar-core/sorobanAuthorization.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 function snapshot(
   accountId: string,
   signers: Array<{ key: string; weight: number }>,

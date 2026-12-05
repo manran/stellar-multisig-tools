@@ -1,5 +1,5 @@
-import { fixedClientStellarDeploymentNetwork } from '../../../../packages/stellar-core/src/deploymentNetwork.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+import { fixedClientStellarDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 
 export function explicitNetworkFromSearch(search: string): StellarNetwork | null {
   const fixed = fixedClientStellarDeploymentNetwork();

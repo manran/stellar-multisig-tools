@@ -1,5 +1,5 @@
 import { del, get, list, put } from './privateObjectStorage.js';
-import type { SignerPrincipalRef } from '../../../../packages/stellar-core/src/agentAccessTypes.js';
+import type { SignerPrincipalRef } from '@multisig-tools/stellar-core/agentAccessTypes.js';
 import { withBlobStorage } from './blobRequestStore.js';
 import type {
   AgentCredentialStore,

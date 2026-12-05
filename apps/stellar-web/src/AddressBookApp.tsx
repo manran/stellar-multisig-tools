@@ -6,10 +6,10 @@ import { PageHeader } from './MultiSigUi';
 import { useAddressBook } from './AddressBookContext';
 import StellarWorkspaceShell from './StellarWorkspaceShell';
 import { useStellarWallet } from './StellarWalletContext';
-import { isValidStellarAccountId } from '../../../packages/stellar-core/src/horizon';
-import { loadAccountsForSigner, peekAccountsForSigner } from '../../../packages/stellar-core/src/signerAccounts';
-import { hasSharedSigningControl } from '../../../packages/stellar-core/src/treasuryModel';
-import type { StellarAccountSnapshot } from '../../../packages/stellar-core/src/types';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon';
+import { loadAccountsForSigner, peekAccountsForSigner } from '@multisig-tools/stellar-core/signerAccounts';
+import { hasSharedSigningControl } from '@multisig-tools/stellar-core/treasuryModel';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types';
 import { cachedTreasuryNames, loadSharedTreasuryNames } from './treasuryMetadataCache';
 import { treasuryDisplayLabel } from './treasuryDisplay';
 import { stellarHrefWithSearch } from './workspaceNavigation';
@@ -192,7 +192,7 @@ export default function AddressBookApp() {
                 <button type="submit" disabled={savingContact} className="mst-action-primary">{savingContact ? 'Saving…' : 'Save contact'}</button>
                 <button type="button" disabled={savingContact} className="mst-action-secondary" onClick={() => { setAdding(false); setAddError(''); }}>Cancel</button>
               </div>
-              {addError && <div className="text-sm text-red-700 dark:text-red-300 sm:col-span-3">{addError}</div>}
+              {addError && <div className="mst-address-add-error text-sm text-[var(--color-danger)] sm:col-span-3">{addError}</div>}
             </form>
           )}
 

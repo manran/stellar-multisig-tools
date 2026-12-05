@@ -5,16 +5,16 @@ import {
   describeContractAbi,
   isValidContractId,
   loadContractInterface,
-} from '../../../../packages/stellar-core/src/contractSpec.js';
-import type { ContractAbiDescriptor, ContractMethodDescriptor, LoadedContractInterface } from '../../../../packages/stellar-core/src/contractSpec.js';
+} from '@multisig-tools/stellar-core/contractSpec.js';
+import type { ContractAbiDescriptor, ContractMethodDescriptor, LoadedContractInterface } from '@multisig-tools/stellar-core/contractSpec.js';
 import {
   AccountNotFoundError,
   isValidStellarAccountId,
   loadAccount,
   loadNetworkParameters,
-} from '../../../../packages/stellar-core/src/horizon.js';
-import { isTransactionLifetimeSeconds } from '../../../../packages/stellar-core/src/transactionPreferences.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
+} from '@multisig-tools/stellar-core/horizon.js';
+import { isTransactionLifetimeSeconds } from '@multisig-tools/stellar-core/transactionPreferences.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 
 export class ContractCallServiceError extends Error {
   readonly status: number;

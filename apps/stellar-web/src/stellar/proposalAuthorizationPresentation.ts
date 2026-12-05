@@ -1,5 +1,5 @@
-import type { TransactionAuthorizationStatus } from '../../../../packages/stellar-core/src/transactionAuthorization.js';
-import type { SourceAnalysis } from '../../../../packages/stellar-core/src/transactionReviewAnalysis.js';
+import type { TransactionAuthorizationStatus } from '@multisig-tools/stellar-core/transactionAuthorization.js';
+import type { SourceAnalysis } from '@multisig-tools/stellar-core/transactionReviewAnalysis.js';
 
 export type ProposalWalletSigningState = 'signed' | 'can_sign' | 'other_signer' | 'unknown' | 'needs_review';
 

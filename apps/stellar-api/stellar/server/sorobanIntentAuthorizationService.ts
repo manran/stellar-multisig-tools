@@ -1,22 +1,22 @@
 import { createHash } from 'node:crypto';
 import { StrKey, inspectAuthEntry, xdr } from '@stellar/stellar-sdk/base';
-import type { AgentActorProvenance } from '../../../../packages/stellar-core/src/agentAccessTypes.js';
+import type { AgentActorProvenance } from '@multisig-tools/stellar-core/agentAccessTypes.js';
 import {
   analyzeSorobanGAccountAuthorizationEntries,
   mergeSorobanGAccountSignatureEntry,
   type SorobanGAccountAuthorizerStatus,
-} from '../../../../packages/stellar-core/src/sorobanAuthorization.js';
+} from '@multisig-tools/stellar-core/sorobanAuthorization.js';
 import {
   analyzeKnownSorobanContractAuthorizationEntries,
   resolveSimpleEd25519ContractAccountAdapter,
   simpleEd25519ContractCredentialContribution,
-} from '../../../../packages/stellar-core/src/sorobanContractAdapter.js';
+} from '@multisig-tools/stellar-core/sorobanContractAdapter.js';
 import {
   createSorobanContractAuthorizationChallengeForEntry,
   stageSorobanContractCredentialContributionEntry,
-} from '../../../../packages/stellar-core/src/sorobanCustomAuthorization.js';
-import { authorizationEntriesFromPlan } from '../../../../packages/stellar-core/src/sorobanAuthorizationPlan.js';
-import { isValidStellarAccountId, loadAccount, loadNetworkParameters } from '../../../../packages/stellar-core/src/horizon.js';
+} from '@multisig-tools/stellar-core/sorobanCustomAuthorization.js';
+import { authorizationEntriesFromPlan } from '@multisig-tools/stellar-core/sorobanAuthorizationPlan.js';
+import { isValidStellarAccountId, loadAccount, loadNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
 import type { SorobanIntentStore, StoredSorobanIntentAuthorizationContribution } from './sorobanIntentStore.js';
 
 export type SorobanIntentAuthorizationStatus =

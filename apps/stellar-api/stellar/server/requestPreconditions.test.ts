@@ -16,7 +16,7 @@ import type {
   StoredSigningRequest,
   StoredSubmissionResult,
 } from './requestStore.js';
-import type { StellarAccountSnapshot } from '../../../../packages/stellar-core/src/types.js';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types.js';
 
 class MemoryStore implements SigningRequestStore {
   requests = new Map<string, StoredSigningRequest>();

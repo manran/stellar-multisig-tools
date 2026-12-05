@@ -1,6 +1,6 @@
-import type { ActivityRequestItem } from '../../../../packages/stellar-core/src/activityTypes.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
-import type { WorkActivityItem } from '../../../../packages/stellar-core/src/workActivityTypes.js';
+import type { ActivityRequestItem } from '@multisig-tools/stellar-core/activityTypes.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import type { WorkActivityItem } from '@multisig-tools/stellar-core/workActivityTypes.js';
 import { isValidSigningRequestId } from './requestLocator.js';
 import { listSignerActivityItems } from './requestActivity.js';
 import type { SigningRequestStore } from './requestStore.js';

@@ -1,5 +1,5 @@
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
-import { privateSessionAddressFromRequest } from '../../../../packages/stellar-core/src/privateSessionTransport.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import { privateSessionAddressFromRequest } from '@multisig-tools/stellar-core/privateSessionTransport.js';
 import { authConfigForRequest } from './authConfig.js';
 import { AuthServiceError, privateWorkspaceSessionFromRequest, type AuthSession } from './authService.js';
 import type { AuthStore } from './authStore.js';

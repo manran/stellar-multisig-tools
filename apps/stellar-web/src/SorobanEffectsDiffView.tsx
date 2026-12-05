@@ -1,5 +1,5 @@
 import { StatusBadge } from './MultiSigUi';
-import type { SorobanEffectsDiff } from '../../../packages/stellar-core/src/sorobanEffects';
+import type { SorobanEffectsDiff } from '@multisig-tools/stellar-core/sorobanEffects';
 
 function percentLabel(basisPoints: number | null) {
   if (basisPoints === null) return 'unbounded';

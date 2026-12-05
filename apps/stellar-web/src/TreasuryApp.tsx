@@ -17,19 +17,19 @@ import { PageHeader } from './MultiSigUi';
 import { useAddressBook } from './AddressBookContext';
 import StellarWorkspaceShell from './StellarWorkspaceShell';
 import { useStellarWallet } from './StellarWalletContext';
-import { analyzeAccountAuthorization } from '../../../packages/stellar-core/src/authorization';
+import { analyzeAccountAuthorization } from '@multisig-tools/stellar-core/authorization';
 import { approvalPowerLabel, humanAuthorizationRequirement } from './stellar/authorizationPresentation';
 import { accountAssetPresentations, assetBalanceParts, compactAssetIssuer } from './stellar/assetPresentation';
-import { loadAccount } from '../../../packages/stellar-core/src/horizon';
-import { loadAccountsForSigner, peekAccountsForSigner } from '../../../packages/stellar-core/src/signerAccounts';
-import { classifyTreasuryRelationship } from '../../../packages/stellar-core/src/treasuryModel';
+import { loadAccount } from '@multisig-tools/stellar-core/horizon';
+import { loadAccountsForSigner, peekAccountsForSigner } from '@multisig-tools/stellar-core/signerAccounts';
+import { classifyTreasuryRelationship } from '@multisig-tools/stellar-core/treasuryModel';
 import {
   loadAdoptedTreasuryAccountIds,
   loadTreasuryOnboardingDismissed,
   saveAdoptedTreasuryAccountIds,
   saveTreasuryOnboardingDismissed,
 } from './stellar/treasuryPreferences';
-import type { StellarAccountSnapshot, StellarNetwork } from '../../../packages/stellar-core/src/types';
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { cachedTreasuryNames, loadSharedTreasuryNames } from './treasuryMetadataCache';
 import {
   parseTreasuryRoute,
@@ -166,7 +166,7 @@ function PersonalAccountPrompt({
       <div className="mt-1 break-all font-mono text-xs text-neutral-500 dark:text-neutral-400">{account.accountId}</div>
       <p className="mt-3 max-w-2xl text-sm leading-6 text-neutral-600 dark:text-neutral-300">Add other signers and choose how many approvals are required for payments and account changes.</p>
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <a href={treasurySigningHref(account.accountId, network, 'create-treasury')} className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"><Plus className="h-4 w-4" />Create treasury</a>
+        <a href={treasurySigningHref(account.accountId, network, 'create-treasury')} className="mst-action-primary"><Plus className="h-4 w-4" />Create treasury</a>
         <a href={stellarHref('/account/signing') + '?mode=offline'} className="text-sm font-semibold text-neutral-500 underline decoration-black/15 underline-offset-4 hover:text-black dark:text-neutral-400 dark:hover:text-white">Set up multisig offline</a>
       </div>
     </article>
@@ -178,7 +178,7 @@ function CompactCreateTreasury({ account, network }: { account: StellarAccountSn
     <article className="mst-treasury-action-row">
       <div><div className="font-semibold">Create a treasury</div><p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">Setup guide dismissed. The create action stays available here.</p></div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <a href={treasurySigningHref(account.accountId, network, 'create-treasury')} className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 px-4 py-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><Plus className="h-4 w-4" />Create treasury</a>
+        <a href={treasurySigningHref(account.accountId, network, 'create-treasury')} className="mst-action-secondary"><Plus className="h-4 w-4" />Create treasury</a>
         <a href={stellarHref('/account/signing') + '?mode=offline'} className="text-xs font-semibold text-neutral-500 hover:text-black dark:text-neutral-400 dark:hover:text-white">Set up multisig offline</a>
       </div>
     </article>
@@ -236,8 +236,8 @@ function TreasuryDetail({
               {!adopted && relationship === 'suggested_treasury' && <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">You can manage this account</span>}
             </div>
             <div className="mt-1 break-all font-mono text-sm text-neutral-600 dark:text-neutral-300">{account.accountId}</div>
-            {!adopted && relationship === 'personal_account' && <a href={treasurySigningHref(account.accountId, network, 'create-treasury')} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-3 py-2 text-sm font-semibold text-white"><Plus className="h-4 w-4" />Create treasury</a>}
-            {!adopted && relationship !== 'personal_account' && <button type="button" onClick={onAdopt} className="mt-3 inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 px-3 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><Plus className="h-4 w-4" />Use as Treasury</button>}
+            {!adopted && relationship === 'personal_account' && <a href={treasurySigningHref(account.accountId, network, 'create-treasury')} className="mst-action-primary mt-3"><Plus className="h-4 w-4" />Create treasury</a>}
+            {!adopted && relationship !== 'personal_account' && <button type="button" onClick={onAdopt} className="mst-action-secondary mt-3"><Plus className="h-4 w-4" />Use as Treasury</button>}
           </div>
           <div className="mst-treasury-detail__balance"><div className="text-xl font-bold tabular-nums">{account.nativeBalance} XLM</div><div className="text-xs text-[var(--color-muted)]">Native balance · {assets.length} {assets.length === 1 ? 'asset' : 'assets'}</div></div>
         </div>
@@ -432,11 +432,11 @@ export default function TreasuryApp() {
         <div className="mx-auto max-w-6xl">
           {!accountParam && <PageHeader title="Treasuries" description="Shared accounts you can authorize. Start a proposal or review their signing rules." />}
 
-          {!address && <section className="mx-auto max-w-xl py-14 sm:py-20"><Vault className="h-8 w-8 text-neutral-400" /><h2 className="mt-5 text-3xl font-bold">Connect a wallet</h2><p className="mt-2 text-base leading-7 text-neutral-600 dark:text-neutral-300">We'll use public Stellar account data to find accounts this wallet can help authorize.</p><button type="button" disabled={busy} onClick={() => void connect()} className="mt-6 flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white disabled:opacity-50"><WalletCards className="h-4 w-4" />{busy ? 'Opening wallets…' : 'Connect wallet'}</button></section>}
+          {!address && <section className="mx-auto max-w-xl py-14 sm:py-20"><Vault className="h-8 w-8 text-[var(--color-muted)]" /><h2 className="mt-5 text-3xl font-bold">Connect a wallet</h2><p className="mt-2 text-base leading-7 text-[var(--color-ink-2)]">We'll use public Stellar account data to find accounts this wallet can help authorize.</p><button type="button" disabled={busy} onClick={() => void connect()} className="mst-action-primary mt-6 disabled:opacity-50"><WalletCards className="h-4 w-4" />{busy ? 'Opening wallets…' : 'Connect wallet'}</button></section>}
 
-          {address && !privateReady && !accountParam && <section className="mst-treasury-action-row mt-5"><div><div className="font-semibold">Treasury names are private</div><p className="mt-1 text-sm leading-6 text-neutral-500 dark:text-neutral-400">Public account relationships are available now. Confirm this wallet only when you want to load shared Treasury names and other private details.</p></div><button type="button" disabled={authBusy} onClick={() => void unlock()} className="flex shrink-0 items-center gap-2 rounded-xl border border-emerald-500/30 px-4 py-2.5 text-sm font-semibold text-emerald-700 disabled:opacity-50 dark:text-emerald-300">{authBusy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}Show private details</button></section>}
+          {address && !privateReady && !accountParam && <section className="mst-treasury-action-row mt-5"><div><div className="font-semibold">Treasury names are private</div><p className="mt-1 text-sm leading-6 text-[var(--color-muted)]">Public account relationships are available now. Confirm this wallet only when you want to load shared Treasury names and other private details.</p></div><button type="button" disabled={authBusy} onClick={() => void unlock()} className="mst-action-secondary shrink-0 disabled:opacity-50">{authBusy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}Show private details</button></section>}
 
-          {error && <div className="mt-5 flex gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-300"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
+          {error && <div className="mt-5 flex gap-3 rounded-xl border border-[var(--color-danger)] bg-[var(--color-paper-2)] p-4 text-sm text-[var(--color-danger)]"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
           {address && loading && accounts.length === 0 && <div className="flex items-center gap-2 py-10 text-sm text-neutral-500 dark:text-neutral-400"><LoaderCircle className="h-4 w-4 animate-spin" />Loading Treasury accounts…</div>}
           {address && !loading && !accountParam && accounts.length === 0 && !error && <section className="py-12 text-sm text-neutral-500 dark:text-neutral-400">No shared-control Stellar accounts were found for this wallet.</section>}
 

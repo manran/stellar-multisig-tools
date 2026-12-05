@@ -4,38 +4,34 @@ import {
   CheckCircle2,
   CircleAlert,
   ClipboardCopy,
-  LoaderCircle,
-  QrCode,
   RefreshCw,
-  Send,
   Share2,
   X,
 } from 'lucide-react';
 import ActivityRetentionNotice from './ActivityRetentionNotice';
 import PrivateNoteCard from './PrivateNoteCard';
-import PrivateWorkspaceUnlock from './PrivateWorkspaceUnlock';
 import { ActionButton, NetworkFact, PageHeader, RequestStatusBadge, WorkflowProgress } from './MultiSigUi';
+import RequestAdvancedPanel from './RequestAdvancedPanel';
+import RequestGateView from './RequestGateView';
+import RequestSubmissionPanel from './RequestSubmissionPanel';
 import ReviewTransactionSummary from './ReviewTransactionSummary';
 import SaintSecurityTimeline from './SaintSecurityTimeline';
-import SorobanEffectsDiffView from './SorobanEffectsDiffView';
 import SigningGuidance from './SigningGuidance';
 import StellarWorkspaceShell from './StellarWorkspaceShell';
 import { useStellarWallet } from './StellarWalletContext';
-import TransactionAuthorizationResults from './TransactionAuthorizationResults';
-import TransactionInspectorSummary from './TransactionInspectorSummary';
-import XdrQrCode from './XdrQrCode';
-import { horizonTransactionUrl } from '../../../packages/stellar-core/src/horizon';
+import { errorMessage } from './stellar/errorMessage';
+import { horizonTransactionUrl } from '@multisig-tools/stellar-core/horizon';
 import { isWalletUserRejected } from './stellar/walletKit';
-import type { PrivateCommitmentRecord } from '../../../packages/stellar-core/src/privateCommitment';
-import type { PrivateNoteRevision } from '../../../packages/stellar-core/src/privateNote';
-import { privateSessionAddressHeaders } from '../../../packages/stellar-core/src/privateSessionTransport';
+import type { PrivateCommitmentRecord } from '@multisig-tools/stellar-core/privateCommitment';
+import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote';
+import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
 import {
   loadTransactionSourceAnalyses,
   projectTransactionReviewAuthorizationStatus,
-} from '../../../packages/stellar-core/src/transactionReviewAnalysis';
-import type { SourceAnalysis } from '../../../packages/stellar-core/src/transactionReviewAnalysis';
+} from '@multisig-tools/stellar-core/transactionReviewAnalysis';
+import type { SourceAnalysis } from '@multisig-tools/stellar-core/transactionReviewAnalysis';
 import { applyRequestLocalEffects } from './stellar/requestLocalEffects';
-import { invalidateSignerAccountsCache } from '../../../packages/stellar-core/src/signerAccounts';
+import { invalidateSignerAccountsCache } from '@multisig-tools/stellar-core/signerAccounts';
 import type {
   AssignSigningRequestResponse,
   ContributeSigningRequestResponse,
@@ -47,170 +43,32 @@ import type {
   SigningRequestSnapshot,
   SigningRequestStatus,
   SubmitSigningRequestResponse,
-} from '../../../packages/stellar-core/src/requestTypes';
-import type { StellarNetwork } from '../../../packages/stellar-core/src/types';
-import type { SorobanEffectsDiff } from '../../../packages/stellar-core/src/sorobanEffects';
-import { analyzeTransactionAuthorization } from '../../../packages/stellar-core/src/transactionAuthorization';
-import { inspectTransactionXdr } from '../../../packages/stellar-core/src/transactionXdr';
+} from '@multisig-tools/stellar-core/requestTypes';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
+import type { SorobanEffectsDiff } from '@multisig-tools/stellar-core/sorobanEffects';
+import { analyzeTransactionAuthorization } from '@multisig-tools/stellar-core/transactionAuthorization';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr';
 import { proposalWorkflowStage } from './stellar/humanWorkflow';
 import { describeInboxRequest, proposalNextStep } from './stellar/inboxRequestPresentation';
 import { proposalWalletSigningState } from './stellar/proposalAuthorizationPresentation';
-import type { TransactionXdrInspection } from '../../../packages/stellar-core/src/transactionXdr';
+import type { TransactionXdrInspection } from '@multisig-tools/stellar-core/transactionXdr';
 import { isCurrentWorkspaceNavigationState, navigateWorkspace, stellarHref } from './workspaceNavigation';
 
-const REQUEST_POLL_INTERVAL_MS = 30_000;
-const REQUEST_ID_LENGTH = 16;
-const CAPABILITY_LENGTH = 26;
-const PRIVATE_LOCATOR_LENGTH = REQUEST_ID_LENGTH + CAPABILITY_LENGTH;
-
-type ClosedCapabilityStatus = Extract<SigningRequestStatus, 'submitted' | 'expired'>;
-
-interface ClosedCapability {
-  network: StellarNetwork | null;
-  status: ClosedCapabilityStatus | null;
-}
-
-function isClosedCapabilityStatus(status: SigningRequestStatus): status is ClosedCapabilityStatus {
-  return status === 'submitted' || status === 'expired';
-}
-
-interface ParsedRequestLocator {
-  id: string;
-  capability: string;
-}
-
-interface RequestNavigationState {
-  requestPreview?: SigningRequestSnapshot;
-  focusSignerFollowup?: boolean;
-  requestJustCreated?: boolean;
-  requestReviewedByAddress?: string;
-  requestActivityBound?: boolean;
-  returnTo?: string;
-  returnLabel?: string;
-}
-
-class RequestApiError extends Error {
-  readonly code: string;
-  readonly network?: StellarNetwork;
-  readonly requestStatus?: SigningRequestStatus;
-
-  readonly details?: SigningRequestApiError['details'];
-
-  constructor(message: string, code: string, network?: StellarNetwork, requestStatus?: SigningRequestStatus, details?: SigningRequestApiError['details']) {
-    super(message);
-    this.name = 'RequestApiError';
-    this.code = code;
-    this.network = network;
-    this.requestStatus = requestStatus;
-    this.details = details;
-  }
-}
-
-function parseRequestLocator(value: string): ParsedRequestLocator {
-  const fragment = (value.includes('#') ? value.slice(value.lastIndexOf('#') + 1) : value).trim().toUpperCase();
-  if (fragment.length === PRIVATE_LOCATOR_LENGTH) {
-    return {
-      id: fragment.slice(0, REQUEST_ID_LENGTH),
-      capability: fragment.slice(REQUEST_ID_LENGTH),
-    };
-  }
-  return { id: fragment, capability: '' };
-}
-
-function requestLocatorString(id: string, capability: string): string {
-  return capability ? `${id}${capability}` : id;
-}
-
-function requestUrl(id: string, capability: string): string {
-  const url = new URL(stellarHref('/s'));
-  url.hash = requestLocatorString(id, capability);
-  return url.toString();
-}
-
-function displayRequestId(id: string): string {
-  return id.length === 16 ? id.match(/.{1,4}/g)?.join('-') ?? id : id;
-}
-
-function stellarExpertTransactionUrl(hash: string, network: StellarNetwork) {
-  return `https://stellar.expert/explorer/${network === 'testnet' ? 'testnet' : 'public'}/tx/${encodeURIComponent(hash)}`;
-}
-
-function requestHeaders(id: string, capability: string, selectedAddress: string, json = false): HeadersInit {
-  return {
-    'X-MultiSig-Request-Id': id,
-    ...(capability ? { 'X-MultiSig-Capability': capability } : {}),
-    ...privateSessionAddressHeaders(selectedAddress),
-    ...(json ? { 'Content-Type': 'application/json' } : {}),
-  };
-}
-
-async function apiJson<T>(response: Response): Promise<T> {
-  const body = await response.json() as T | SigningRequestApiError;
-  if (!response.ok) {
-    const error = body as SigningRequestApiError;
-    throw new RequestApiError(
-      error.error || `MultiSigTools returned HTTP ${response.status}.`,
-      error.code || 'request_failed',
-      error.network,
-      error.requestStatus,
-      error.details,
-    );
-  }
-  return body as T;
-}
-
-function sameOriginReturnTarget(): { href: string; label: string } | null {
-  if (!document.referrer) return null;
-  try {
-    const referrer = new URL(document.referrer);
-    if (referrer.origin !== window.location.origin) return null;
-    const inboxPath = referrer.pathname.endsWith('/inbox');
-    const label = referrer.pathname.endsWith('/activity')
-      ? 'Back to Activity'
-      : inboxPath
-        ? 'Back to Inbox'
-        : 'Back';
-    return { href: referrer.toString(), label };
-  } catch {
-    return null;
-  }
-}
-
-function requestNavigationState(requestId: string): {
-  preview: SigningRequestSnapshot | null;
-  returnTarget: { href: string; label: string } | null;
-  justCreated: boolean;
-  activityBound: boolean;
-  reviewedByAddress: string;
-  focusSignerFollowup: boolean;
-} {
-  const state = window.history.state as RequestNavigationState | null;
-  if (!isCurrentWorkspaceNavigationState(state)) {
-    return { preview: null, returnTarget: null, justCreated: false, activityBound: false, reviewedByAddress: '', focusSignerFollowup: false };
-  }
-  const preview = state?.requestPreview?.id === requestId ? state.requestPreview : null;
-  const reviewedByAddress = typeof state?.requestReviewedByAddress === 'string' ? state.requestReviewedByAddress : '';
-  const focusSignerFollowup = Boolean(preview && state?.focusSignerFollowup);
-  if (!state?.returnTo) {
-    return { preview, returnTarget: null, justCreated: Boolean(state?.requestJustCreated), activityBound: Boolean(state?.requestActivityBound), reviewedByAddress, focusSignerFollowup };
-  }
-  try {
-    const target = new URL(state.returnTo);
-    if (target.origin !== window.location.origin) {
-      return { preview, returnTarget: null, justCreated: Boolean(state?.requestJustCreated), activityBound: Boolean(state?.requestActivityBound), reviewedByAddress, focusSignerFollowup };
-    }
-    return {
-      preview,
-      returnTarget: { href: target.toString(), label: state.returnLabel?.trim() || 'Back' },
-      justCreated: Boolean(state.requestJustCreated),
-      activityBound: Boolean(state.requestActivityBound),
-      reviewedByAddress,
-      focusSignerFollowup,
-    };
-  } catch {
-    return { preview, returnTarget: null, justCreated: Boolean(state?.requestJustCreated), activityBound: Boolean(state?.requestActivityBound), reviewedByAddress, focusSignerFollowup };
-  }
-}
+import {
+  apiJson,
+  displayRequestId,
+  isClosedCapabilityStatus,
+  parseRequestLocator,
+  REQUEST_POLL_INTERVAL_MS,
+  RequestApiError,
+  requestHeaders,
+  requestLocatorString,
+  requestNavigationState,
+  requestUrl,
+  sameOriginReturnTarget,
+  stellarExpertTransactionUrl,
+} from './stellar/requestLocatorClient';
+import type { ClosedCapability } from './stellar/requestLocatorClient';
 
 export default function RequestApp() {
   const initialLocator = window.location.hash.slice(1);
@@ -492,7 +350,7 @@ export default function RequestApp() {
       setPrivateCommitment(null);
       setSourceAnalyses([]);
       if (!accessDenied) {
-        setError(cause instanceof Error ? cause.message : 'Unable to open this shared transaction.');
+        setError(errorMessage(cause, 'Unable to open this shared transaction.'));
       }
     } finally {
       if (activeLoad.current === controller && isCurrentView()) {
@@ -630,7 +488,7 @@ export default function RequestApp() {
       setShareable(body.access?.shareable ?? shareable);
       setActivityBound(body.access?.activityBound ?? false);
     } catch (cause) {
-      if (isCurrentView()) setError(cause instanceof Error ? cause.message : 'Unable to save this proposal to Activity.');
+      if (isCurrentView()) setError(errorMessage(cause, 'Unable to save this proposal to Activity.'));
     } finally {
       if (isCurrentView()) setLoading(false);
     }
@@ -662,7 +520,7 @@ export default function RequestApp() {
       await addSignatureContribution(signedXdr);
       setSignedXdr('');
     } catch (cause) {
-      if (isCurrentView()) setError(cause instanceof Error ? cause.message : 'Unable to add this signed copy.');
+      if (isCurrentView()) setError(errorMessage(cause, 'Unable to add this signed copy.'));
     } finally {
       if (isCurrentView()) setContributing(false);
     }
@@ -677,7 +535,7 @@ export default function RequestApp() {
       const signedCopy = await signWithWallet(snapshot.mergedXdr, snapshot.network);
       await addSignatureContribution(signedCopy);
     } catch (cause) {
-      if (isCurrentView() && !isWalletUserRejected(cause)) setError(cause instanceof Error ? cause.message : 'The wallet could not sign this transaction.');
+      if (isCurrentView() && !isWalletUserRejected(cause)) setError(errorMessage(cause, 'The wallet could not sign this transaction.'));
     } finally {
       if (isCurrentView()) setContributing(false);
     }
@@ -716,7 +574,7 @@ export default function RequestApp() {
         if (cause.code === 'soroban_effects_reauthorization_required') setSubmitArmed(false);
         return;
       }
-      setError(cause instanceof Error ? cause.message : 'Unable to submit this transaction.');
+      setError(errorMessage(cause, 'Unable to submit this transaction.'));
     } finally {
       if (isCurrentView()) setSubmitting(false);
     }
@@ -804,7 +662,7 @@ export default function RequestApp() {
         state: { returnTo: window.location.href, returnLabel: 'Back to transaction' },
       });
     } catch (cause) {
-      if (!isWalletUserRejected(cause)) setError(cause instanceof Error ? cause.message : 'Unable to confirm this wallet.');
+      if (!isWalletUserRejected(cause)) setError(errorMessage(cause, 'Unable to confirm this wallet.'));
     }
   }
 
@@ -814,7 +672,7 @@ export default function RequestApp() {
       if (!privateReadyForRequest) await unlock(undefined, requestNetwork ?? undefined);
       navigateWorkspace('/activity');
     } catch (cause) {
-      if (!isWalletUserRejected(cause)) setError(cause instanceof Error ? cause.message : 'Unable to confirm this wallet.');
+      if (!isWalletUserRejected(cause)) setError(errorMessage(cause, 'Unable to confirm this wallet.'));
     }
   }
 
@@ -824,7 +682,7 @@ export default function RequestApp() {
       if (requestAccessDenied && privateUnlocked) await lock();
       await connectWallet();
     } catch (cause) {
-      if (!isWalletUserRejected(cause)) setError(cause instanceof Error ? cause.message : 'Unable to choose a signer wallet.');
+      if (!isWalletUserRejected(cause)) setError(errorMessage(cause, 'Unable to choose a signer wallet.'));
     }
   }
 
@@ -850,65 +708,24 @@ export default function RequestApp() {
       <main className="mst-workbench-page">
         <div className="mx-auto max-w-5xl">
 
-          {!snapshot && loading && Boolean(initialLocator) && !closedCapability && !requestNeedsUnlock && (
-            <section className="py-16 text-center sm:py-24">
-              <LoaderCircle className="mx-auto h-7 w-7 animate-spin text-emerald-600" />
-              <h1 className="mt-4 text-2xl font-bold">Opening transaction…</h1>
-              <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Loading the latest signing progress.</p>
-            </section>
-          )}
-
-          {!snapshot && closedCapability && (
-            privateReadyForRequest ? (
-              <section className="mx-auto max-w-xl py-12 sm:py-20">
-                {closedCapability.status === 'submitted' ? <CheckCircle2 className="h-8 w-8 text-[var(--color-success)]" /> : <CircleAlert className="h-8 w-8 text-[var(--color-muted)]" />}
-                <h1 className="mt-5 text-4xl font-bold tracking-tight">{closedLinkTitle}</h1>
-                <p className="mt-3 text-lg leading-8 text-neutral-600 dark:text-neutral-300">{closedLinkDescription}</p>
-                <ActionButton onClick={() => navigateWorkspace('/activity')} className="mt-7">View Activity</ActionButton>
-              </section>
-            ) : (
-              <PrivateWorkspaceUnlock
-                title={closedLinkTitle}
-                description={closedLinkDescription}
-                buttonLabel="Open Activity"
-                network={requestNetwork ?? undefined}
-                onUnlocked={() => navigateWorkspace('/activity')}
-              />
-            )
-          )}
-
-          {!snapshot && (requestNeedsUnlock || requestAccessDenied) && !privateUnlocked && (
-            <PrivateWorkspaceUnlock
-              title="Open your proposal"
-              description="Use a current signer wallet to open this private proposal. You can review the transaction before deciding whether to sign."
-              buttonLabel="Open proposal"
-              network={requestNetwork ?? undefined}
-              context={<span className="break-all font-mono">Proposal {displayRequestId(parseRequestLocator(requestLocator).id)}</span>}
+          {!snapshot && (
+            <RequestGateView
+              loading={loading}
+              initialLocator={initialLocator}
+              closedCapability={closedCapability}
+              closedLinkTitle={closedLinkTitle}
+              closedLinkDescription={closedLinkDescription}
+              privateReadyForRequest={privateReadyForRequest}
+              requestNeedsUnlock={requestNeedsUnlock}
+              requestAccessDenied={requestAccessDenied}
+              privateUnlocked={privateUnlocked}
+              requestNetwork={requestNetwork}
+              requestLocator={requestLocator}
+              setRequestLocator={setRequestLocator}
+              walletBusy={walletBusy}
+              onChooseSignerWallet={() => void chooseSignerWallet()}
+              onSubmitLookup={submitLookup}
             />
-          )}
-
-          {!snapshot && requestAccessDenied && privateUnlocked && (
-            <section className="mx-auto max-w-xl py-12 sm:py-20">
-              <CircleAlert className="h-8 w-8 text-amber-600 dark:text-amber-300" />
-              <h1 className="mt-5 text-4xl font-bold tracking-tight">This wallet cannot open this proposal</h1>
-              <p className="mt-3 text-lg leading-8 text-neutral-600 dark:text-neutral-300">The current wallet session could not open this proposal. Confirm a current signer wallet again, or choose another signer.</p>
-              <ActionButton disabled={walletBusy} onClick={() => void chooseSignerWallet()} className="mt-7">{walletBusy ? 'Opening wallets…' : 'Choose another signer wallet'}</ActionButton>
-            </section>
-          )}
-
-          {!closedCapability && !requestAccessDenied && !requestNeedsUnlock && !snapshot && (!loading || !initialLocator) && (
-            <section className="mx-auto max-w-2xl py-8 sm:py-14">
-              <Share2 className="h-7 w-7 text-emerald-600 dark:text-emerald-300" />
-              <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">Open a shared transaction</h1>
-              <p className="mt-2 text-base leading-7 text-neutral-600 dark:text-neutral-300">Paste a private MultiSigTools link, or a proposal ID and confirm one of its current signer wallets.</p>
-
-              <form onSubmit={submitLookup} className="mst-request-lookup-form mt-7">
-                <label htmlFor="request-locator" className="text-sm font-semibold">Private link or proposal ID</label>
-                <input id="request-locator" value={requestLocator} onChange={(event) => setRequestLocator(event.target.value)} placeholder="Paste shared transaction link" spellCheck={false} className="mst-request-control mt-2 w-full" />
-                <ActionButton type="submit" disabled={loading || !requestLocator.trim()} className="mt-3">{loading && <LoaderCircle className="h-4 w-4 animate-spin" />}Open transaction</ActionButton>
-              </form>
-              <p className="mt-5 text-sm text-neutral-500 dark:text-neutral-400">Have XDR instead? Use <a href={stellarHref('/new/import')} className="whitespace-nowrap font-semibold text-emerald-700 dark:text-emerald-300">New → Import transaction</a>.</p>
-            </section>
           )}
 
           {error && <div role="alert" className="mt-5 flex gap-3 rounded-2xl border border-[var(--color-danger)] p-4 text-sm text-[var(--color-danger)]"><CircleAlert className="h-5 w-5 shrink-0" />{error}</div>}
@@ -982,7 +799,7 @@ export default function RequestApp() {
                 <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 py-3 text-sm">
                   <div>
                     <div className="font-semibold">Share with signers</div>
-                    <p className="mt-1 text-xs text-[var(--color-ink-2)]">Authorized Treasury signers can open this Request with their own wallet.</p>
+                    <p className="mt-1 text-xs text-[var(--color-ink-2)]">Authorized Treasury signers can open this proposal with their own wallet.</p>
                   </div>
                   <button type="button" onClick={() => void copySignerLink()}
                     className="min-h-11 shrink-0 font-semibold text-[var(--color-action)]">{copied === 'link' ? 'Signer link copied' : 'Copy link for authorized signers'}</button>
@@ -1064,63 +881,24 @@ export default function RequestApp() {
                   )}
 
                   {snapshot.status === 'ready' && !isDelegatedProposer && (
-                    <section id="proposal-submission" tabIndex={-1} aria-label="Submission" className="scroll-mt-24 focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
-                      {snapshot.execution?.mode !== 'external' && !executionAlreadyRoutedToMst && (
-                        <>
-                          <h2 className="text-lg font-semibold">Choose how to submit</h2>
-                          <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Let MultiSigTools submit this authorized transaction, or copy the signed XDR to submit elsewhere.</p>
-                        </>
-                      )}
-                      {snapshot.execution?.mode === 'external' ? (
-                        <div className="mst-execution-note mt-4">
-                          <div className="font-semibold">Waiting for external execution</div>
-                          <p className="mt-1 leading-6 text-neutral-600 dark:text-neutral-300">{snapshot.execution.executor.label ?? snapshot.execution.executor.id} will re-check its business state and submit when its execution conditions are satisfied. MultiSigTools will not broadcast this transaction.</p>
-                        </div>
-                      ) : (
-                        <>
-                          {submissionEffectsDiff && <div className="mt-4"><SorobanEffectsDiffView diff={submissionEffectsDiff} /></div>}
-                          {submissionEffectsDiff?.requiresReauthorization ? (
-                            <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/[0.07] p-4 text-sm">
-                              <div className="font-semibold text-red-700 dark:text-red-300">Submission stopped: contract effects changed structurally.</div>
-                              <p className="mt-1 leading-6 text-neutral-600 dark:text-neutral-300">The existing signatures cannot approve a different effect shape. Return to the original Soroban Intent, refresh authorization, and create a fresh Proposal.</p>
-                            </div>
-                          ) : !submitArmed && !executionAlreadyRoutedToMst ? (
-                            <div className="mst-execution-route-list mt-4">
-                              <button type="button" onClick={() => setSubmitArmed(true)} className="mst-execution-route-row">
-                                <span className="flex items-center gap-2 text-sm font-semibold"><Send className="h-4 w-4" />MultiSigTools submits</span>
-                                <span className="text-xs leading-5 text-neutral-500 dark:text-neutral-400">Re-check final conditions, then broadcast this exact authorized transaction through MultiSigTools.</span>
-                              </button>
-                              <button type="button" onClick={() => void copyXdr()} className="mst-execution-route-row">
-                                <span className="flex items-center gap-2 text-sm font-semibold"><ClipboardCopy className="h-4 w-4" />Handle outside MultiSigTools</span>
-                                <span className="text-xs leading-5 text-neutral-500 dark:text-neutral-400">Copy the fully authorized XDR for another wallet, CLI, service, or operator to submit. Copying is not handoff or submission evidence.</span>
-                                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">{copied === 'xdr' ? 'Authorized XDR copied' : 'Copy authorized XDR'}</span>
-                              </button>
-                            </div>
-                          ) : (
-                            <div className={`mt-4 rounded-xl border p-4 ${snapshot.network === 'public' ? 'border-red-500/30 bg-red-500/10' : 'border-amber-500/30 bg-amber-500/10'}`}>
-                              <div className="text-sm font-semibold">Submit this transaction to Stellar {snapshot.network === 'public' ? 'Mainnet' : 'Testnet'}?</div>
-                              <p className="mt-1 text-sm opacity-70">Once Stellar confirms it, this transaction cannot be withdrawn.</p>
-                              {submissionEffectsDiff?.requiresExplicitReview && <p className="mt-3 text-sm font-semibold text-red-700 dark:text-red-300">The final simulation found a material numeric change. Continuing accepts this exact effects digest; the server will simulate again before broadcast and stop if it changes again.</p>}
-                              {snapshot.network === 'public' && (
-                                <label className="mt-3 flex cursor-pointer items-start gap-3">
-                                  <input type="checkbox" checked={mainnetConfirmed} onChange={(event) => setMainnetConfirmed(event.target.checked)} className="mt-1" />
-                                  <span className="text-sm font-semibold">I intend to submit this transaction on Mainnet.</span>
-                                </label>
-                              )}
-                              <div className="mt-4 flex flex-wrap gap-2">
-                                <ActionButton onClick={() => void submitRequest(submissionEffectsDiff?.requiresExplicitReview ? submissionEffectsDiff.currentDigest : undefined)} disabled={submitting || (snapshot.network === 'public' && !mainnetConfirmed)} aria-busy={submitting}>{submitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}{submitting ? 'Checking and submitting…' : submissionEffectsDiff?.requiresExplicitReview ? 'Accept effects & submit' : 'Submit transaction'}</ActionButton>
-                                {!executionAlreadyRoutedToMst && <ActionButton variant="secondary" disabled={submitting} onClick={() => { setSubmitArmed(false); setMainnetConfirmed(false); }}>Choose another route</ActionButton>}
-                              </div>
-                            </div>
-                          )}
-                        </>
-                      )}
-                    </section>
+                    <RequestSubmissionPanel
+                      snapshot={snapshot}
+                      executionAlreadyRoutedToMst={executionAlreadyRoutedToMst}
+                      submissionEffectsDiff={submissionEffectsDiff}
+                      submitArmed={submitArmed}
+                      setSubmitArmed={setSubmitArmed}
+                      mainnetConfirmed={mainnetConfirmed}
+                      setMainnetConfirmed={setMainnetConfirmed}
+                      submitting={submitting}
+                      copiedXdr={copied === 'xdr'}
+                      onCopyXdr={() => void copyXdr()}
+                      onSubmit={(digest) => void submitRequest(digest)}
+                    />
                   )}
 
                   {snapshot.status === 'waiting_preconditions' && (
                     <section id="proposal-issue" tabIndex={-1} className="scroll-mt-24 rounded-2xl border border-[var(--color-warning)] p-5 text-sm focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
-                      <div className="flex gap-3"><CircleAlert className="h-5 w-5 shrink-0 text-amber-500" /><div><div className="font-semibold">Signatures are complete, but this transaction is still waiting.</div><div className="mt-1 opacity-65">{snapshot.statusDetail}</div></div></div>
+                      <div className="flex gap-3"><CircleAlert className="h-5 w-5 shrink-0 text-[var(--color-warning)]" /><div><div className="font-semibold">Signatures are complete, but this transaction is still waiting.</div><div className="mt-1 opacity-65">{snapshot.statusDetail}</div></div></div>
                     </section>
                   )}
 
@@ -1128,11 +906,11 @@ export default function RequestApp() {
                     <section className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.08] p-5">
                       <div className="flex items-center gap-2 font-semibold text-emerald-800 dark:text-emerald-200"><CheckCircle2 className="h-5 w-5" />Transaction confirmed</div>
                       <div className="mt-2 text-sm opacity-65">Confirmed in ledger {snapshot.submission.ledger} · {new Date(snapshot.submission.submittedAt).toLocaleString()}</div>
-                      <div className="mt-2 break-all font-mono text-xs text-neutral-500 dark:text-neutral-400">{snapshot.submission.transactionHash}</div>
+                      <div className="mt-2 break-all font-mono text-xs text-[var(--color-muted)]">{snapshot.submission.transactionHash}</div>
                       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
-                        <button type="button" onClick={() => void openTransactionReceipt()} className="underline decoration-black/20 underline-offset-4 dark:decoration-white/20">Transaction receipt</button>
-                        <a href={horizonTransactionUrl(snapshot.submission.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="underline decoration-black/20 underline-offset-4 dark:decoration-white/20">View network record</a>
-                        <a href={stellarExpertTransactionUrl(snapshot.submission.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="underline decoration-black/20 underline-offset-4 dark:decoration-white/20">View on StellarExpert</a>
+                        <button type="button" onClick={() => void openTransactionReceipt()} className="underline decoration-[var(--color-rule)] underline-offset-4">Transaction receipt</button>
+                        <a href={horizonTransactionUrl(snapshot.submission.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="underline decoration-[var(--color-rule)] underline-offset-4">View network record</a>
+                        <a href={stellarExpertTransactionUrl(snapshot.submission.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="underline decoration-[var(--color-rule)] underline-offset-4">View on StellarExpert</a>
                       </div>
                       <a href={stellarHref('/inbox')} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-action)]">Continue to Inbox</a>
                     </section>
@@ -1150,44 +928,29 @@ export default function RequestApp() {
 
                   {terminalCapability && (
                     <section className="mst-request-context-row">
-                      <div className="text-neutral-600 dark:text-neutral-300"><span className="font-semibold text-neutral-900 dark:text-white">Private link closed.</span> Finished proposals use retained wallet history instead of the old share link.</div>
-                      <button type="button" onClick={() => void openActivity()} className="font-semibold text-emerald-700 dark:text-emerald-300">View Activity</button>
+                      <div className="text-[var(--color-ink-2)]"><span className="font-semibold text-[var(--color-ink)]">Private link closed.</span> Finished proposals use retained wallet history instead of the old share link.</div>
+                      <button type="button" onClick={() => void openActivity()} className="font-semibold text-[var(--color-action)]">View Activity</button>
                     </section>
                   )}
                 </>
               )}
 
-              <details className="group mst-advanced-panel">
-                <summary className="cursor-pointer list-none text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60"><span className="flex items-center justify-between gap-4"><span>Advanced</span><span className="text-sm font-normal opacity-55 group-open:hidden">Request id · XDR · Stellar authorization</span><span className="hidden text-sm font-normal opacity-55 group-open:inline">Hide details</span></span></summary>
-                <div className="mt-5 space-y-6 border-t border-black/10 pt-5 dark:border-white/10">
-                  <div className="mst-request-advanced-facts">
-                    <div><span className="font-semibold">Request id:</span> <span className="break-all font-mono">{displayRequestId(snapshot.id)}</span></div>
-                    {snapshot.sorobanOrigin && <div className="mt-2"><span className="font-semibold">Soroban origin:</span> Intent <span className="font-mono">{displayRequestId(snapshot.sorobanOrigin.intentId)}</span> · plan revision {snapshot.sorobanOrigin.authorizationPlanRevision} · prepared {new Date(snapshot.sorobanOrigin.executionPreparedAt).toLocaleString()}</div>}
-                    <div className="mt-2">Created {new Date(snapshot.createdAt).toLocaleString()} · signing closes {new Date(snapshot.expiresAt).toLocaleString()}</div>
-                    <div className="mt-2">{snapshot.contributionCount} contribution{snapshot.contributionCount === 1 ? '' : 's'} · {snapshot.signatureCount} signature{snapshot.signatureCount === 1 ? '' : 's'}</div>
-                    <div className="mt-2 break-all font-mono opacity-60">{snapshot.transactionHash}</div>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {!isDelegatedProposer && <ActionButton variant="secondary" size="sm" onClick={() => void copyXdr()}><ClipboardCopy className="h-3.5 w-3.5" />{copied === 'xdr' ? 'XDR copied' : 'Copy XDR'}</ActionButton>}
-                      {snapshot.status === 'awaiting_signatures' && !isDelegatedProposer && <ActionButton variant="secondary" size="sm" aria-expanded={showXdrQr} onClick={() => setShowXdrQr((visible) => !visible)}><QrCode className="h-3.5 w-3.5" />{showXdrQr ? 'Hide QR' : 'Show QR'}</ActionButton>}
-                    </div>
-                    {snapshot.status === 'awaiting_signatures' && !isDelegatedProposer && showXdrQr && <div className="mt-4"><XdrQrCode xdr={snapshot.mergedXdr} /></div>}
-                  </div>
-
-                  <TransactionInspectorSummary inspection={inspection} status={authorizationStatus} />
-                  <TransactionAuthorizationResults inspection={inspection} authorization={authorization} sourceAnalyses={sourceAnalyses} />
-
-                  {snapshot.status === 'awaiting_signatures' && !isDelegatedProposer && (
-                    <div>
-                      <div className="text-sm font-semibold">Add a signed XDR manually</div>
-                      <p className="mt-1 text-sm opacity-65">Use this for a CLI, hardware signer, or another external signing tool.</p>
-                      <form onSubmit={contribute} className="mt-3">
-                        <textarea value={signedXdr} onChange={(event) => setSignedXdr(event.target.value)} rows={6} spellCheck={false} placeholder="Signed XDR of this exact transaction..." className="mst-request-control w-full resize-y font-mono text-xs leading-5" />
-                        <ActionButton type="submit" disabled={contributing || !signedXdr.trim()} className="mt-3">{contributing && <LoaderCircle className="h-4 w-4 animate-spin" />}Add signed XDR</ActionButton>
-                      </form>
-                    </div>
-                  )}
-                </div>
-              </details>
+              <RequestAdvancedPanel
+                snapshot={snapshot}
+                inspection={inspection}
+                authorization={authorization}
+                authorizationStatus={authorizationStatus}
+                sourceAnalyses={sourceAnalyses}
+                isDelegatedProposer={isDelegatedProposer}
+                copiedXdr={copied === 'xdr'}
+                showXdrQr={showXdrQr}
+                setShowXdrQr={setShowXdrQr}
+                signedXdr={signedXdr}
+                setSignedXdr={setSignedXdr}
+                contributing={contributing}
+                onCopyXdr={() => void copyXdr()}
+                onContribute={contribute}
+              />
             </div>
           )}
         </div>

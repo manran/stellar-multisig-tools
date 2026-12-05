@@ -1,16 +1,16 @@
-import { analyzeEnvelopeSignatures } from '../../../../packages/stellar-core/src/signatureAnalysis.js';
-import { mergeSignedTransactionXdr } from '../../../../packages/stellar-core/src/signatureMerge.js';
-import { inspectTransactionXdr } from '../../../../packages/stellar-core/src/transactionXdr.js';
+import { analyzeEnvelopeSignatures } from '@multisig-tools/stellar-core/signatureAnalysis.js';
+import { mergeSignedTransactionXdr } from '@multisig-tools/stellar-core/signatureMerge.js';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr.js';
 import type {
   ActivityCoordinationEvent,
   ActivityEvent,
   ActivityFactEvent,
   ActivityFactType,
   ActivityRequestItem,
-} from '../../../../packages/stellar-core/src/activityTypes.js';
-import type { PrivateNoteRevision } from '../../../../packages/stellar-core/src/privateNote.js';
-import type { SigningRequestSnapshot } from '../../../../packages/stellar-core/src/requestTypes.js';
-import type { StellarNetwork, StellarSigner } from '../../../../packages/stellar-core/src/types.js';
+} from '@multisig-tools/stellar-core/activityTypes.js';
+import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote.js';
+import type { SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes.js';
+import type { StellarNetwork, StellarSigner } from '@multisig-tools/stellar-core/types.js';
 import { isValidSigningRequestId } from './requestLocator.js';
 import type {
   SigningRequestStore,

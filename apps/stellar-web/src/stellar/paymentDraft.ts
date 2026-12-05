@@ -1,6 +1,6 @@
-import { isTransactionLifetimeSeconds } from '../../../../packages/stellar-core/src/transactionPreferences.js';
-import type { StellarNetwork } from '../../../../packages/stellar-core/src/types.js';
-import type { ReusableTemplateRef } from '../../../../packages/stellar-core/src/reusableTemplate.js';
+import { isTransactionLifetimeSeconds } from '@multisig-tools/stellar-core/transactionPreferences.js';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import type { ReusableTemplateRef } from '@multisig-tools/stellar-core/reusableTemplate.js';
 
 export interface PaymentRecipientDraft {
   destination: string;
