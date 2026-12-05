@@ -1,15 +1,16 @@
-import { loadAccount, loadNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
-import type { StellarNetworkParameters } from '@multisig-tools/stellar-core/horizon.js';
-import type { ActivityCoordinationEvent } from '@multisig-tools/stellar-core/activityTypes.js';
-import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
-import type { InboxRequestSnapshot } from '@multisig-tools/stellar-core/inboxPresentation.js';
-import { projectInboxViewerAction } from '@multisig-tools/stellar-core/inboxPresentation.js';
-import type { SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes.js';
+import { AccountNotFoundError, loadAccount, loadNetworkParameters } from '@multisig-tools/stellar-core/horizon';
+import type { StellarNetworkParameters } from '@multisig-tools/stellar-core/horizon';
+import type { ActivityCoordinationEvent } from '@multisig-tools/stellar-core/activityTypes';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
+import type { InboxRequestSnapshot } from '@multisig-tools/stellar-core/inboxPresentation';
+import { projectInboxViewerAction } from '@multisig-tools/stellar-core/inboxPresentation';
+import { isClassicExecutionUnresolved, type SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes';
 import { isValidSigningRequestId } from './requestLocator.js';
-import type { SigningRequestStore, StoredSigningRequest } from './requestStore.js';
-import { getSigningRequest } from './requestService.js';
+import { compareInboxPageKeys, type InboxPageKey } from './inboxPage.js';
+import { isExternalClassicRequest, type SigningRequestStore, type StoredSigningRequest } from './requestStore.js';
+import { getSigningRequestForStoredRequest } from './requestService.js';
 import { signerCanAccessTransaction, signerHasSignedTransaction } from './requestAccess.js';
-import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr.js';
+import { inspectTransactionXdr } from '@multisig-tools/stellar-core/transactionXdr';
 
 interface InboxOptions {
   now?: Date;
@@ -17,6 +18,9 @@ interface InboxOptions {
   accountLoader?: (accountId: string, network: StellarNetwork) => ReturnType<typeof loadAccount>;
   networkParametersLoader?: (network: StellarNetwork) => Promise<StellarNetworkParameters>;
   limit?: number;
+  includeProposed?: boolean;
+  sourceAccountIds?: string[];
+  after?: InboxPageKey;
 }
 
 const REQUEST_SCAN_BATCH_SIZE = 6;
@@ -25,16 +29,19 @@ async function discoveryCandidates(
   store: SigningRequestStore,
   address: string,
   network: StellarNetwork | undefined,
+  includeProposed: boolean,
+  sourceAccountIds: string[],
 ): Promise<StoredSigningRequest[]> {
-  const proposer = network ? await store.listRequestsByProposer?.(network, address) ?? [] : [];
+  const proposer = network && includeProposed ? await store.listRequestsByProposer?.(network, address) ?? [] : [];
   let signers: StoredSigningRequest[];
   if (!network || !store.listRequestsByDiscoverySubjects) {
     signers = store.listRequests ? await store.listRequests() : [];
   } else {
     try {
-      signers = await store.listRequestsByDiscoverySubjects(network, [], address);
-    } catch {
-      signers = store.listRequests ? await store.listRequests() : [];
+      signers = await store.listRequestsByDiscoverySubjects(network, sourceAccountIds, address);
+    } catch (cause) {
+      if (!store.listRequests) throw cause;
+      signers = await store.listRequests();
     }
   }
   return [...new Map([...signers, ...proposer].map((item) => [item.id, item])).values()];
@@ -49,7 +56,7 @@ export async function listSignerInbox(
   const now = options.now ?? new Date();
   const accountLoader = options.accountLoader ?? loadAccount;
   const networkParametersLoader = options.networkParametersLoader ?? loadNetworkParameters;
-  const limit = Math.max(1, Math.min(options.limit ?? 50, 100));
+  const limit = Math.max(1, Math.min(options.limit ?? 50, 501));
   const accountCache = new Map<string, ReturnType<typeof loadAccount>>();
   const cachedAccountLoader: typeof loadAccount = (accountId, network) => {
     const key = `${network}:${accountId}`;
@@ -60,17 +67,18 @@ export async function listSignerInbox(
     return pending;
   };
 
-  const requests = (await discoveryCandidates(store, address, options.network))
+  const requests = (await discoveryCandidates(store, address, options.network, options.includeProposed !== false, options.sourceAccountIds ?? []))
     .filter((request) => isValidSigningRequestId(request.id))
     .filter((request) => (!options.network || request.network === options.network))
-    .filter((request) => new Date(request.expiresAt).getTime() > now.getTime())
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    .filter((request) => isExternalClassicRequest(request) || new Date(request.expiresAt).getTime() > now.getTime())
+    .filter((item) => !options.after || compareInboxPageKeys({ kind: 'request', id: item.id, createdAt: item.createdAt }, options.after) > 0)
+    .sort((a, b) => compareInboxPageKeys({ ...a, kind: 'request' }, { ...b, kind: 'request' }));
 
   const visible: SigningRequestSnapshot[] = [];
   for (let index = 0; index < requests.length && visible.length < limit; index += REQUEST_SCAN_BATCH_SIZE) {
     const batch = requests.slice(index, index + REQUEST_SCAN_BATCH_SIZE);
     const snapshots = await Promise.all(batch.map(async (request): Promise<SigningRequestSnapshot | null> => {
-      let authorized = request.proposerAddress === address;
+      let authorized = options.includeProposed !== false && request.proposerAddress === address;
       try {
         if (!authorized) authorized = await signerCanAccessTransaction(
           address,
@@ -78,17 +86,21 @@ export async function listSignerInbox(
           request.network,
           cachedAccountLoader,
         );
-      } catch {
-        return null;
+      } catch (cause) {
+        // A deleted source account is not a live authorization subject. A
+        // failed dependency lookup is not evidence that no task exists.
+        if (cause instanceof AccountNotFoundError) return null;
+        throw cause;
       }
       if (!authorized) return null;
 
-      const snapshot = await getSigningRequest(store, request.id, {
+      const snapshot = await getSigningRequestForStoredRequest(store, request, {
         now,
         accountLoader: cachedAccountLoader,
         networkParametersLoader,
+        ...(isExternalClassicRequest(request) ? { observeClosedExecution: false } : {}),
       });
-      if (snapshot.status === 'submitted' || snapshot.status === 'expired') return null;
+      if (snapshot.status === 'submitted' || snapshot.executionOutcome?.outcome === 'failed' || snapshot.executionOutcome?.outcome === 'not_included' || (['expired', 'stale'].includes(snapshot.status) && !isClassicExecutionUnresolved(snapshot))) return null;
       return snapshot;
     }));
 
@@ -137,19 +149,16 @@ export async function projectHumanInboxRequests(
   requests: readonly SigningRequestSnapshot[],
 ): Promise<InboxRequestSnapshot[]> {
   return Promise.all(requests.map(async (snapshot) => {
-    const declined = snapshot.status === 'awaiting_signatures' && store.listActivityEvents
-      ? (await store.listActivityEvents(snapshot.id)).some((event) =>
-          event.type === 'approval_declined' && event.actorAddress === address,
-        )
-      : false;
-    const viewerAction = snapshot.proposerAddress === address
-      ? snapshot.status === 'awaiting_signatures' ? 'proposer_waiting' as const
+    const declined = snapshot.declines?.some(item => item.signerAddress === address) ?? false;
+    const viewerAction = isClassicExecutionUnresolved(snapshot) ? 'execution_unknown' as const : snapshot.proposerAddress === address
+      ? snapshot.status === 'awaiting_signatures' ? (snapshot.statusReason === 'quorum_unreachable' ? 'quorum_unreachable' as const : 'proposer_waiting' as const)
         : snapshot.status === 'ready' ? 'proposer_ready' as const
           : projectInboxViewerAction(snapshot.status, { hasSigned: true,
               executionMode: projectedRequestExecutionMode(snapshot) })
       : projectInboxViewerAction(snapshot.status, {
       hasSigned: signerHasSignedTransaction(address, snapshot.mergedXdr, snapshot.network),
       declined,
+      quorumUnreachable: snapshot.statusReason === 'quorum_unreachable',
       executionMode: projectedRequestExecutionMode(snapshot),
     });
     const coordinationEvents = (viewerAction === 'waiting_for_others' || viewerAction === 'proposer_waiting') && store.listRequestCoordinationEvents

@@ -36,7 +36,7 @@ interface Props {
 }
 
 function validAmount(value: string) {
-  return /^(?:0|[1-9]\d*)(?:\.\d{1,7})?$/.test(value) && Number(value) > 0;
+  return /^(?:0|[1-9]\d*)(?:\.\d{1,7})?$/.test(value.trim()) && Number(value.trim()) > 0;
 }
 
 function emptyRecipient(): PaymentRecipientDraft {
@@ -111,7 +111,7 @@ export default function PaymentComposer({ network }: Props) {
     for (const row of recipientDetails) {
       if (!row.asset || !row.amountValid) continue;
       try {
-        totals.set(row.asset.key, (totals.get(row.asset.key) ?? 0n) + stellarAmountToStroops(row.recipient.amount));
+        totals.set(row.asset.key, (totals.get(row.asset.key) ?? 0n) + stellarAmountToStroops(row.recipient.amount.trim()));
       } catch {
         // Field validation owns malformed amounts.
       }
@@ -540,7 +540,7 @@ export default function PaymentComposer({ network }: Props) {
               placeholder="G... treasury account"
               sharedControlOnly
             />
-            {source && sourceAccount && !sourceHasSharedSigning && <div className="mt-2 text-sm text-red-700 dark:text-red-300">This account is currently single-signature. Choose a treasury with shared signing control.</div>}
+            {source && sourceAccount && !sourceHasSharedSigning && <div className="mt-2 text-sm text-[var(--color-danger)]">This account is currently single-signature. Choose a treasury with shared signing control.</div>}
           </div>
 
           <section className="mst-transaction-section" aria-labelledby="payment-recipients-heading">
@@ -573,7 +573,7 @@ export default function PaymentComposer({ network }: Props) {
                             {savedAccounts.map((entry) => <option key={entry.address} value={entry.address}>{labelFor(entry.address, 'account') || entry.label} · {shortAddress(entry.address, 7, 6)}</option>)}
                           </select>
                         ) : (
-                          <span className="text-xs text-neutral-400">Unlock to use Address Book</span>
+                          <span className="text-xs text-neutral-400">{privateUnlocked ? 'No saved recipients' : 'Unlock to use Contacts'}</span>
                         )}
                       </div>
                       <input id={`payment-destination-${index}`} value={recipient.destination} onChange={(event) => updateRecipient(index, { destination: event.target.value.trim() })} placeholder="G... destination" spellCheck={false} className="mst-transaction-control mt-2 w-full font-mono" />
@@ -583,7 +583,7 @@ export default function PaymentComposer({ network }: Props) {
                           <AddressAliasEditor address={recipient.destination} subjectType="account" compact={Boolean(destinationLabel)} />
                         </div>
                       )}
-                      {recipient.destination && !destinationValid && <div className="mt-2 text-sm text-red-700 dark:text-red-300">Enter a valid Stellar G... account.</div>}
+                      {recipient.destination && !destinationValid && <div className="mt-2 text-sm text-[var(--color-danger)]">Enter a valid Stellar G... account.</div>}
                     </div>
 
                     <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(15rem,0.9fr)]">
@@ -595,8 +595,9 @@ export default function PaymentComposer({ network }: Props) {
                         {action === 'create_account' ? <div className="mst-transaction-static-field">XLM <span className="ml-1 font-normal text-neutral-400">required for CreateAccount</span></div> : <PaymentAssetPicker assets={assets} value={recipient.assetKey} onChange={(assetKey) => updateRecipient(index, { assetKey })} disabled={!sourceAccount} ariaLabel={`Recipient ${index + 1} asset`} />}
                       </div>
                     </div>
-                    {recipient.amount && !amountValid && <div className="mt-2 text-sm text-red-700 dark:text-red-300">Enter an amount greater than 0 with up to 7 decimal places.</div>}
-                    {sourceAccount && action === 'payment' && !asset && <div className="mt-2 text-sm text-red-700 dark:text-red-300">This asset is no longer available from this treasury. Choose an available asset before continuing.</div>}
+                    {sourceValid && recipient.destination.trim() === source.trim() && <p role="status" className="mt-2 text-sm text-[var(--color-warning)]">The recipient is the same as the source account. Check that this is intentional.</p>}
+                    {recipient.amount && !amountValid && <div className="mt-2 text-sm text-[var(--color-danger)]">Enter an amount greater than 0 with up to 7 decimal places. Use a period as the decimal separator, without grouping separators.</div>}
+                    {sourceAccount && action === 'payment' && !asset && <div className="mt-2 text-sm text-[var(--color-danger)]">This asset is no longer available from this treasury. Choose an available asset before continuing.</div>}
                   </div>
                 );
               })}
@@ -616,7 +617,7 @@ export default function PaymentComposer({ network }: Props) {
               </details>
             </>}
 
-            {fundingState.error && <div className="mt-3 text-sm text-red-700 dark:text-red-300">{fundingState.error}</div>}
+            {fundingState.error && <div className="mt-3 text-sm text-[var(--color-danger)]">{fundingState.error}</div>}
           </section>
 
           <div className="mst-transaction-section">
@@ -625,16 +626,16 @@ export default function PaymentComposer({ network }: Props) {
               <div className="mst-transaction-context-section">
                 <div className="flex items-baseline justify-between gap-3">
                   <label htmlFor="payment-memo" className="text-sm font-semibold">Stellar memo <span className="font-normal text-neutral-400">Public · on-chain</span></label>
-                  <span className={`text-xs ${memoValid ? 'text-neutral-400' : 'font-semibold text-red-700 dark:text-red-300'}`}>{memoBytes}/28 bytes</span>
+                  <span className={`text-xs ${memoValid ? 'text-neutral-400' : 'font-semibold text-[var(--color-danger)]'}`}>{memoBytes}/28 bytes</span>
                 </div>
                 <input id="payment-memo" value={memo} onChange={(event) => { setMemo(event.target.value); setMemoClearArmed(false); }} placeholder="Short public memo" className="mst-transaction-control mt-2 w-full" />
-                {!memoValid && <div className="mt-2 text-sm text-red-700 dark:text-red-300">Stellar text memos can contain at most 28 UTF-8 bytes.</div>}
+                {!memoValid && <div className="mt-2 text-sm text-[var(--color-danger)]">Stellar text memos can contain at most 28 UTF-8 bytes.</div>}
               </div>
 
               <div className="mst-transaction-context-section">
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
                   <div><label htmlFor="private-note" className="text-sm font-semibold">Private Note <span className="font-normal text-neutral-400">Private</span></label><p className="mt-1 text-xs leading-5 text-neutral-500 dark:text-neutral-400">Stored privately by MultiSig Tools · not end-to-end encrypted.</p></div>
-                  <span className={`text-xs ${privateNoteValid ? 'text-neutral-400' : 'font-semibold text-red-700 dark:text-red-300'}`}>{privateNoteBytes}/{MAX_PRIVATE_NOTE_BYTES} bytes</span>
+                  <span className={`text-xs ${privateNoteValid ? 'text-neutral-400' : 'font-semibold text-[var(--color-danger)]'}`}>{privateNoteBytes}/{MAX_PRIVATE_NOTE_BYTES} bytes</span>
                 </div>
                 <textarea id="private-note" value={privateNote} onChange={(event) => setPrivateNote(event.target.value)} rows={7} placeholder="Why are we making this payment? Add any private context signers should see." className="mst-transaction-control mt-3 w-full resize-y leading-6" />
                 <label className={`mst-transaction-option-row mt-3 ${multipleRecipients ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
@@ -644,8 +645,8 @@ export default function PaymentComposer({ network }: Props) {
                     <span className="mt-1 block text-xs leading-5 text-neutral-500 dark:text-neutral-400">{multipleRecipients ? 'Available for single-recipient payments only.' : 'Anchor a hash of this note to Stellar. The note stays private.'}</span>
                   </span>
                 </label>
-                {!privateNoteValid && <div className="mt-2 text-sm text-red-700 dark:text-red-300">Private Note can contain at most {MAX_PRIVATE_NOTE_BYTES} UTF-8 bytes.</div>}
-                {proofNeedsNote && <div className="mt-2 text-sm text-red-700 dark:text-red-300">Enter Private Note text before adding on-chain proof.</div>}
+                {!privateNoteValid && <div className="mt-2 text-sm text-[var(--color-danger)]">Private Note can contain at most {MAX_PRIVATE_NOTE_BYTES} UTF-8 bytes.</div>}
+                {proofNeedsNote && <div className="mt-2 text-sm text-[var(--color-danger)]">Enter Private Note text before adding on-chain proof.</div>}
               </div>
             </div>
             {memoProofConflict && (

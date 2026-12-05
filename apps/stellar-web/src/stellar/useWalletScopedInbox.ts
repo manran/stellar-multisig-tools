@@ -1,18 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import { loadCompleteHumanInbox } from '@multisig-tools/stellar-core/humanInboxClient';
 import { inboxViewerActionNeedsAction } from '@multisig-tools/stellar-core/inboxPresentation';
 import type { InboxActionCounts, InboxRequestSnapshot } from '@multisig-tools/stellar-core/inboxPresentation';
 import type { InboxSorobanIntentSnapshot } from '@multisig-tools/stellar-core/sorobanIntentApiTypes';
 import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { inboxHasFailedSignerEmail } from './inboxSenderProgress';
-
-interface InboxApiPayload {
-  address?: string;
-  network?: StellarNetwork;
-  pending_count?: number;
-  action_counts?: InboxActionCounts;
-  requests?: InboxRequestSnapshot[];
-  intents?: InboxSorobanIntentSnapshot[];
-}
 
 export interface WalletScopedInboxSummary {
   pendingCount: number;
@@ -39,8 +31,7 @@ export function useWalletScopedInbox(
       return;
     }
     const controller = new AbortController();
-    void fetch('/api/inbox', { cache: 'no-store', signal: controller.signal })
-      .then(async (response) => (response.ok ? await response.json() as InboxApiPayload : null))
+    void loadCompleteHumanInbox({ address: unlockedAddress, network: unlockedNetwork }, controller.signal)
       .then((body) => {
         if (controller.signal.aborted) return;
         if (

@@ -1,5 +1,6 @@
-import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon.js';
-import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
+import type { SorobanExecutionPolicy } from '@multisig-tools/stellar-core/executionPolicy';
 import { SorobanIntentPlanningError } from './sorobanIntentPlanningService.js';
 
 function environmentName(network: StellarNetwork): string {
@@ -24,6 +25,20 @@ function managedExecutorEnvironmentName(network: StellarNetwork): string {
   return network === 'testnet'
     ? 'STELLAR_SOROBAN_MANAGED_EXECUTOR_TESTNET'
     : 'STELLAR_SOROBAN_MANAGED_EXECUTOR_PUBLIC';
+}
+
+export function integrationSorobanExecutionAvailable(
+  network: StellarNetwork,
+  policy: SorobanExecutionPolicy | undefined,
+  allowedExecutors: readonly string[],
+  managedExecutor?: string | null,
+): boolean {
+  if (policy?.executor && policy.executor.source !== 'multisigtools_managed') {
+    return allowedExecutors.includes(policy.executor.address);
+  }
+  if (!policy?.executor && policy?.mode !== 'multisigtools' && allowedExecutors.length > 0) return true;
+  const managed = managedExecutor === undefined ? configuredSorobanManagedExecutor(network) : managedExecutor;
+  return Boolean(managed && (!policy?.executor || policy.executor.address === managed));
 }
 
 export function configuredSorobanManagedExecutor(network: StellarNetwork): string | null {

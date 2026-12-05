@@ -103,7 +103,7 @@ function memoHashFor(value: unknown): string | undefined {
 function lifetimeFor(value: unknown): number {
   if (value === undefined || value === null) return DEFAULT_TRANSACTION_LIFETIME_SECONDS;
   if (typeof value !== 'number' || !isTransactionLifetimeSeconds(value)) {
-    throw new ClassicCreateAccountPrepareError('Unsupported transaction lifetime.', 400, 'invalid_transaction_lifetime');
+    throw new ClassicCreateAccountPrepareError('lifetimeSeconds must be 3600, 86400, or 604800.', 400, 'invalid_transaction_lifetime');
   }
   return value;
 }
@@ -181,7 +181,7 @@ export async function prepareClassicCreateAccount(
   }).addOperation(Operation.createAccount({ destination, startingBalance }));
   if (memo) builder.addMemo(Memo.text(memo));
   if (memoHashHex) builder.addMemo(Memo.hash(hexToBytes(memoHashHex)));
-  const transaction = builder.setTimeout(lifetimeSeconds).build();
+  const transaction = builder.setTimebounds(Math.floor(Date.parse(parameters.ledgerClosedAt) / 1000), 0).setTimeout(lifetimeSeconds).build();
   const xdr = transaction.toXDR();
   const inspection = inspectTransactionXdr(xdr, network);
   const maxTime = inspection.timeBounds?.maxTime;

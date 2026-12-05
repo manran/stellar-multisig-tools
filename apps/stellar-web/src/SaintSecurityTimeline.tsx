@@ -1,3 +1,4 @@
+import { displayTimestamp } from './stellar/displayFormat';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, LoaderCircle } from 'lucide-react';
 import type { SaintSecurityEvent, SaintSecurityTimeline } from '../../stellar-api/stellar/server/saintAccountSecurity';
@@ -84,7 +85,7 @@ export default function SaintSecurityTimeline({
       return (
         <aside aria-label="SAINT signing-policy history" className="rounded-xl border border-[var(--color-warning)] px-4 py-3 text-sm">
           <p className="font-semibold text-[var(--color-warning)]">Signing policy changed after this Proposal was created</p>
-          <p className="mt-1 text-[var(--color-ink-2)]">SAINT observed {after.length} change{after.length === 1 ? '' : 's'} within its historical window. Check the current Treasury policy before signing.</p>
+          <p className="mt-1 text-[var(--color-ink-2)]">Account history shows {after.length} change{after.length === 1 ? '' : 's'} within its historical window. Check the current Treasury policy before signing.</p>
           <a className="mt-2 inline-flex items-center gap-1 text-[var(--color-action)] underline" href={'https://stellar.expert/explorer/testnet/tx/' + after[0].txHash} target="_blank" rel="noreferrer">View latest change <ArrowUpRight className="h-3.5 w-3.5" /></a>
           {!history?.complete && <p className="mt-1 text-xs text-[var(--color-muted)]">Historical coverage is incomplete.</p>}
         </aside>
@@ -118,7 +119,7 @@ export default function SaintSecurityTimeline({
               <div className="flex flex-wrap items-start justify-between gap-3 py-3" key={event.id}>
                 <div>
                   <div className="font-semibold text-sm">{eventLabel(event)}</div>
-                  <div className="mt-1 text-xs text-[var(--color-muted)]">{eventDetail(event)} · Ledger {event.ledger} · {new Date(event.occurredAt).toLocaleString()}</div>
+                  <div className="mt-1 text-xs text-[var(--color-muted)]">{eventDetail(event)} · Ledger {event.ledger} · {displayTimestamp(event.occurredAt)}</div>
                 </div>
                 <a href={'https://stellar.expert/explorer/testnet/tx/' + event.txHash} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-[var(--color-action)]">Transaction <ArrowUpRight className="h-3.5 w-3.5" /></a>
               </div>

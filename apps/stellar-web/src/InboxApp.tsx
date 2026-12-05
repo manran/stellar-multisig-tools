@@ -1,3 +1,4 @@
+import { HumanTime, HumanDeadline, TimeZoneControl } from './HumanTime';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, CircleAlert, Inbox, LoaderCircle, RefreshCw } from 'lucide-react';
 import { useAddressBook } from './AddressBookContext';
@@ -13,7 +14,6 @@ import {
 import type { InboxActionCounts, InboxRequestSnapshot } from '@multisig-tools/stellar-core/inboxPresentation';
 import {
   describeInboxRequest,
-  inboxDeadlineLabel,
   inboxOutgoingSignerProgress,
 } from './stellar/inboxRequestPresentation';
 import { inboxHasFailedSignerEmail, inboxSenderProgress } from './stellar/inboxSenderProgress';
@@ -21,8 +21,10 @@ import { intentAuthorizationWindowLabel, intentViewerActionNeedsAction, intentVi
 import type { InboxSorobanIntentSnapshot } from '@multisig-tools/stellar-core/sorobanIntentApiTypes';
 import type { InboxRequestDescription } from './stellar/inboxRequestPresentation';
 import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
+import { fixedClientStellarDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork';
 import { navigateWorkspace, stellarHref } from './workspaceNavigation';
 import { isWalletUserRejected } from './stellar/walletKit';
+import { loadCompleteHumanInbox, InboxLoadError } from '@multisig-tools/stellar-core/humanInboxClient';
 import { shortAddress } from './stellar/formatters';
 
 interface InboxResponse {
@@ -99,11 +101,11 @@ function OutgoingProgress({
             <span className={item.needsAttention ? 'font-semibold text-[var(--color-danger)]' : item.signature === 'transaction' ? 'font-semibold text-[var(--color-success)]' : ''}> · {item.label}</span>
           </div>
           <div>
-            {item.notification && <span>{item.notification.label}{!compact && <> · <time dateTime={item.notification.occurredAt}>{new Date(item.notification.occurredAt).toLocaleString()}</time></>}</span>}
-            {item.viewedAt && <span>{item.notification && ' · '}Viewed{!compact && <> · <time dateTime={item.viewedAt}>{new Date(item.viewedAt).toLocaleString()}</time></>}</span>}
+            {item.notification && <span>{item.notification.label}{!compact && <> · <HumanTime value={item.notification.occurredAt} relative /></>}</span>}
+            {item.viewedAt && <span>{item.notification && ' · '}Viewed{!compact && <> · <HumanTime value={item.viewedAt} relative /></>}</span>}
           </div>
           {!compact && <>
-            <div>Asked <time dateTime={item.askedAt}>{new Date(item.askedAt).toLocaleString()}</time></div>
+            <div>Asked <HumanTime value={item.askedAt} relative /></div>
             <p className="mt-1 text-[var(--color-ink-2)]">{item.detail}</p>
           </>}
         </div>
@@ -161,6 +163,7 @@ function DetailPane({
       </div>
       <h2 className="mst-inbox-detail__title">{description.title}</h2>
       <p className="mst-inbox-detail__summary">{description.summary}</p>
+      <p className="mt-2 text-xs text-[var(--color-muted)]">{request.viewerAction === 'execution_unknown' ? <>Signing deadline <HumanTime value={request.expiresAt} /></> : <>Signing closes <HumanDeadline value={request.expiresAt} /></>}</p>
       <div className="mst-inbox-next-action">
         <div className="mst-inbox-next-action__label">Your next step</div>
         <div className="mt-2"><StatusBadge tone={urgentEmailFailure ? 'danger' : viewerAction.tone}>{urgentEmailFailure ? 'Follow-up needed' : viewerAction.label}</StatusBadge></div>
@@ -225,18 +228,11 @@ export default function InboxApp() {
     setLoadError({ session, message: '', requiresVerification: false });
     let needsVerification = false;
     try {
-      const response = await fetch('/api/inbox', { cache: 'no-store', signal: controller.signal });
-      needsVerification = response.status === 401 || response.status === 403;
-      if (!controller.signal.aborted && needsVerification) setData(null);
-      const body = await response.json() as InboxResponse & { error?: string };
-      if (!response.ok) throw new Error(body.error || 'Unable to load your inbox.');
-      if (body.address !== unlockedAddress || body.network !== unlockedNetwork) {
-        needsVerification = true;
-        if (!controller.signal.aborted) setData(null);
-        throw new Error('The wallet session changed. Confirm your wallet and try again.');
-      }
+      const body = await loadCompleteHumanInbox({ address: unlockedAddress, network: unlockedNetwork }, controller.signal);
       if (!controller.signal.aborted) setData(body);
     } catch (cause) {
+      needsVerification = cause instanceof InboxLoadError && (cause.status === 401 || cause.status === 403);
+      if (!controller.signal.aborted && needsVerification) setData(null);
       if (!controller.signal.aborted) setLoadError({ session, message: cause instanceof Error ? cause.message : 'Unable to load your inbox.', requiresVerification: needsVerification });
     } finally {
       if (activeLoad.current === controller) {
@@ -320,6 +316,7 @@ export default function InboxApp() {
 
   const selectedRequest = visibleRequests.find((request) => request.id === selectedId) ?? null;
   const selectedDescription = selectedRequest ? descriptions.get(selectedRequest.id) ?? null : null;
+  const fixedDeploymentNetwork = fixedClientStellarDeploymentNetwork();
   const signerLabel = (address: string) => labelFor(address, 'signer') || shortAddress(address, 12, 9);
   return (
     <StellarWorkspaceShell active={view === 'needs' ? 'inbox' : view}>
@@ -339,8 +336,8 @@ export default function InboxApp() {
             <PageHeader
               title="Inbox"
               description="Act on what needs you. Follow the rest without opening each proposal."
-              meta={data ? <><NetworkBadge network={unlockedNetwork} /><span>{data.pending_count} open {data.pending_count === 1 ? 'work item' : 'work items'}</span></> : <NetworkBadge network={unlockedNetwork} />}
-              actions={<ActionButton variant="secondary" disabled={loading || authBusy || walletBusy} onClick={() => void loadInbox()} aria-label="Refresh inbox" aria-busy={loading}><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /><span className="hidden sm:inline">{loading ? 'Refreshing…' : 'Refresh'}</span></ActionButton>}
+              meta={data ? <>{!fixedDeploymentNetwork && <NetworkBadge network={unlockedNetwork} />}<span>{data.pending_count} open {data.pending_count === 1 ? 'work item' : 'work items'}</span></> : !fixedDeploymentNetwork ? <NetworkBadge network={unlockedNetwork} /> : undefined}
+              actions={<><TimeZoneControl /><ActionButton variant="secondary" disabled={loading || authBusy || walletBusy} onClick={() => void loadInbox()} aria-label="Refresh inbox" aria-busy={loading}><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /><span className="hidden sm:inline">{loading ? 'Refreshing…' : 'Refresh'}</span></ActionButton></>}
             />
             </div>
 
@@ -390,10 +387,10 @@ export default function InboxApp() {
                       <button key={intent.id} type="button" onClick={() => openIntentDetails(intent)} className="mst-inbox-item group px-1 sm:px-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <StatusBadge tone={action.tone}>{action.label}</StatusBadge>
-                          <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400"><NetworkBadge network={intent.network} /><span>{intentAuthorizationWindowLabel(intent)}</span></div>
+                          <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">{(!fixedDeploymentNetwork || fixedDeploymentNetwork !== intent.network) && <NetworkBadge network={intent.network} />}<span>{intentAuthorizationWindowLabel(intent)}</span></div>
                         </div>
                         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                          <div className="min-w-0"><h2 className="text-lg font-bold">Contract authorization</h2><p className="mt-1 text-sm leading-6 text-[var(--color-ink-2)]">{action.detail}</p><div className="mt-2 font-mono text-xs text-[var(--color-muted)]">Created by {intent.creatorAddress ? shortAddress(intent.creatorAddress, 12, 9) : (intent.creatorActor?.label ?? intent.creatorActor?.id ?? 'external service')}</div></div>
+                          <div className="min-w-0"><h2 className="text-lg font-bold">{intent.callTitle || 'Contract authorization'}</h2><p className="mt-1 text-sm leading-6 text-[var(--color-ink-2)]">{action.detail}</p><div className="mt-2 font-mono text-xs text-[var(--color-muted)]">Created by {intent.creatorAddress ? shortAddress(intent.creatorAddress, 12, 9) : (intent.creatorActor?.label ?? intent.creatorActor?.id ?? 'external service')}</div></div>
                           <span className="inline-flex shrink-0 items-center gap-2 self-start text-sm font-bold text-[var(--color-action)] sm:self-auto">{action.cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" /></span>
                         </div>
                       </button>
@@ -418,7 +415,7 @@ export default function InboxApp() {
                       <button key={request.id} type="button" data-selected={selected ? 'true' : 'false'} aria-current={selected ? 'true' : undefined} onClick={() => { if (window.matchMedia('(min-width: 1024px)').matches) setSelectedId(request.id); else openRequestDetails(request, followUp); }} className="mst-inbox-item">
                         <div className="mst-inbox-item__head">
                           <StatusBadge tone={urgentEmailFailure ? 'danger' : viewerAction.tone}>{urgentEmailFailure ? 'Follow-up needed' : viewerAction.label}</StatusBadge>
-                          <span className="mst-inbox-item__deadline">{inboxDeadlineLabel(description.inspection)}</span>
+                          {request.viewerAction === 'execution_unknown' ? <HumanTime className="mst-inbox-item__deadline" value={request.expiresAt} passive /> : <HumanDeadline className="mst-inbox-item__deadline" value={request.expiresAt} passive />}
                         </div>
                         <h2 className="mst-inbox-item__title">{description.title}</h2>
                         <p className="mst-inbox-item__summary">{description.summary}</p>

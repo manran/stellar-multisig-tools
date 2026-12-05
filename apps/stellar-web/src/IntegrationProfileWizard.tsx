@@ -80,11 +80,13 @@ function ownerLabel(owner: ExecutionOwner): string {
 
 export default function IntegrationProfileWizard({ adminSecret, createEndpoint = '/api/integration-admin', onCreated, onCancel }: Props) {
   const [step, setStep] = useState(0);
+  const [attemptedStep, setAttemptedStep] = useState<number | null>(null);
   const [serviceId, setServiceId] = useState('');
   const [label, setLabel] = useState('');
   const [network, setNetwork] = useState<StellarNetwork>('testnet');
   const [fixedNetwork, setFixedNetwork] = useState<StellarNetwork | null>(null);
   const [classicManagedCapabilities, setClassicManagedCapabilities] = useState<{ testnet: boolean; public: boolean } | null>(null);
+  const [sorobanManagedCapabilities, setSorobanManagedCapabilities] = useState<{ testnet: boolean; public: boolean } | null>(null);
 
   const [treasuryInput, setTreasuryInput] = useState('');
   const [treasuries, setTreasuries] = useState<TreasuryEntry[]>([]);
@@ -109,7 +111,7 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
     void fetch('/api/runtime-config', { cache: 'no-store' })
       .then((response) => apiJson<{
         fixedNetwork: StellarNetwork | null;
-        capabilities?: { classicManagedExecution?: { testnet?: boolean; public?: boolean } };
+        capabilities?: { classicManagedExecution?: { testnet?: boolean; public?: boolean }; sorobanManagedExecution?: { testnet?: boolean; public?: boolean } };
       }>(response))
       .then((body) => {
         if (!active) return;
@@ -118,9 +120,16 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
           testnet: Boolean(body.capabilities?.classicManagedExecution?.testnet),
           public: Boolean(body.capabilities?.classicManagedExecution?.public),
         });
+        setSorobanManagedCapabilities({
+          testnet: Boolean(body.capabilities?.sorobanManagedExecution?.testnet),
+          public: Boolean(body.capabilities?.sorobanManagedExecution?.public),
+        });
         if (body.fixedNetwork) resetNetwork(body.fixedNetwork);
       })
-      .catch(() => { if (active) setClassicManagedCapabilities({ testnet: false, public: false }); });
+      .catch(() => { if (active) {
+        setClassicManagedCapabilities({ testnet: false, public: false });
+        setSorobanManagedCapabilities({ testnet: false, public: false });
+      } });
     return () => { active = false; };
   }, []);
 
@@ -130,16 +139,22 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
   );
 
   const hasBusinessScope = treasuries.length > 0 || selectedMethodCount > 0;
-  const contractExecutionValid = !manageExecution || contracts.every((item) => (
-    item.executionOwner === 'multisigtools'
-    || Boolean(item.executor && executorPool.includes(item.executor) && isValidStellarAccountId(item.executor))
+  const sorobanManagedAvailable = sorobanManagedCapabilities?.[network] ?? null;
+  const contractExecutionValid = contracts.filter((item) => item.selectedMethods.length > 0).every((item) => (
+    !manageExecution || item.executionOwner === 'multisigtools'
+      ? sorobanManagedAvailable === true
+      : Boolean(item.executor && executorPool.includes(item.executor) && isValidStellarAccountId(item.executor))
   ));
   const classicManagedAvailable = classicManagedCapabilities?.[network] ?? null;
   const classicExecutionValid = treasuries.length === 0
     || classicManagedAvailable !== false
     || (manageExecution && treasuries.every((item) => item.executionOwner === 'integration'));
+  const managedUnavailable = (treasuries.length > 0 && classicManagedAvailable !== true)
+    || (selectedMethodCount > 0 && sorobanManagedAvailable !== true);
   const webhookValid = !webhookEnabled || /^https:\/\//i.test(webhookUrl.trim());
-  const basicsValid = Boolean(serviceId.trim() && label.trim());
+  const serviceIdValid = /^[a-z0-9][a-z0-9-]{0,39}$/.test(serviceId.trim().toLowerCase());
+  const labelValid = Boolean(label.trim());
+  const basicsValid = serviceIdValid && labelValid;
   const readyToCreate = basicsValid && hasBusinessScope && contractExecutionValid && classicExecutionValid && webhookValid;
 
   function resetNetwork(next: StellarNetwork) {
@@ -279,26 +294,30 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
 
   function next() {
     setError('');
-    if (step === 0 && !basicsValid) {
-      setError('Service id and label are required.');
-      return;
-    }
+    setAttemptedStep(step);
+    if (step === 0 && !basicsValid) return;
     if (step === 2 && !hasBusinessScope) {
       setError('Add a Classic Treasury or select at least one contract method.');
       return;
     }
+    if (step === 2 && managedUnavailable) {
+      setManageExecution(true);
+      if (classicManagedAvailable !== true) {
+        setTreasuries(current => current.map(item => ({ ...item, executionOwner: 'integration' })));
+      }
+      if (sorobanManagedAvailable !== true) {
+        setContracts(current => current.map(item => ({ ...item, executionOwner: 'integration' })));
+      }
+    }
     if (step === 3 && !classicExecutionValid) {
-      setError('Managed Classic execution is unavailable on this deployment. Route every Treasury to your service or enable a managed channel pool.');
+      setError('Managed Classic execution is unavailable on this deployment. Choose My service submits for every Treasury.');
       return;
     }
     if (step === 3 && !contractExecutionValid) {
-      setError('Each externally executed contract must use one executor from the global pool.');
+      setError('Choose an available execution route for every selected contract. If managed execution is unavailable, add and select your own executor.');
       return;
     }
-    if (step === 3 && !webhookValid) {
-      setError('Webhook URL must use HTTPS.');
-      return;
-    }
+    if (step === 3 && !webhookValid) return;
     setStep((current) => Math.min(STEPS.length - 1, current + 1));
   }
 
@@ -374,7 +393,7 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
       </div>
     </div>
 
-    {error && <div className="mt-4 border-y border-red-500/30 bg-red-500/[0.06] px-1 py-3 text-sm text-red-700 dark:text-red-300">{error}</div>}
+    {error && <div role="alert" className="mt-4 border-y border-[var(--color-danger)] bg-[var(--color-paper-2)] px-1 py-3 text-sm text-[var(--color-danger)]">{error}</div>}
 
     <div className="ia-wizard__stage">
       {step === 0 && <div className="max-w-3xl space-y-5">
@@ -384,10 +403,12 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-semibold">Service id
-            <input value={serviceId} onChange={(event) => setServiceId(event.target.value)} placeholder="fednetwork" className="ia-input mt-2 font-mono text-sm" />
+            <input value={serviceId} onChange={(event) => setServiceId(event.target.value)} placeholder="fednetwork" aria-invalid={attemptedStep === 0 && !serviceIdValid} aria-describedby={attemptedStep === 0 && !serviceIdValid ? "service-id-error" : undefined} className="ia-input mt-2 font-mono text-sm" />
+            {attemptedStep === 0 && !serviceIdValid && <span id="service-id-error" className="mt-1 block text-xs text-[var(--color-danger)]">Use 1–40 letters, digits or hyphens, beginning with a letter or digit.</span>}
           </label>
           <label className="text-sm font-semibold">Display name
-            <input value={label} onChange={(event) => setLabel(event.target.value)} placeholder="FedNetwork" className="ia-input mt-2 text-sm" />
+            <input value={label} onChange={(event) => setLabel(event.target.value)} placeholder="FedNetwork" aria-invalid={attemptedStep === 0 && !labelValid} aria-describedby={attemptedStep === 0 && !labelValid ? "display-name-error" : undefined} className="ia-input mt-2 text-sm" />
+            {attemptedStep === 0 && !labelValid && <span id="display-name-error" className="mt-1 block text-xs text-[var(--color-danger)]">Enter a display name.</span>}
           </label>
         </div>
         <div>
@@ -469,7 +490,7 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
                   <input type="checkbox" className="mt-1" checked={item.selectedMethods.includes(method.name)} onChange={() => toggleMethod(item.contractId, method.name)} />
                   <span className="min-w-0">
                     <span className="block font-mono text-sm font-semibold break-all">{method.name}</span>
-                    <span className="mt-1 block text-xs text-neutral-500">{method.guided === false ? 'Raw/advanced inputs' : method.doc || 'Callable contract method'}</span>
+                    <span className="mt-1 block whitespace-pre-wrap break-words text-xs text-neutral-500">{method.guided === false ? 'Raw/advanced inputs' : method.doc || 'Callable contract method'}</span>
                   </span>
                 </label>)}
               </div>
@@ -492,11 +513,12 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
             <div>
               <div className="font-bold">Execution</div>
               <p className="mt-1 max-w-2xl text-sm text-neutral-500">
-                MultiSigTools manages transaction sources, sequence, fees and submission by default.
+                {manageExecution ? 'Your service supplies the transaction source and submits transactions for resources you select.' : 'MultiSigTools manages transaction sources, sequence, fees and submission.'}
               </p>
             </div>
             <button
               type="button"
+              disabled={manageExecution && managedUnavailable}
               onClick={() => setExecutionManagement(!manageExecution)}
               className="ia-action"
             >
@@ -504,9 +526,12 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
             </button>
           </div>
 
-          {!manageExecution && (classicManagedAvailable === false && treasuries.length > 0
+          {selectedMethodCount > 0 && sorobanManagedAvailable !== true && (
+            <p className="mt-3 text-sm text-[var(--color-warning)]">Managed Soroban execution is unavailable. Choose “Manage execution myself”, then add and select an executor for each contract.</p>
+          )}
+          {!manageExecution && ((classicManagedAvailable === false && treasuries.length > 0) || (selectedMethodCount > 0 && sorobanManagedAvailable !== true)
             ? <div className="mt-4 border-y border-amber-500/30 bg-amber-500/[0.06] px-1 py-3 text-sm text-amber-800 dark:text-amber-200">
-                Managed Classic execution is not configured on this deployment. Choose “Manage execution myself” for every Treasury, or enable a managed channel pool.
+                Managed execution is not available for all selected resources. Choose “Manage execution myself”.
               </div>
             : <div className="mt-4 flex items-center gap-2 text-sm font-semibold">
                 <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-300" />
@@ -524,7 +549,7 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
                     <div className="mt-1 text-xs text-neutral-500">Signer authority remains the live Stellar account policy.</div>
                   </div>
                   <div>
-                    <SmallChoice selected={item.executionOwner === 'multisigtools'} onClick={() => setTreasuryExecution(item.accountId, 'multisigtools')} title="MultiSigTools managed" />
+                    <SmallChoice disabled={classicManagedAvailable === false} selected={item.executionOwner === 'multisigtools'} onClick={() => setTreasuryExecution(item.accountId, 'multisigtools')} title="MultiSigTools managed" />
                     <SmallChoice selected={item.executionOwner === 'integration'} onClick={() => setTreasuryExecution(item.accountId, 'integration')} title="My service submits" />
                   </div>
                 </div>)}
@@ -555,7 +580,8 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
                     onChange={(event) => setContractExecutor(item.contractId, event.target.value)}
                     className="ia-select mt-2 text-sm"
                   >
-                    <option value="multisigtools">MultiSigTools managed</option>
+                    <option value="" disabled>Choose an executor</option>
+                    <option value="multisigtools" disabled={sorobanManagedAvailable !== true}>MultiSigTools managed{ sorobanManagedAvailable !== true ? " (unavailable)" : "" }</option>
                     {executorPool.map((executor) => <option key={executor} value={executor}>{shortAddress(executor)}</option>)}
                   </select>
                 </label>)}
@@ -575,7 +601,8 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
             </label>
           </div>
           {webhookEnabled && <label className="mt-4 block text-sm font-semibold">Webhook URL
-            <input value={webhookUrl} onChange={(event) => setWebhookUrl(event.target.value)} placeholder="https://example.com/webhooks/multisig-tools" className="ia-input mt-2 font-mono text-sm" />
+            <input value={webhookUrl} onChange={(event) => setWebhookUrl(event.target.value)} placeholder="https://example.com/webhooks/multisig-tools" aria-invalid={attemptedStep === 3 && !webhookValid} aria-describedby={attemptedStep === 3 && !webhookValid ? "webhook-url-error" : undefined} className="ia-input mt-2 font-mono text-sm" />
+            {attemptedStep === 3 && !webhookValid && <span id="webhook-url-error" className="mt-1 block text-xs text-[var(--color-danger)]">Webhook URL must use HTTPS.</span>}
           </label>}
         </div>
       </div>}
@@ -656,8 +683,8 @@ function ChoiceCard({ selected, disabled = false, onClick, title, description }:
   </div>;
 }
 
-function SmallChoice({ selected, onClick, title }: { selected: boolean; onClick: () => void; title: string }) {
-  return <button type="button" data-selected={selected} onClick={onClick} className="ia-choice py-2 text-sm">
+function SmallChoice({ selected, disabled = false, onClick, title }: { selected: boolean; disabled?: boolean; onClick: () => void; title: string }) {
+  return <button type="button" disabled={disabled} data-selected={selected} onClick={onClick} className="ia-choice py-2 text-sm">
     {selected ? <Check className="ia-choice__mark h-4 w-4 shrink-0" /> : <CircleDot className="ia-choice__mark h-4 w-4 shrink-0" />}
     <span className="font-semibold">{title}</span>
   </button>;

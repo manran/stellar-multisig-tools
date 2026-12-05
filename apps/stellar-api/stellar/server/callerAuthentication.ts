@@ -1,12 +1,15 @@
 import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import { privateSessionAddressFromRequest } from '@multisig-tools/stellar-core/privateSessionTransport.js';
 import { authConfigForRequest } from './authConfig.js';
-import { AuthServiceError, privateWorkspaceSessionFromRequest, type AuthSession } from './authService.js';
+import { AuthServiceError, privateWorkspaceSessionFromRequest, requirePrivateWorkspaceSession, type AuthSession } from './authService.js';
+import { assertDeploymentNetwork } from './deploymentNetworkPolicy.js';
+import type { AgentAccessLevel } from '@multisig-tools/stellar-core/agentAccessTypes';
 import type { AuthStore } from './authStore.js';
 import {
   AgentCredentialServiceError,
   authenticateAgentCredential,
   looksLikeAgentCredential,
+  requireAgentAccess,
 } from './agentCredentialService.js';
 import type { AgentCredentialStore, StoredSignerAgentCredential } from './agentCredentialStore.js';
 import { blobIntegrationCredentialStore } from './blobIntegrationCredentialStore.js';
@@ -59,6 +62,31 @@ export async function machineCallerFromRequest(
   }
   if (looksLikeHumanSessionToken(value)) return null;
   throw new AgentCredentialServiceError('Invalid Agent credential.', 401, 'invalid_agent_credential');
+}
+
+/** Signer workspace APIs accept an MSA or a verified Human session, never MSI/MTA. */
+export async function signerWorkspaceCallerFromRequest(
+  agentStore: AgentCredentialStore,
+  authStore: AuthStore,
+  request: Request,
+  requiredAccess: AgentAccessLevel,
+  missingMessage: string,
+) {
+  const bearer = bearerTokenFromRequest(request);
+  if (bearer && !looksLikeHumanSessionToken(bearer)) {
+    const credential = await authenticateAgentCredential(agentStore, bearer);
+    requireAgentAccess(credential, requiredAccess);
+    assertDeploymentNetwork(credential.principal.network);
+    await agentStore.touchCredential(credential.credentialId, new Date().toISOString());
+    return { ...credential.principal, actor: 'agent' as const, access: credential.access };
+  }
+  const session = await requirePrivateWorkspaceSession(authStore, request, authConfigForRequest(request), missingMessage);
+  const selectedAddress = privateSessionAddressFromRequest(request);
+  if (selectedAddress && selectedAddress !== session.address) {
+    throw new CallerAuthenticationError('The selected wallet does not match the Human session. Unlock that wallet and retry.', 403, 'session_address_mismatch');
+  }
+  assertDeploymentNetwork(session.network);
+  return { type: 'signer' as const, address: session.address, network: session.network, actor: 'human' as const };
 }
 
 export async function verifiedSignerSessionFromRequest(

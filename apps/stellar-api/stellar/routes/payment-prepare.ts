@@ -17,7 +17,7 @@ import {
   IntegrationCredentialServiceError,
 } from '../server/integrationCredentialService.js';
 import { assertDeploymentNetwork, DeploymentNetworkPolicyError } from '../server/deploymentNetworkPolicy.js';
-import { noStoreJson } from '../server/httpResponse.js';
+import { apiErrorBody, noStoreJson } from '../server/httpResponse.js';
 import { readJsonObjectBody, RequestBodyError } from '../server/requestBody.js';
 import { signerCanAccessTransaction } from '../server/requestAccess.js';
 import { loadAccount } from '@multisig-tools/stellar-core/horizon.js';
@@ -34,7 +34,7 @@ function errorResponse(cause: unknown): Response {
     || cause instanceof IntegrationCredentialServiceError
     || cause instanceof DeploymentNetworkPolicyError
   ) {
-    return noStoreJson({ error: cause.message, code: cause.code }, cause.status);
+    return noStoreJson(apiErrorBody(cause), cause.status);
   }
   console.error('Classic payment prepare API error', cause);
   return noStoreJson({ error: 'Classic payment preparation is temporarily unavailable.', code: 'internal_error' }, 500);
@@ -42,7 +42,7 @@ function errorResponse(cause: unknown): Response {
 
 export async function POST(request: Request): Promise<Response> {
   try {
-    const body = await readJsonObjectBody(request, MAX_BODY_BYTES);
+    const body = await readJsonObjectBody(request, MAX_BODY_BYTES, 'ClassicPaymentPrepareInput');
     const network = body.network === 'public' || body.network === 'testnet' ? body.network : null;
     if (!network) throw new ClassicPaymentPrepareError('Network must be public or testnet.', 400, 'invalid_network');
     assertDeploymentNetwork(network);

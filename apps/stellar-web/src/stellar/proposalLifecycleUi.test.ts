@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 
-const requestApi = ['request.ts', 'request/requestRouteContext.ts', 'request/requestGetHandler.ts', 'request/requestPostHandler.ts', 'request/requestMutationHandlers.ts'].map((f) => readFileSync(new URL('../../../stellar-api/stellar/routes/' + f, import.meta.url), 'utf8')).join('\n');
+const requestApi = readFileSync(new URL('../../../stellar-api/stellar/routes/request.ts', import.meta.url), 'utf8');
 const requestService = readFileSync(new URL('../../../stellar-api/stellar/server/requestService.ts', import.meta.url), 'utf8');
 const signingRoom = readFileSync(new URL('../SigningRoomApp.tsx', import.meta.url), 'utf8');
 const settings = readFileSync(new URL('../TreasuryBoxSettingsApp.tsx', import.meta.url), 'utf8');
@@ -59,7 +59,7 @@ const apiVercelConfig = readFileSync(new URL('../../../stellar-api/vercel.json',
 test('interactive Demo is a separate non-authorizing composition root', () => {
   assert.match(landing, /Try live demo/);
   assert.match(landing, /See the full flow/);
-  assert.match(main, /route\.kind === 'demo'\) return <DemoTreasuryApp \/>/);
+  assert.match(main, /route\.kind === 'demo'\) return <RouteLoadBoundary[^\n]*<DemoTreasuryApp \/>/);
   assert.ok(main.indexOf("route.kind === 'demo'") < main.indexOf('<StellarWalletProvider>'));
   assert.doesNotMatch(demoApp, /useStellarWallet|\/api\/|fetch\(|sessionStorage|localStorage/);
   assert.match(demoApp, /No wallet is connected/);
@@ -217,7 +217,7 @@ test('default evidence export structurally excludes private plaintext', () => {
   assert.match(privateNoteCard, /allowConceal/);
   assert.match(transactionReceipt, /Private off-chain context/);
   assert.match(transactionReceipt, /never included in the evidence PDF/);
-  assert.match(transactionReceipt, /Export evidence PDF/);
+  assert.match(transactionReceipt, /Print or save PDF/);
   assert.doesNotMatch(transactionReceipt, /Include Private Note|Include Private memo|Print options/);
   assert.match(transactionReceipt, /allowConceal=\{false\}/);
   assert.match(stellarCss, /transaction-evidence-human-document/);
@@ -258,10 +258,10 @@ test('Inbox does not perform client-side signer relationship discovery', () => {
 test('Human Inbox separates Request status from the current signer next action', () => {
   assert.match(requestInbox, /projectHumanInboxRequests/);
   assert.match(requestInbox, /signerHasSignedTransaction/);
-  assert.match(requestInbox, /approval_declined/);
+  assert.match(requestInbox, /snapshot\.declines/);
   assert.match(inboxApi, /context\.actor === 'human'/);
   assert.match(inboxApi, /summarizeInboxActions\(humanRequests, intents\)/);
-  assert.match(inboxApi, /actor: context\.actor,[\s\S]*pending_count: requests\.length,[\s\S]*requests,/);
+  assert.match(inboxApi, /actor: context\.actor,[\s\S]*pending_count: tasks\.length,[\s\S]*requests,/);
   assert.match(inboxPresentation, /'sign'[\s\S]*'submit'[\s\S]*'waiting_for_others'[\s\S]*'waiting_preconditions'[\s\S]*'attention'[\s\S]*'declined'/);
   assert.match(inbox, /Needs me/);
   assert.match(inbox, /viewerAction/);
@@ -384,7 +384,7 @@ test('known creator Activity access survives Review to Proposal navigation', () 
 
 
 test('retained Activity access never substitutes for active Request authority', () => {
-  const getBody = readFileSync(new URL('../../../stellar-api/stellar/routes/request/requestGetHandler.ts', import.meta.url), 'utf8');
+  const getBody = requestApi.slice(requestApi.indexOf('export async function GET'), requestApi.indexOf('export async function POST'));
   assert.ok(getBody);
   assert.match(requestApi, /type RequestAuthorizationPurpose = 'active' \| 'history'/);
   assert.match(requestApi, /session && purpose === 'history'/);
@@ -458,7 +458,7 @@ test('finished transaction receipt is a history resource with an explicit return
   assert.doesNotMatch(transactionReceipt, /origin.*signing|Back to signing/);
   assert.doesNotMatch(requestUi, /origin: 'signing'/);
   assert.match(requestUi, /returnLabel: 'Back to transaction'/);
-  assert.match(transactionReceipt, /Human-readable receipt with your authorized workspace context/);
+  assert.match(transactionReceipt, /Transaction details, signatures, and ledger confirmation/);
   assert.match(transactionReceipt, /Proposal ID/);
   assert.match(transactionReceipt, /transaction-evidence-record/);
   assert.doesNotMatch(transactionReceipt, /transaction-evidence-status|transaction-evidence-metadata/);
@@ -471,8 +471,8 @@ test('finished transaction receipt is a history resource with an explicit return
   assert.doesNotMatch(transactionReceipt, /Authorization collected/);
   assert.doesNotMatch(transactionReceipt, /sourceAccount\.thresholds\.medium\} payment/);
   assert.doesNotMatch(transactionReceipt, / · weight \$\{signer\.weight\}/);
-  assert.ok(transactionReceipt.indexOf('WorkflowProgress current="done"') < transactionReceipt.indexOf('Export evidence PDF'));
-  assert.ok(transactionReceipt.indexOf('Transaction receipt</h1>') < transactionReceipt.indexOf('Export evidence PDF'));
+  assert.ok(transactionReceipt.indexOf('WorkflowProgress current="done"') < transactionReceipt.indexOf('Print or save PDF'));
+  assert.ok(transactionReceipt.indexOf('Transaction receipt</h1>') < transactionReceipt.indexOf('Print or save PDF'));
   assert.match(transactionReceipt, /snapshot\.signatureCount\} signature/);
   assert.doesNotMatch(transactionReceipt, /approvalActors\.size\} signature/);
   assert.match(transactionReceipt, /snapshot\.submission\.submittedAt/);
@@ -598,7 +598,7 @@ test('private destinations confirm the wallet inside the user action instead of 
   assert.match(requestUi, /if \(!privateReadyForRequest && !contributionGrantActive\) await unlock\(undefined, snapshot\.network\)/);
   assert.match(transactionReceipt, /history_access_denied/);
   assert.match(transactionReceipt, /!privateReady && !networkMismatch && !snapshot && !loading/);
-  assert.match(requestUi, />Transaction receipt<\/button>/);
+  assert.match(requestUi, />View receipt<\/ActionButton>/);
   assert.doesNotMatch(requestUi, /privateReadyForRequest && \(!capability \|\| activityBound\).*Transaction receipt/);
   assert.match(requestUi, /Finished proposals use retained wallet history instead of the old share link/);
   assert.doesNotMatch(requestUi, /not saved to Activity before the link closed/);

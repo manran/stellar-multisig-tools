@@ -1,3 +1,4 @@
+import { HumanDeadline, TimeZoneControl } from './HumanTime';
 import { useEffect, useMemo, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { ArrowRight, History, Inbox, Plus, Vault } from 'lucide-react';
@@ -12,7 +13,7 @@ import { loadAccountsForSigner, peekAccountsForSigner } from '@multisig-tools/st
 import { hasSharedSigningControl } from '@multisig-tools/stellar-core/treasuryModel';
 import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types';
 import { humanAuthorizationRequirement } from './stellar/authorizationPresentation';
-import { describeInboxRequest, inboxDeadlineLabel } from './stellar/inboxRequestPresentation';
+import { describeInboxRequest } from './stellar/inboxRequestPresentation';
 import { intentAuthorizationWindowLabel, intentViewerActionNeedsAction, intentViewerActionPresentation } from './stellar/sorobanIntentPresentation';
 import type { InboxSorobanIntentSnapshot } from '@multisig-tools/stellar-core/sorobanIntentApiTypes';
 import { useWalletScopedInbox, type WalletScopedInboxSummary } from './stellar/useWalletScopedInbox';
@@ -142,9 +143,10 @@ export default function StellarDashboardApp() {
       <main className="mst-workbench-page">
         <div className="mx-auto max-w-6xl">
           <PageHeader
-            eyebrow={<span className={accentText}>{testnet ? 'Testnet workspace' : 'Your workspace'}</span>}
+            eyebrow={<span className={accentText}>Your workspace</span>}
             title="Overview"
             description="Your current work and shared treasuries, in one place."
+            actions={inboxSummary && inboxSummary.requests.length > 0 ? <TimeZoneControl /> : undefined}
           />
 
           <section className="mt-8" aria-labelledby="dashboard-attention">
@@ -208,7 +210,7 @@ export default function StellarDashboardApp() {
                           <NetworkBadge network={intent.network} />
                           <span>{intentAuthorizationWindowLabel(intent)}</span>
                         </div>
-                        <div className="mst-work-row__title">Contract authorization</div>
+                        <div className="mst-work-row__title">{intent.callTitle || 'Contract authorization'}</div>
                         <p className="mst-work-row__copy">{action.detail}</p>
                         <div className="mt-2 font-mono text-xs text-[var(--color-muted)]">Created by {intent.creatorAddress ? shortAddress(intent.creatorAddress, 12, 9) : (intent.creatorActor?.label ?? intent.creatorActor?.id ?? 'external service')}</div>
                       </div>
@@ -229,7 +231,7 @@ export default function StellarDashboardApp() {
                         <div className="mst-work-row__meta">
                           <StatusBadge tone={urgentEmailFailure ? 'danger' : action.tone}>{urgentEmailFailure ? 'Follow-up needed' : action.label}</StatusBadge>
                           <NetworkBadge network={request.network} />
-                          <span>{inboxDeadlineLabel(description.inspection)}</span>
+                          <HumanDeadline value={request.expiresAt} passive />
                         </div>
                         <div className="mst-work-row__title">{description.title}</div>
                         <p className="mst-work-row__copy">{description.summary}</p>

@@ -12,6 +12,7 @@ import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNo
 import type { SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes.js';
 import type { StellarNetwork, StellarSigner } from '@multisig-tools/stellar-core/types.js';
 import { isValidSigningRequestId } from './requestLocator.js';
+import { isExternalClassicRequest, successfulClassicEvidence } from './requestStore.js';
 import type {
   SigningRequestStore,
   StoredSigningRequestReadFacts,
@@ -295,8 +296,11 @@ async function activityItemForRequest(
     ? Promise.resolve(readFacts)
     : Promise.all([
         store.listContributions(request.id),
-        store.getSubmission(request.id, request.transactionHash),
-      ]).then(([contributions, submission]) => ({ contributions, submission }));
+        isExternalClassicRequest(request) ? store.getExecutionEvidence?.(request.id) ?? null : null,
+      ]).then(async ([contributions, executionEvidence]) => ({
+        contributions, executionEvidence,
+        submission: await store.getSubmission(request.id, request.transactionHash),
+      }));
   const [facts, storedEvents, coordinationEvents, noteRevisions, participant, participants] = await Promise.all([
     factsPromise,
     store.listActivityEvents?.(request.id) ?? Promise.resolve([]),
@@ -307,7 +311,7 @@ async function activityItemForRequest(
     store.getRequestParticipant?.(request.id, address) ?? Promise.resolve(null),
     store.listRequestParticipants?.(request.id) ?? Promise.resolve([]),
   ]);
-  const { contributions, submission } = facts;
+  const { contributions, submission, executionEvidence } = facts;
   const projected = projectContributionEvents(
     request,
     contributions,
@@ -348,6 +352,7 @@ async function activityItemForRequest(
     createdAt: request.createdAt,
     expiresAt: request.expiresAt,
     accountIds,
+    ...(isExternalClassicRequest(request) ? { executionOutcome: submission ? successfulClassicEvidence(submission) : executionEvidence ?? { outcome: 'unknown' as const, observed: false as const } } : {}),
     events,
     ...(coordinationEvents.length > 0 ? {
       coordinationEvents: [...coordinationEvents].sort((a, b) =>
@@ -370,7 +375,7 @@ function encodeActivityCursor(item: ActivityRequestItem): string {
   return Buffer.from(`${latestActivityAt(item)}\n${item.requestId}`, 'utf8').toString('base64url');
 }
 
-function decodeActivityCursor(value: string | undefined): { occurredAt: string; requestId: string } | null {
+export function decodeActivityCursor(value: string | undefined): { occurredAt: string; requestId: string } | null {
   if (!value) return null;
   try {
     const decoded = Buffer.from(value, 'base64url').toString('utf8');
@@ -378,7 +383,7 @@ function decodeActivityCursor(value: string | undefined): { occurredAt: string; 
     if (newline <= 0) return null;
     const occurredAt = decoded.slice(0, newline);
     const requestId = decoded.slice(newline + 1);
-    if (!occurredAt || !isValidSigningRequestId(requestId)) return null;
+    if (!Number.isFinite(Date.parse(occurredAt)) || !isValidSigningRequestId(requestId)) return null;
     return { occurredAt, requestId };
   } catch {
     return null;

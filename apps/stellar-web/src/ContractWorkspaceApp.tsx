@@ -4,7 +4,7 @@ import { StrKey } from '@stellar/stellar-sdk/base';
 import { NetworkBadge } from './MultiSigUi';
 import StellarWorkspaceShell from './StellarWorkspaceShell';
 import { useContractWorkspaces } from './ContractWorkspaceContext';
-import { inspectContractOperation, keepContractOperation } from './contractOperationsClient';
+import { inspectContractOperation } from './contractOperationsClient';
 import type { ContractMethodDescriptor } from '@multisig-tools/stellar-core/contractSpec';
 import { resolveStellarNetwork } from './stellar/networkPreference';
 import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
@@ -22,14 +22,15 @@ export default function ContractWorkspaceApp() {
   const route = useMemo(routeObject, []);
   const contractId = route?.contractId ?? '';
   const network = route?.network ?? 'public';
-  const { contracts, ready, forget } = useContractWorkspaces();
-  const { unlock, authBusy } = useStellarWallet();
+  const { contracts, ready, keep, forget } = useContractWorkspaces();
+  const { unlock, authBusy, address, privateUnlocked, unlockedAddress, unlockedNetwork } = useStellarWallet();
   const [methods, setMethods] = useState<ContractMethodDescriptor[]>([]);
   const [loading, setLoading] = useState(Boolean(route));
   const [saving, setSaving] = useState(false);
-  const [savedOverride, setSavedOverride] = useState(false);
+  const [interfaceReady, setInterfaceReady] = useState(false);
+  const privateReady = Boolean(privateUnlocked && address && unlockedAddress === address && unlockedNetwork === network);
   const [error, setError] = useState('');
-  const saved = savedOverride || contracts.some(
+  const saved = privateReady && contracts.some(
     (item) => item.contractId === contractId && item.network === network,
   );
 
@@ -42,9 +43,10 @@ export default function ContractWorkspaceApp() {
     if (!route) return;
     let cancelled = false;
     setLoading(true);
+    setInterfaceReady(false);
     setError('');
     void inspectContractOperation(route.contractId, route.network)
-      .then((loaded) => { if (!cancelled) setMethods(loaded.methods); })
+      .then((loaded) => { if (!cancelled) { setMethods([...loaded.methods].sort((a, b) => a.name.localeCompare(b.name))); setInterfaceReady(true); } })
       .catch((cause) => {
         if (!cancelled) setError(cause instanceof Error ? cause.message : 'Unable to load this contract interface.');
       })
@@ -64,13 +66,12 @@ export default function ContractWorkspaceApp() {
   }
 
   async function keepContract() {
-    if (saving || authBusy) return;
+    if (saving || authBusy || !interfaceReady) return;
     setSaving(true);
     setError('');
     try {
-      if (!ready) await unlock(undefined, network);
-      await keepContractOperation(contractId, network);
-      setSavedOverride(true);
+      const verifiedAddress = privateReady ? unlockedAddress! : await unlock(undefined, network);
+      await keep(contractId, network, verifiedAddress);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to save this contract.');
     } finally {
@@ -79,7 +80,7 @@ export default function ContractWorkspaceApp() {
   }
 
   async function forgetContract() {
-    if (!ready || saving) return;
+    if (!ready || !privateReady || saving) return;
     setSaving(true);
     setError('');
     try {
@@ -121,7 +122,7 @@ export default function ContractWorkspaceApp() {
                   )) : <span className="block py-4 text-sm text-neutral-500 dark:text-neutral-400">No callable methods found.</span>}
                 </div>
               )}
-              <a href={callHref()} className="mst-action-primary mt-6">New contract call</a>
+              {interfaceReady && <a href={callHref()} className="mst-action-primary mt-6">New contract call</a>}
             </section>
 
             <div className="mst-contract-facts">
@@ -141,7 +142,7 @@ export default function ContractWorkspaceApp() {
                 ) : (
                   <>
                     <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">Save this reusable work object to your signer workspace.</p>
-                    <button type="button" disabled={saving || authBusy} onClick={() => void keepContract()} className="mst-action-secondary mt-4 disabled:opacity-40">{saving || authBusy ? 'Saving…' : 'Save to Contracts'}</button>
+                    <button type="button" disabled={saving || authBusy || !interfaceReady} onClick={() => void keepContract()} className="mst-action-secondary mt-4 disabled:opacity-40">{saving || authBusy ? 'Saving…' : 'Save to Contracts'}</button>
                   </>
                 )}
               </section>

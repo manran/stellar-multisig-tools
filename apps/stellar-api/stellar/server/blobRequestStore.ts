@@ -1,8 +1,9 @@
 import { BlobError, get, list, put } from './privateObjectStorage.js';
-import { AccountNotFoundError, isValidStellarAccountId, loadAccount } from '@multisig-tools/stellar-core/horizon.js';
-import type { ActivityEvent, ActivityFactEvent } from '@multisig-tools/stellar-core/activityTypes.js';
-import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote.js';
-import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import { AccountNotFoundError, isValidStellarAccountId, loadAccount } from '@multisig-tools/stellar-core/horizon';
+import type { ClassicTerminalExecutionEvidence } from '@multisig-tools/stellar-core/requestTypes';
+import type { ActivityEvent, ActivityFactEvent } from '@multisig-tools/stellar-core/activityTypes';
+import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote';
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { requestDiscoverySignerKeys, requestDiscoverySubjects } from './requestDiscovery.js';
 import { isValidSigningRequestId } from './requestLocator.js';
 import type {
@@ -530,6 +531,28 @@ export const blobSigningRequestStore: SigningRequestStore = {
       occurredAt: submission.submittedAt,
       ledger: submission.ledger,
     });
+  },
+
+  async getExecutionEvidence(id) {
+    const prefix = `requests/${id}/execution-evidence/`;
+    // Store independent immutable observations, not a mutable outcome that
+    // concurrent writers could downgrade.
+    return await readJson<ClassicTerminalExecutionEvidence>(prefix + 'successful.json')
+      ?? await readJson<ClassicTerminalExecutionEvidence>(prefix + 'failed.json')
+      ?? await readJson<ClassicTerminalExecutionEvidence>(prefix + 'not_included.json');
+  },
+
+  async putExecutionEvidence(id, evidence) {
+    const path = `requests/${id}/execution-evidence/${evidence.outcome}.json`;
+    if (await readJson(path)) return;
+    try {
+      await withBlobStorage(() => put(path, JSON.stringify(evidence), {
+        access: 'private', addRandomSuffix: false, allowOverwrite: false,
+        contentType: 'application/json', cacheControlMaxAge: 60,
+      }));
+    } catch (cause) {
+      if (!await readJson(path)) throw cause;
+    }
   },
 
   getRequestParticipant(id, address) {

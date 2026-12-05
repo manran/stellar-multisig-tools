@@ -73,7 +73,7 @@ export default function StellarAccountControl() {
         <div className="absolute right-0 z-50 mt-2 w-[min(21rem,calc(100vw-1rem))] rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper)] p-2 text-[var(--color-ink)] shadow-xl">
           <div className="px-3 py-2">
             <div className="flex items-center justify-between gap-3">
-              <div className="text-sm font-semibold">{alias || (networkSource === 'application' ? 'Selected hardware wallet' : 'Selected wallet')}</div>
+              <div className="text-sm font-semibold">{alias || 'Selected wallet'}</div>
               {networkLabel && <span className={`text-xs font-semibold ${networkTextClass}`}>{networkLabel}</span>}
             </div>
             <div className="mt-1 break-all font-mono text-xs text-[var(--color-muted)]">{address}</div>
@@ -81,7 +81,7 @@ export default function StellarAccountControl() {
 
           {networkSource === 'application' && network && !fixedDeploymentNetwork && (
             <div className="my-1 border-t border-[var(--color-rule)] px-3 py-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-muted)]"><Globe2 className="h-3.5 w-3.5" />Hardware wallet network</div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-muted)]"><Globe2 className="h-3.5 w-3.5" />Signing network</div>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {(['public', 'testnet'] as StellarNetwork[]).map((candidate) => {
                   const selected = candidate === network;
@@ -99,7 +99,7 @@ export default function StellarAccountControl() {
                   );
                 })}
               </div>
-              <p className="mt-2 text-xs leading-5 text-[var(--color-muted)]">Ledger and Trezor use the selected MultiSig Tools network context; the device itself does not have a Stellar network setting. This hardware address stays selected after unplugging until you choose another wallet or sign out; the device is contacted only when an action needs it.</p>
+              <p className="mt-2 text-xs leading-5 text-[var(--color-muted)]">This wallet uses the selected MultiSig Tools network context. The selected address stays active until you choose another wallet or sign out. Your wallet is contacted when you explicitly request an action.</p>
             </div>
           )}
 
@@ -112,7 +112,7 @@ export default function StellarAccountControl() {
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--color-action)] hover:bg-[var(--color-paper-2)] disabled:opacity-50"
               >
                 {authBusy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-                {authBusy ? 'Confirming wallet…' : 'Sign in to workspace'}
+                {authBusy ? 'Confirming wallet…' : 'Confirm wallet'}
               </button>
             )}
             <button
@@ -166,10 +166,10 @@ export default function StellarAccountControl() {
       type="button"
       disabled={busy || authBusy}
       onClick={() => void signIn()}
-      className="flex items-center gap-2 rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 py-2.5 text-sm font-semibold text-[var(--color-ink)] shadow-sm transition hover:border-[var(--color-action)] hover:bg-[var(--color-paper-2)] disabled:opacity-50 sm:px-3.5"
+      className="mst-action-secondary disabled:opacity-50"
     >
-      {busy || authBusy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4 text-[var(--color-action)]" />}
-      <span>{busy ? 'Opening wallets…' : authBusy ? 'Confirming…' : 'Sign in'}</span>
+      {busy || authBusy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <WalletCards className="h-4 w-4 text-[var(--color-action)]" />}
+      <span>{busy ? 'Opening wallets…' : authBusy ? 'Confirming…' : 'Connect wallet'}</span>
     </button>
   );
 }
