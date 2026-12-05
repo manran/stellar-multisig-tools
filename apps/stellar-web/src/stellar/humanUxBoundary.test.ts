@@ -250,9 +250,9 @@ test('Testnet is a network-bound runtime while public Docs live on the dedicated
   assert.match(main, /isCanonicalStellarContentPath\(window\.location\.pathname\)/);
   assert.match(main, /window\.location\.replace\(canonicalContentRedirect\)/);
   assert.doesNotMatch(main, /DocsApp/);
-  assert.match(testnetLanding, /Testnet runtime/);
-  assert.match(testnetLanding, /Network stays fixed/);
-  assert.match(testnetLanding, /Product content stays canonical/);
+  assert.match(testnetLanding, /Stellar Testnet/);
+  assert.match(testnetLanding, /Dedicated Testnet sandbox/);
+  assert.match(testnetLanding, /Full workflow parity/);
   assert.match(testnetLanding, /href=\{STELLAR_PUBLIC_DOCS_BASE\}/);
   assert.match(testnetLanding, /STELLAR_PUBLIC_DOCS_BASE}\/developers/);
   assert.match(footer, /href=\{STELLAR_PUBLIC_DOCS_BASE\}/);

@@ -229,8 +229,8 @@ export default function StellarLandingApp() {
             </div>
 
             <div className="mst-trust-line">
-              <span><KeyRound className="h-4 w-4" />Keys stay in your wallet</span>
-              <span><ShieldCheck className="h-4 w-4" />Signing rules stay on Stellar</span>
+              <span><KeyRound className="h-4 w-4" />Browser & hardware wallets</span>
+              <span><ShieldCheck className="h-4 w-4" />On-chain Stellar quorum</span>
             </div>
           </div>
 
@@ -266,15 +266,15 @@ export default function StellarLandingApp() {
         <section className="mst-section mst-trust-band">
           <div className="mst-section__inner mst-trust-layout">
             <div>
-              <div className="mst-kicker">Authority stays where it belongs</div>
-              <h2 className="mst-section__title">Your keys stay in your wallet.</h2>
+              <div className="mst-kicker">Direct wallet signing</div>
+              <h2 className="mst-section__title">Built for teams that sign together.</h2>
               <div className="mst-history-note mt-6">
-                <strong>Why the linked-authority mark?</strong> Surviving Qin and Han tiger tallies — 虎符 — document an old authorization pattern: authority divided between holders, with a match required before an order could proceed. MultiSig Tools uses modern cryptographic signatures, not the ancient mechanism; the shared idea is that one holder alone need not be enough to act.
+                <strong>Why the linked-authority mark?</strong> Surviving Qin and Han tiger tallies — 虎符 — split authority between holders so a match was required before an order could move. MultiSig Tools brings that same clarity to Stellar multisig with modern cryptographic signatures.
               </div>
             </div>
 
             <div className="mst-trust-copy">
-              <p>MultiSig Tools does not hold treasury assets or private keys. Account signing rules live on Stellar.</p>
+              <p>Every signature comes directly from a signer's own wallet or hardware device and is verified against live Stellar account rules.</p>
               <p>Private share links identify a transaction; they do not grant signing authority. Each signer can inspect the exact XDR before signing it.</p>
 
               <div className="mst-task-index mt-6">

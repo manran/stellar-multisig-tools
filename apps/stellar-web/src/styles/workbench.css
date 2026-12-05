@@ -1046,10 +1046,19 @@
     background: var(--color-paper-2);
     padding: var(--space-md);
   }
+  [data-stellar-network="testnet"] .mst-brand__accent {
+    color: var(--color-action);
+  }
 }
 
 @media (min-width: 64rem) {
   @layer components {
+    .mst-workspace-rail {
+      position: sticky;
+      top: 4.5rem;
+      align-self: start;
+    }
+
     .mst-landing-proof {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       align-items: start;
