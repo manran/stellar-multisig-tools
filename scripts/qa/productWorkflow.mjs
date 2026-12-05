@@ -1500,9 +1500,12 @@ try {
         'Fixed deployment network should not appear twice in the Proposal header');
       assert.equal(await page.getByRole('heading', { name: 'All required signatures are present' }).count(), 0, 'Ready Proposal must not repeat the authorization heading');
       assert.equal(await page.getByText('Authorization complete', { exact: true }).count(), 1, 'Ready Proposal must show authorization status only once');
-      await page.getByRole('button', { name: 'Review details', exact: true }).click();
-      await visible(page, 'Back to submission', 'button');
-      await page.getByRole('button', { name: 'Back to submission', exact: true }).click();
+      const review = page.locator('#proposal-review');
+      await review.getByRole('heading', { name: 'Send 10 XLM', exact: true }).waitFor({ state: 'visible' });
+      await review.getByText('To', { exact: true }).waitFor({ state: 'visible' });
+      assert.equal(state.submitCount, 0, 'No submit before explicit action');
+      await page.getByRole('button', { name: 'View submission details', exact: true }).click();
+      await page.waitForFunction(() => document.activeElement?.id === 'proposal-submission');
       await visible(page, 'Submit transaction', 'button');
       await snapshot(page, 'proposal-ready', width);
       await page.getByRole('button', { name: 'Submit transaction', exact: true }).click();

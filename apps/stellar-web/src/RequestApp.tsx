@@ -869,23 +869,6 @@ export default function RequestApp() {
                     <ReviewTransactionSummary inspection={inspection} xdr={snapshot.mergedXdr} sourceAccount={sourceAnalyses.find((analysis) => analysis.accountId === inspection.transactionSourceAccount)?.account ?? null} privateCommitment={privateCommitment} />
                     {!privateCommitment && privateNote && <PrivateNoteCard note={privateNote} busy={false} locked />}
                   </section>
-
-                  <RequestAdvancedPanel
-                    snapshot={snapshot}
-                    inspection={inspection}
-                    authorization={authorization}
-                    authorizationStatus={authorizationStatus}
-                    sourceAnalyses={sourceAnalyses}
-                    isDelegatedProposer={isDelegatedProposer}
-                    copiedXdr={copied === 'xdr'}
-                    showXdrQr={showXdrQr}
-                    setShowXdrQr={setShowXdrQr}
-                    signedXdr={signedXdr}
-                    setSignedXdr={setSignedXdr}
-                    contributing={contributing}
-                    onCopyXdr={() => void copyXdr()}
-                    onContribute={contribute}
-                  />
                 </div>
 
                 <div className="mst-proposal-desk__rail">
@@ -971,6 +954,23 @@ export default function RequestApp() {
                   )}
                 </div>
               </div>
+
+              <RequestAdvancedPanel
+                snapshot={snapshot}
+                inspection={inspection}
+                authorization={authorization}
+                authorizationStatus={authorizationStatus}
+                sourceAnalyses={sourceAnalyses}
+                isDelegatedProposer={isDelegatedProposer}
+                copiedXdr={copied === 'xdr'}
+                showXdrQr={showXdrQr}
+                setShowXdrQr={setShowXdrQr}
+                signedXdr={signedXdr}
+                setSignedXdr={setSignedXdr}
+                contributing={contributing}
+                onCopyXdr={() => void copyXdr()}
+                onContribute={contribute}
+              />
             </div>
           )}
         </div>
