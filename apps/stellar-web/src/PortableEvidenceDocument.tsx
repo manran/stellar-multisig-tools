@@ -2,8 +2,7 @@ import { projectTransactionSemantics } from './stellar/transactionSemantics';
 import { inspectedAssetIdentity } from './stellar/assetPresentation';
 import type { PortableEvidenceHistoryEvent, PortableEvidenceRecord } from './stellar/portableEvidence';
 import type { TransactionXdrInspection } from '@multisig-tools/stellar-core/transactionXdr';
-
-function displayRequestId(id: string) { return id.match(/.{1,4}/g)?.join('-') ?? id; }
+import { displayRequestId } from './stellar/formatters';
 
 function assetLabel(asset: string) {
   const identity = inspectedAssetIdentity(asset);

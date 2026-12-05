@@ -1,3 +1,4 @@
+export { displayRequestId, stellarExpertTransactionUrl } from './formatters';
 import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
 import type {
   SigningRequestApiError,
@@ -81,13 +82,7 @@ export function requestUrl(id: string, capability: string): string {
   return url.toString();
 }
 
-export function displayRequestId(id: string): string {
-  return id.length === 16 ? id.match(/.{1,4}/g)?.join('-') ?? id : id;
-}
 
-export function stellarExpertTransactionUrl(hash: string, network: StellarNetwork) {
-  return `https://stellar.expert/explorer/${network === 'testnet' ? 'testnet' : 'public'}/tx/${encodeURIComponent(hash)}`;
-}
 
 export function requestHeaders(id: string, capability: string, selectedAddress: string, json = false): HeadersInit {
   return {

@@ -25,11 +25,7 @@ function eventCopy(event: SorobanIntentEvidenceEvent, currentAddress: string) {
   }
 }
 
-function dotClass(tone: 'neutral' | 'positive' | 'danger') {
-  if (tone === 'positive') return 'bg-emerald-500';
-  if (tone === 'danger') return 'bg-red-500';
-  return 'bg-neutral-400';
-}
+import { timelineDotClass } from './stellar/formatters';
 
 export default function SorobanIntentActivityCard({
   item,
@@ -67,7 +63,7 @@ export default function SorobanIntentActivityCard({
             const isLast = index === item.evidence.length - 1;
             return <div key={event.eventId} className="relative grid grid-cols-[18px_minmax(0,1fr)] gap-3 pb-5 last:pb-0">
               {!isLast && <div className="absolute left-[4px] top-3 h-[calc(100%-0.25rem)] w-px bg-black/10 dark:bg-white/10" />}
-              <div className={`relative z-10 mt-1.5 h-2.5 w-2.5 rounded-full ${dotClass(copy.tone)}`} />
+              <div className={`relative z-10 mt-1.5 h-2.5 w-2.5 rounded-full ${timelineDotClass(copy.tone)}`} />
               <div className="min-w-0"><div className="flex flex-wrap items-baseline justify-between gap-2"><div className="text-sm font-semibold">{copy.title}</div><time className="text-xs text-neutral-400">{new Date(event.occurredAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</time></div>{event.transactionHash && <div className="mt-1 break-all font-mono text-[11px] text-neutral-400">{event.transactionHash}</div>}</div>
             </div>;
           })}

@@ -34,10 +34,7 @@ import {
 } from './treasuryNavigation';
 import { stellarHref } from './workspaceNavigation';
 import { cacheTreasuryName, cachedTreasuryName } from './treasuryMetadataCache';
-
-function shortAddress(value: string) {
-  return value.length <= 22 ? value : `${value.slice(0, 10)}…${value.slice(-8)}`;
-}
+import { shortAddress } from './stellar/formatters';
 
 function eventTitle(event: BoxAuditEvent) {
   switch (event.action) {

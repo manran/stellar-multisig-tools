@@ -10,12 +10,9 @@ import type { CreateSigningRequestResponse } from '@multisig-tools/stellar-core/
 import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { navigateWorkspace, stellarHref } from './workspaceNavigation';
 import { isWalletUserRejected } from './stellar/walletKit';
+import { shortAddress } from './stellar/formatters';
 
 interface Props { network: StellarNetwork }
-
-function shortAddress(address: string): string {
-  return address.length > 22 ? `${address.slice(0, 10)}…${address.slice(-8)}` : address;
-}
 
 function assetName(assetKey: string): string {
   return assetKey === 'native' ? 'XLM' : assetKey.split(':')[1] || assetKey;

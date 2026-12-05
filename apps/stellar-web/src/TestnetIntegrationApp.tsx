@@ -4,6 +4,7 @@ import IntegrationProfileWizard, { type IntegrationProfileWizardResult } from '.
 import { STELLAR_PUBLIC_DOCS_BASE } from '@multisig-tools/stellar-core/apiOrigins';
 import { STELLAR_TESTNET_ORIGIN } from '@multisig-tools/stellar-core/deploymentOrigins';
 import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
+import { useCopyFeedback } from './stellar/useCopyFeedback';
 import './integration-admin.css';
 
 interface RuntimeConfig {
@@ -20,7 +21,7 @@ async function runtimeConfig(): Promise<RuntimeConfig> {
 export default function TestnetIntegrationApp() {
   const [network, setNetwork] = useState<StellarNetwork | null | 'loading'>('loading');
   const [created, setCreated] = useState<IntegrationProfileWizardResult | null>(null);
-  const [copied, setCopied] = useState<'api' | 'webhook' | null>(null);
+  const { copiedKey: copied, copy } = useCopyFeedback(1400);
 
   useEffect(() => {
     let active = true;
@@ -29,12 +30,6 @@ export default function TestnetIntegrationApp() {
       .catch(() => { if (active) setNetwork(null); });
     return () => { active = false; };
   }, []);
-
-  async function copy(value: string, kind: 'api' | 'webhook') {
-    await navigator.clipboard.writeText(value);
-    setCopied(kind);
-    window.setTimeout(() => setCopied((current) => current === kind ? null : current), 1400);
-  }
 
   if (network === 'loading') {
     return <main className="integration-admin-shell px-4 py-8 sm:px-6 lg:px-8"><div className="mx-auto max-w-5xl ia-muted">Loading Testnet Integration setup…</div></main>;

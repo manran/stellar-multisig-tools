@@ -75,28 +75,10 @@ function policyChanges(
   return changes;
 }
 
-function shortKey(key: string) {
-  return key.length <= 32 ? key : `${key.slice(0, 16)}...${key.slice(-10)}`;
-}
+import { PolicyStepBar } from './MultiSigUi';
+import { shortAddress } from './stellar/formatters';
 
-function StepBar({ step, onStep }: { step: EditStep; onStep: (step: EditStep) => void }) {
-  const steps: Array<{ id: EditStep; label: string }> = [
-    { id: 'signers', label: 'Signers' },
-    { id: 'approvals', label: 'Approval rules' },
-    { id: 'review', label: 'Check changes' },
-  ];
-  const activeIndex = steps.findIndex((item) => item.id === step);
-  return (
-    <div className="mb-5 flex items-center gap-2 text-xs font-semibold text-neutral-400">
-      {steps.map((item, index) => (
-        <div key={item.id} className="flex min-w-0 items-center gap-2">
-          {index > 0 && <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-35" />}
-          <button type="button" onClick={() => index <= activeIndex && onStep(item.id)} className={index === activeIndex ? 'text-neutral-900 dark:text-white' : index < activeIndex ? 'text-emerald-700 dark:text-emerald-300' : ''}>{item.label}</button>
-        </div>
-      ))}
-    </div>
-  );
-}
+
 
 export default function ExistingMultisigPolicyEditor({ account, network, networkParameters, accountSigningIntent = 'treasury', requestReturnTo, requestReturnLabel = 'Back to Treasury' }: { account: StellarAccountSnapshot; network: StellarNetwork; networkParameters: StellarNetworkParameters; accountSigningIntent?: AccountSigningIntent; requestReturnTo?: string; requestReturnLabel?: string }) {
   const { address: walletAddress } = useStellarWallet();
@@ -230,13 +212,13 @@ export default function ExistingMultisigPolicyEditor({ account, network, network
 
   return (
     <div className="max-w-3xl">
-      <StepBar step={step} onStep={setStep} />
+      <PolicyStepBar step={step} onStep={setStep} reviewLabel="Check changes" />
       {error && <div className="mb-4 flex gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-700 dark:text-red-300"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
 
       {step === 'signers' && <section className="mst-designer-step">
         <h2 className="text-xl font-bold">Who should control this account?</h2>
         <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">Current signers are pre-filled. Remove or add only the keys you intend to change.</p>
-        <div className="mst-designer-current-key mt-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><div className="text-sm font-semibold">Account key</div><div className="mt-1 font-mono text-xs opacity-55">{shortKey(account.accountId)}</div></div><label className="flex cursor-pointer items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={keepMaster} onChange={(event) => changeMaster(event.target.checked)} />Keep as signer</label></div></div>
+        <div className="mst-designer-current-key mt-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><div className="text-sm font-semibold">Account key</div><div className="mt-1 font-mono text-xs opacity-55">{shortAddress(account.accountId, 16, 10)}</div></div><label className="flex cursor-pointer items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={keepMaster} onChange={(event) => changeMaster(event.target.checked)} />Keep as signer</label></div></div>
         <SignerIdentityList values={signerInputs} errors={signerErrors} masterAccountId={account.accountId} onChange={changeSignerInputs} />
         {!signerError && participantCount < 2 && <div className="mt-3 text-sm text-amber-700 dark:text-amber-300">Keep at least two active signers in the resulting multisig policy.</div>}
         <div className="mst-designer-step-actions mt-6"><button type="button" disabled={!signerStepValid} onClick={() => setStep('approvals')} className="mst-action-primary disabled:opacity-40">Continue <ArrowRight className="h-4 w-4" /></button></div>

@@ -18,6 +18,7 @@ import { getDefaultTransactionLifetime } from '@multisig-tools/stellar-core/tran
 import { hasSharedSigningControl } from '@multisig-tools/stellar-core/treasuryModel';
 import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { navigateWorkspace, stellarHref } from './workspaceNavigation';
+import { initialSourceFromUrl } from './stellar/formatters';
 
 interface Props {
   network: StellarNetwork;
@@ -35,11 +36,6 @@ interface StoredDraft {
 function formatIssue(issue: TransferIssue, mode: 'batch' | 'multi_party'): string {
   if (!issue.line) return issue.message;
   return `${mode === 'batch' ? 'Recipient' : 'Line'} ${issue.line}: ${issue.message}`;
-}
-
-function initialSourceFromUrl() {
-  const value = new URLSearchParams(window.location.search).get('account')?.trim() ?? '';
-  return isValidStellarAccountId(value) ? value : '';
 }
 
 async function loadSources(ids: string[], network: StellarNetwork): Promise<Map<string, StellarAccountSnapshot>> {
@@ -220,7 +216,6 @@ export default function TransferComposer({ network, mode }: Props) {
       setBusy(false);
     }
   }
-
 
   const testnet = network === 'testnet';
 

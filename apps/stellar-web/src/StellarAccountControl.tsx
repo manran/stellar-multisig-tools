@@ -5,10 +5,7 @@ import { fixedClientStellarDeploymentNetwork } from '@multisig-tools/stellar-cor
 import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import type { WalletNetworkSource } from './stellar/walletKit';
 import { navigateWorkspace } from './workspaceNavigation';
-
-function shortAddress(address: string) {
-  return address.length <= 12 ? address : `${address.slice(0, 4)}…${address.slice(-3)}`;
-}
+import { shortAddress } from './stellar/formatters';
 
 function visibleNetworkLabel(network: StellarNetwork | null, networkSource: WalletNetworkSource | null) {
   if (networkSource === 'application') {
@@ -68,7 +65,7 @@ export default function StellarAccountControl() {
           title={`${alias ? `${alias} · ` : ''}${address}${networkLabel ? ` · ${networkLabel}` : ''}`}
           className="flex cursor-pointer list-none items-center gap-2 rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 py-2.5 text-sm font-semibold text-[var(--color-ink)] shadow-sm transition hover:bg-[var(--color-paper-2)] sm:px-3.5"
         >
-          <span className="max-w-[7rem] truncate sm:max-w-[11rem]">{alias || shortAddress(address)}</span>
+          <span className="max-w-[7rem] truncate sm:max-w-[11rem]">{alias || shortAddress(address, 4, 3)}</span>
           {networkLabel && <span className={`hidden text-xs font-semibold sm:inline ${networkTextClass}`}>{networkLabel}</span>}
           <ChevronDown className="h-3.5 w-3.5 transition group-open:rotate-180" />
         </summary>

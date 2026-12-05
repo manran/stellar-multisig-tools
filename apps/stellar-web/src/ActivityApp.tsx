@@ -33,10 +33,7 @@ import { cachedTreasuryNames, loadSharedTreasuryNames } from './treasuryMetadata
 import { treasuryDisplayLabel } from './treasuryDisplay';
 import { stellarHref, stellarHrefWithSearch } from './workspaceNavigation';
 import { stellarActivityScopeForPath } from './workspaceRoutes';
-
-function shortAddress(address: string) {
-  return address.length <= 22 ? address : `${address.slice(0, 10)}…${address.slice(-8)}`;
-}
+import { shortAddress, stellarExpertTransactionUrl, timelineDotClass } from './stellar/formatters';
 
 interface ActivityData {
   address: string;
@@ -73,11 +70,6 @@ function cacheActivityProjection(key: string, data: ActivityData) {
     if (!oldest) break;
     activityProjectionCache.delete(oldest);
   }
-}
-
-
-function stellarExpertTransactionUrl(hash: string, network: StellarNetwork) {
-  return `https://stellar.expert/explorer/${network === 'testnet' ? 'testnet' : 'public'}/tx/${encodeURIComponent(hash)}`;
 }
 
 function activityDescription(item: ActivityRequestItem) {
@@ -173,11 +165,7 @@ function eventCopy(event: ActivityTimelineEvent, currentAddress: string, signerL
   }
 }
 
-function dotClass(tone: 'neutral' | 'positive' | 'warning') {
-  if (tone === 'positive') return 'bg-[var(--color-success)]';
-  if (tone === 'warning') return 'bg-[var(--color-warning)]';
-  return 'bg-[var(--color-muted)]';
-}
+
 
 function ActivityCard({
   item,
@@ -235,7 +223,7 @@ function ActivityCard({
             return (
               <div key={event.eventId} className="relative grid grid-cols-[18px_minmax(0,1fr)] gap-3 pb-5 last:pb-0">
                 {!isLast && <div className="absolute left-[4px] top-3 h-[calc(100%-0.25rem)] w-px bg-[var(--color-rule)]" />}
-                <div className={`relative z-10 mt-1.5 h-2.5 w-2.5 rounded-full ${dotClass(copy.tone)}`} />
+                <div className={`relative z-10 mt-1.5 h-2.5 w-2.5 rounded-full ${timelineDotClass(copy.tone)}`} />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div className="text-sm font-semibold">{copy.title}</div>

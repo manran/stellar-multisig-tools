@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useCopyFeedback } from './stellar/useCopyFeedback';
 import { CircleAlert, ClipboardCopy, KeyRound, LoaderCircle, ShieldCheck, Trash2 } from 'lucide-react';
 import PrivateWorkspaceUnlock from './PrivateWorkspaceUnlock';
 import { PageHeader } from './MultiSigUi';
@@ -11,6 +12,7 @@ import {
   type SignerPrincipalRef,
 } from '@multisig-tools/stellar-core/agentAccessTypes';
 import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
+import { shortAddress } from './stellar/formatters';
 
 const ACCESS_OPTIONS: readonly { value: AgentAccessLevel; title: string; detail: string }[] = [
   {
@@ -30,10 +32,6 @@ const ACCESS_OPTIONS: readonly { value: AgentAccessLevel; title: string; detail:
   },
 ];
 
-function shortAddress(value: string) {
-  return value.length <= 22 ? value : `${value.slice(0, 10)}…${value.slice(-8)}`;
-}
-
 export default function AgentAccessApp() {
   const {
     address,
@@ -50,7 +48,8 @@ export default function AgentAccessApp() {
   const [label, setLabel] = useState('');
   const [access, setAccess] = useState<AgentAccessLevel>('read');
   const [newSecret, setNewSecret] = useState('');
-  const [copied, setCopied] = useState(false);
+  const { isCopied, copy: copyText, clear: clearCopied } = useCopyFeedback(1800);
+  const copied = isCopied();
   const [error, setError] = useState('');
   const [pendingRevokeId, setPendingRevokeId] = useState('');
   const [showRevoked, setShowRevoked] = useState(false);
@@ -70,18 +69,12 @@ export default function AgentAccessApp() {
     setCredentials([]);
     setLoaded(false);
     setNewSecret('');
-    setCopied(false);
+    clearCopied();
     setError('');
     setPendingRevokeId('');
     setShowRevoked(false);
     if (privateReady) void loadCredentials();
   }, [privateReady, address, network]);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 1800);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
 
   async function api(init?: RequestInit) {
     const headers = new Headers(init?.headers);
@@ -151,11 +144,7 @@ export default function AgentAccessApp() {
     }
   }
 
-  async function copySecret() {
-    if (!newSecret) return;
-    await navigator.clipboard.writeText(newSecret);
-    setCopied(true);
-  }
+  const copySecret = () => { if (newSecret) void copyText(newSecret); };
 
   return (
     <StellarWorkspaceShell active="agent-access" networkContext={network}>

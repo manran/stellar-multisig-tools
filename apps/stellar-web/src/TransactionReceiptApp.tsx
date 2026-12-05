@@ -26,9 +26,8 @@ import { cachedTreasuryNames, loadSharedTreasuryNames } from './treasuryMetadata
 import { treasuryDisplayLabel } from './treasuryDisplay';
 import { treasuryActivityHref, treasuryOverviewHref } from './treasuryNavigation';
 import { isCurrentWorkspaceNavigationState, stellarHref } from './workspaceNavigation';
+import { shortAddress, displayRequestId } from './stellar/formatters';
 
-function shortAddress(value: string) { return value.length <= 22 ? value : `${value.slice(0, 10)}…${value.slice(-8)}`; }
-function displayRequestId(id: string) { return id.match(/.{1,4}/g)?.join('-') ?? id; }
 function eventTitle(event: ActivityFactEvent, labelFor: (address: string) => string) {
   const actor = event.actorAddress ? labelFor(event.actorAddress) : '';
   switch (event.type) {
@@ -80,7 +79,6 @@ export default function TransactionReceiptApp() {
     document.documentElement.classList.add('stellar-transaction-evidence');
     return () => document.documentElement.classList.remove('stellar-transaction-evidence');
   }, []);
-
 
   useEffect(() => {
     if (networkMismatch || !requestId) return;

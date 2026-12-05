@@ -17,6 +17,7 @@ import { isValidContractId } from '@multisig-tools/stellar-core/contractSpec';
 import { isValidStellarAccountId, loadAccount } from '@multisig-tools/stellar-core/horizon';
 import { buildIntegrationAdminConfiguration } from './stellar/integrationProvisioning';
 import type { AccountAuthorizationAnalysis, StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types';
+import { shortAddress } from './stellar/formatters';
 
 type AuthorizationExperience = 'hosted' | 'native' | 'headless';
 type ExecutionOwner = 'multisigtools' | 'integration';
@@ -71,10 +72,6 @@ async function apiJson<T>(response: Response): Promise<T> {
   const body = await response.json() as T | ApiError;
   if (!response.ok) throw new Error((body as ApiError).error || `HTTP ${response.status}`);
   return body as T;
-}
-
-function compactAddress(value: string): string {
-  return value.length > 18 ? `${value.slice(0, 8)}…${value.slice(-8)}` : value;
 }
 
 function ownerLabel(owner: ExecutionOwner): string {
@@ -433,7 +430,7 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
                 <div className="text-xs font-semibold uppercase tracking-[0.14em] text-neutral-500">Current signers</div>
                 <div className="mt-2 divide-y divide-black/5 rounded-xl border border-black/10 dark:divide-white/5 dark:border-white/10">
                   {item.snapshot.signers.filter((signer) => signer.weight > 0).map((signer) => <div key={signer.key} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                    <span className="min-w-0 truncate font-mono" title={signer.key}>{compactAddress(signer.key)}</span>
+                    <span className="min-w-0 truncate font-mono" title={signer.key}>{shortAddress(signer.key)}</span>
                     <span className="whitespace-nowrap text-neutral-500">weight {signer.weight}</span>
                   </div>)}
                 </div>
@@ -559,7 +556,7 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
                     className="ia-select mt-2 text-sm"
                   >
                     <option value="multisigtools">MultiSigTools managed</option>
-                    {executorPool.map((executor) => <option key={executor} value={executor}>{compactAddress(executor)}</option>)}
+                    {executorPool.map((executor) => <option key={executor} value={executor}>{shortAddress(executor)}</option>)}
                   </select>
                 </label>)}
               </div>
@@ -605,7 +602,7 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
               ? <p className="text-sm text-neutral-500">No Treasury scope.</p>
               : treasuries.map((item) => <ReviewRow
                   key={item.accountId}
-                  label={compactAddress(item.accountId)}
+                  label={shortAddress(item.accountId)}
                   value={manageExecution ? ownerLabel(item.executionOwner) : 'Allowed'}
                   mono
                 />)}
@@ -617,7 +614,7 @@ export default function IntegrationProfileWizard({ adminSecret, createEndpoint =
                   <div className="font-mono text-xs break-all">{item.contractId}</div>
                   <div className="mt-1 text-sm">{item.selectedMethods.join(', ')}</div>
                   {manageExecution && <div className="mt-1 text-xs text-neutral-500">
-                    Execution: {item.executionOwner === 'multisigtools' ? 'MultiSigTools managed' : compactAddress(item.executor ?? '')}
+                    Execution: {item.executionOwner === 'multisigtools' ? 'MultiSigTools managed' : shortAddress(item.executor ?? '')}
                   </div>}
                 </div>)}
             {manageExecution && executorPool.length > 0 && <div className="mt-3 text-xs text-neutral-500">{executorPool.length} executor{executorPool.length === 1 ? '' : 's'} in global pool.</div>}

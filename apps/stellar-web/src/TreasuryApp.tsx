@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useCopyFeedback } from './stellar/useCopyFeedback';
 import {
   ArrowLeft,
   ArrowRight,
@@ -101,17 +102,8 @@ function TreasuryCard({
 }
 
 function TreasuryAssets({ assets }: { assets: ReturnType<typeof accountAssetPresentations> }) {
-  const [copiedIssuer, setCopiedIssuer] = useState('');
-
-  async function copyIssuer(issuer: string) {
-    try {
-      await navigator.clipboard.writeText(issuer);
-      setCopiedIssuer(issuer);
-      window.setTimeout(() => setCopiedIssuer((current) => current === issuer ? '' : current), 1500);
-    } catch {
-      // Clipboard access is optional; keep the full issuer available through title text.
-    }
-  }
+  const { copiedKey: copiedIssuer, copy } = useCopyFeedback(1500);
+  const copyIssuer = (issuer: string) => copy(issuer, issuer);
 
   return (
     <div className="mt-6">

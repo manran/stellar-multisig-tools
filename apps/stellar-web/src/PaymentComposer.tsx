@@ -29,13 +29,10 @@ import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/ste
 import type { ReusableTemplateRef, ReusableTemplateSummary } from '@multisig-tools/stellar-core/reusableTemplate';
 import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
 import { navigateWorkspace, stellarHref } from './workspaceNavigation';
+import { shortAddress } from './stellar/formatters';
 
 interface Props {
   network: StellarNetwork;
-}
-
-function shortAddress(address: string) {
-  return address.length <= 18 ? address : `${address.slice(0, 7)}…${address.slice(-6)}`;
 }
 
 function validAmount(value: string) {
@@ -573,7 +570,7 @@ export default function PaymentComposer({ network }: Props) {
                         {privateUnlocked && savedAccounts.length > 0 ? (
                           <select aria-label={`Choose saved recipient ${index + 1}`} value="" onChange={(event) => { if (event.target.value) updateRecipient(index, { destination: event.target.value }); }} className="rounded-lg border border-black/10 bg-white px-2.5 py-1.5 text-xs font-semibold text-neutral-600 outline-none dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
                             <option value="">Address Book…</option>
-                            {savedAccounts.map((entry) => <option key={entry.address} value={entry.address}>{labelFor(entry.address, 'account') || entry.label} · {shortAddress(entry.address)}</option>)}
+                            {savedAccounts.map((entry) => <option key={entry.address} value={entry.address}>{labelFor(entry.address, 'account') || entry.label} · {shortAddress(entry.address, 7, 6)}</option>)}
                           </select>
                         ) : (
                           <span className="text-xs text-neutral-400">Unlock to use Address Book</span>

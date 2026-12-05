@@ -19,6 +19,7 @@ import { useWalletScopedInbox, type WalletScopedInboxSummary } from './stellar/u
 import { cachedTreasuryNames, loadSharedTreasuryNames } from './treasuryMetadataCache';
 import { treasuryOverviewHref } from './treasuryNavigation';
 import { navigateWorkspace, stellarHref, stellarHrefWithSearch } from './workspaceNavigation';
+import { shortAddress } from './stellar/formatters';
 
 function inboxAttentionCopy(summary: WalletScopedInboxSummary | null, emailAttentionCount = 0) {
   if (!summary) return 'See proposals that need your signature, submission, or review.';
@@ -34,10 +35,6 @@ function inboxAttentionCopy(summary: WalletScopedInboxSummary | null, emailAtten
   if (actionCounts.readyToSubmit > 0) parts.push(`${actionCounts.readyToSubmit} ready to submit`);
   if (actionCounts.needsAttention > 0) parts.push(`${actionCounts.needsAttention} need${actionCounts.needsAttention === 1 ? 's' : ''} review`);
   return parts.join(' · ');
-}
-
-function shortAddress(address: string) {
-  return address.length <= 24 ? address : `${address.slice(0, 12)}…${address.slice(-9)}`;
 }
 
 export default function StellarDashboardApp() {
@@ -213,7 +210,7 @@ export default function StellarDashboardApp() {
                         </div>
                         <div className="mst-work-row__title">Contract authorization</div>
                         <p className="mst-work-row__copy">{action.detail}</p>
-                        <div className="mt-2 font-mono text-xs text-[var(--color-muted)]">Created by {intent.creatorAddress ? shortAddress(intent.creatorAddress) : (intent.creatorActor?.label ?? intent.creatorActor?.id ?? 'external service')}</div>
+                        <div className="mt-2 font-mono text-xs text-[var(--color-muted)]">Created by {intent.creatorAddress ? shortAddress(intent.creatorAddress, 12, 9) : (intent.creatorActor?.label ?? intent.creatorActor?.id ?? 'external service')}</div>
                       </div>
                       <span className={'mst-work-row__action ' + accentText}>{action.cta} <ArrowRight className="h-4 w-4" /></span>
                     </button>
@@ -236,7 +233,7 @@ export default function StellarDashboardApp() {
                         </div>
                         <div className="mst-work-row__title">{description.title}</div>
                         <p className="mst-work-row__copy">{description.summary}</p>
-                        <div className="mt-2 font-mono text-xs text-[var(--color-muted)]">{shortAddress(description.source)}</div>
+                        <div className="mt-2 font-mono text-xs text-[var(--color-muted)]">{shortAddress(description.source, 12, 9)}</div>
                       </div>
                       <span className={'mst-work-row__action ' + accentText}>{failedEmail ? 'Follow up' : action.cta} <ArrowRight className="h-4 w-4" /></span>
                     </button>
@@ -266,7 +263,7 @@ export default function StellarDashboardApp() {
                           {name || 'Shared treasury'}
                         </a>
                         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-muted)]">
-                          <span className="font-mono" title={account.accountId}>{shortAddress(account.accountId)}</span>
+                          <span className="font-mono" title={account.accountId}>{shortAddress(account.accountId, 12, 9)}</span>
                           <span>·</span>
                           <span className="mst-tabular">{humanAuthorizationRequirement(analysis.thresholds.medium)}</span>
                         </div>

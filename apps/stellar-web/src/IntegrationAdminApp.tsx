@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, ClipboardCopy, KeyRound, LoaderCircle, Plus, RefreshCw, Save, ShieldCheck } from 'lucide-react';
 import IntegrationProfileWizard, { type IntegrationProfileWizardResult } from './IntegrationProfileWizard';
+import { useCopyFeedback } from './stellar/useCopyFeedback';
 import './integration-admin.css';
 
 interface ContractScope {
@@ -170,8 +171,9 @@ export default function IntegrationAdminApp() {
   const [webhookDeliveryBusy, setWebhookDeliveryBusy] = useState(false);
   const [webhookDeliveryError, setWebhookDeliveryError] = useState('');
   const [webhookRedelivering, setWebhookRedelivering] = useState('');
-  const [copied, setCopied] = useState(false);
-  const [webhookCopied, setWebhookCopied] = useState(false);
+  const { isCopied, copy: copyText } = useCopyFeedback(1500);
+  const copied = isCopied('key');
+  const webhookCopied = isCopied('webhook');
   const [loaded, setLoaded] = useState(false);
   const [creatingNew, setCreatingNew] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -343,15 +345,8 @@ export default function IntegrationAdminApp() {
     }
   }
 
-  async function copyKey() {
-    if (!generatedKey) return;
-    await navigator.clipboard.writeText(generatedKey); setCopied(true); window.setTimeout(() => setCopied(false), 1500);
-  }
-
-  async function copyWebhookSecret() {
-    if (!generatedWebhookSecret) return;
-    await navigator.clipboard.writeText(generatedWebhookSecret); setWebhookCopied(true); window.setTimeout(() => setWebhookCopied(false), 1500);
-  }
+  const copyKey = () => { if (generatedKey) void copyText(generatedKey, 'key'); };
+  const copyWebhookSecret = () => { if (generatedWebhookSecret) void copyText(generatedWebhookSecret, 'webhook'); };
 
   return <main className="integration-admin-shell px-4 py-8 sm:px-6 lg:px-8">
     <div className="mx-auto max-w-7xl">
