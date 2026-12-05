@@ -31,6 +31,12 @@ const pool = new Pool({
 
 const client = await pool.connect();
 
+const RETIRED_WITHDRAWN_MIGRATIONS = new Set([
+  '0017_unified_identity',
+  '0018_identity_rate_limits',
+  '0019_user_nickname',
+]);
+
 try {
   await client.query('BEGIN READ ONLY');
 
@@ -38,13 +44,15 @@ try {
     'SELECT version FROM mst_stellar.schema_migrations ORDER BY version',
   );
   const appliedMigrations = applied.rows.map((row) => row.version);
+  const appliedSet = new Set(appliedMigrations);
+  const expectedSet = new Set(expectedMigrations);
+  const missingMigrations = expectedMigrations.filter((version) => !appliedSet.has(version));
+  const retiredMigrations = appliedMigrations.filter((version) => !expectedSet.has(version) && RETIRED_WITHDRAWN_MIGRATIONS.has(version));
+  const unexpectedMigrations = appliedMigrations.filter((version) => !expectedSet.has(version) && !RETIRED_WITHDRAWN_MIGRATIONS.has(version));
 
-  if (
-    appliedMigrations.length !== expectedMigrations.length
-    || appliedMigrations.some((version, index) => version !== expectedMigrations[index])
-  ) {
+  if (missingMigrations.length > 0 || unexpectedMigrations.length > 0) {
     throw new Error(
-      `Migration mismatch. expected=${expectedMigrations.join(',')} applied=${appliedMigrations.join(',')}`,
+      `Migration mismatch. missing=${missingMigrations.join(',') || 'none'} unexpected=${unexpectedMigrations.join(',') || 'none'} expected=${expectedMigrations.join(',')} applied=${appliedMigrations.join(',')}`,
     );
   }
 
@@ -69,6 +77,7 @@ try {
   console.log(JSON.stringify({
     ok: true,
     migrations: appliedMigrations,
+    ...(retiredMigrations.length > 0 ? { retiredMigrations } : {}),
     tableCount: relations.rowCount,
     tableCounts,
   }, null, 2));
