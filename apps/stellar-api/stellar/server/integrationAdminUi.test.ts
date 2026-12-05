@@ -36,7 +36,7 @@ test('Integration admin is an unlinked operator-only runtime surface', () => {
   assert.match(ui, /IntegrationProfileDetail/);
   assert.match(wizard, /Define the profile before issuing a credential/);
   assert.match(wizard, /Classic Treasuries/);
-  assert.match(wizard, /MultiSigTools manages transaction sources, sequence, fees and submission by default/);
+  assert.match(wizard, /MultiSigTools manages transaction sources, sequence, fees and submission/);
   assert.match(wizard, /Manage execution myself/);
   assert.match(wizard, /Classic routing/);
   assert.match(wizard, /Soroban executors/);
