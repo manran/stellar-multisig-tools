@@ -25,23 +25,6 @@
   }
 }
 
-@layer utilities {
-  .hide-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  
-  @media (max-width: 639px) {
-    .fade-right-edge {
-      mask-image: linear-gradient(to right, black 90%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to right, black 90%, transparent 100%);
-    }
-  }
-}
-
 /* Stellar product readability baseline: minimal does not mean faint. */
 html.stellar-ui {
   font-size: 17px;
@@ -174,91 +157,9 @@ html.stellar-ui [data-stellar-network="testnet"] :where(button, a, input, textar
   }
 }
 
-/* Landing hero: one scenario advances at each 12-second boundary. Dynamic
-   scenario text is fully hidden across that boundary so React never swaps
-   visible data. */
-.landing-demo-stage {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  white-space: nowrap;
-}
-.landing-demo-stage-ready {
-  opacity: 1;
-}
-.landing-demo-waiting,
-.landing-demo-signed {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-.landing-demo-waiting {
-  opacity: 0;
-  color: var(--color-neutral-400);
-}
-.landing-demo-signed {
-  opacity: 1;
-  font-weight: 600;
-  color: var(--color-emerald-700);
-}
-.dark .landing-demo-signed {
-  color: var(--color-emerald-300);
-}
-.landing-demo-scenario-swap {
-  opacity: 1;
-  will-change: opacity;
-}
-.landing-demo-progress { width: 68%; }
-.landing-demo-pulse { left: calc(68% - 0.375rem); }
-.landing-demo-submitted { opacity: 0; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .landing-demo-cycle { animation: landing-cycle 12s linear infinite; }
-  .landing-demo-scenario-swap { animation: landing-scenario-swap 12s ease-in-out infinite; }
-  .landing-demo-stage-zero { animation: landing-stage-zero 12s linear infinite; }
-  .landing-demo-stage-one { animation: landing-stage-one 12s linear infinite; }
-  .landing-demo-stage-ready { animation: landing-stage-ready 12s linear infinite; }
-  .landing-demo-stage-submitted { animation: landing-stage-submitted 12s linear infinite; }
-  .landing-demo-waiting.landing-demo-first-check { animation: landing-waiting-first 12s linear infinite; }
-  .landing-demo-signed.landing-demo-first-check { animation: landing-signed-first 12s linear infinite; }
-  .landing-demo-waiting.landing-demo-second-check { animation: landing-waiting-second 12s linear infinite; }
-  .landing-demo-signed.landing-demo-second-check { animation: landing-signed-second 12s linear infinite; }
-  .landing-demo-ready-label { animation: landing-ready-label 12s linear infinite; }
-  .landing-demo-progress { animation: landing-progress 12s ease-in-out infinite; }
-  .landing-demo-pulse { animation: landing-pulse 12s ease-in-out infinite; }
-  .landing-demo-submitted { animation: landing-submitted 12s linear infinite; }
-}
-
-@keyframes landing-cycle {
-  0%, 100% { opacity: 1; }
-}
-@keyframes landing-scenario-swap {
-  0% { opacity: 0; }
-  3%, 94% { opacity: 1; }
-  99%, 100% { opacity: 0; }
-}
-@keyframes landing-stage-zero { 0%, 22% { opacity: 1; } 26%, 100% { opacity: 0; } }
-@keyframes landing-stage-one { 0%, 22%, 48%, 100% { opacity: 0; } 26%, 44% { opacity: 1; } }
-@keyframes landing-stage-ready { 0%, 46%, 75%, 100% { opacity: 0; } 50%, 71% { opacity: 1; } }
-@keyframes landing-stage-submitted { 0%, 73%, 93%, 100% { opacity: 0; } 78%, 89% { opacity: 1; } }
-@keyframes landing-waiting-first { 0%, 22% { opacity: 1; } 26%, 100% { opacity: 0; } }
-@keyframes landing-signed-first { 0%, 22%, 96%, 100% { opacity: 0; } 26%, 91% { opacity: 1; } }
-@keyframes landing-waiting-second { 0%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
-@keyframes landing-signed-second { 0%, 46%, 96%, 100% { opacity: 0; } 50%, 91% { opacity: 1; } }
-@keyframes landing-ready-label { 0%, 46%, 93%, 100% { opacity: 0; } 50%, 89% { opacity: 1; } }
-@keyframes landing-progress { 0%, 14% { width: 6%; } 30%, 44% { width: 34%; } 54%, 71% { width: 68%; } 79%, 92% { width: 100%; } 97%, 100% { width: 6%; } }
-@keyframes landing-pulse { 0%, 14% { left: 0; opacity: .45; } 30%, 44% { left: calc(34% - .375rem); opacity: 1; } 54%, 71% { left: calc(68% - .375rem); opacity: 1; } 79%, 92% { left: calc(100% - .75rem); opacity: 1; } 97%, 100% { left: 0; opacity: .45; } }
-@keyframes landing-submitted { 0%, 75%, 94%, 100% { opacity: 0; transform: translateY(3px); } 80%, 90% { opacity: 1; transform: translateY(0); } }
-
 /* Transaction evidence: browser print doubles as Save PDF. The printed view is
    intentionally a document, not a screenshot of the application. */
 .transaction-evidence-print-authorization,
-.transaction-evidence-print-only,
 .transaction-evidence-print-brand,
 .transaction-evidence-print-footer,
 .transaction-evidence-portable-document {

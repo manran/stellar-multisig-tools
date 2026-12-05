@@ -1,5 +1,4 @@
-/* Hallmark · genre: modern-minimal · macrostructure: Workbench · redesign: task-first MST */
-/* Pre-emit critique: Philosophy 5, Hierarchy 5, Execution 4, Specificity 5, Restraint 4, Variety 4 */
+/* Workspace shell, inbox, compose, treasury, and signing desk. */
 @layer components {
   .mst-workspace-root {
     min-height: 100vh;
@@ -11,7 +10,6 @@
     background: var(--color-paper);
     color: var(--color-ink);
   }
-
   .mst-workspace-layout {
     width: 100%;
     max-width: 96rem;
@@ -21,20 +19,17 @@
     min-width: 0;
     flex-direction: column;
   }
-
   .mst-workspace-rail {
     position: relative;
     padding: var(--space-2xs);
     background: var(--color-paper-2);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-workspace-navigation {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-3xs);
   }
-
   .mst-rail-link {
     min-width: 0;
     min-height: 3rem;
@@ -54,28 +49,34 @@
     transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
     cursor: pointer;
   }
-
   .mst-rail-link:hover {
     background: var(--color-paper-3);
     color: var(--color-ink);
   }
-
   .mst-rail-link--active {
     background: var(--color-paper-3);
     color: var(--color-ink);
     box-shadow: inset 0 -2px 0 var(--color-action);
   }
-
-  .mst-rail-link--create { color: var(--color-action); font-weight: 750; }
+  .mst-rail-link--create {
+    color: var(--color-action);
+    font-weight: 750;
+  }
   .mst-rail-link--create-active { background: var(--color-paper-3); }
   .mst-rail-link:focus-visible,
-  .mst-workspace-menu-item:focus-visible {
+  .mst-workspace-menu-item:focus-visible,
+  .mst-compose-import:focus-visible,
+  .mst-inbox-filter:focus-visible,
+  .mst-agent-danger-action:focus-visible,
+  .mst-interactive-signer:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
-
-  .mst-rail-desktop, .mst-rail-tools, .mst-rail-note { display: none; }
-
+  .mst-rail-desktop,
+  .mst-rail-tools,
+  .mst-rail-note {
+    display: none;
+  }
   .mst-workspace-mobile-menu {
     position: absolute;
     top: calc(100% + var(--space-2xs));
@@ -89,7 +90,6 @@
     background: var(--color-paper);
     box-shadow: 0 16px 32px color-mix(in oklab, var(--color-ink) 12%, transparent);
   }
-
   .mst-workspace-menu-item {
     min-height: 2.75rem;
     display: flex;
@@ -102,19 +102,21 @@
     font-weight: 650;
     text-decoration: none;
   }
-
-  .mst-workspace-menu-item:hover { background: var(--color-paper-2); }
-  .mst-workspace-content { flex: 1; min-width: 0; }
-
-  .mst-workbench-page {
-    padding: var(--space-md) var(--space-sm) var(--space-xl);
+  .mst-workspace-menu-item:hover,
+  .mst-inbox-workbench .mst-inbox-item:hover,
+  .mst-inbox-workbench .mst-inbox-item[data-selected="true"],
+  .mst-agent-danger-action:hover {
+    background: var(--color-paper-2);
   }
-
+  .mst-workspace-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .mst-workbench-page { padding: var(--space-md) var(--space-sm) var(--space-xl); }
   .mst-page-intro {
     padding-bottom: var(--space-lg);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-page-intro h1 {
     min-width: 0;
     overflow-wrap: anywhere;
@@ -124,23 +126,23 @@
     line-height: 1.08;
     letter-spacing: -0.035em;
   }
-
   .mst-page-intro p {
     margin-top: var(--space-2xs);
     color: var(--color-ink-2);
     font-size: var(--text-md);
   }
-
   .mst-compose-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-lg);
     padding-top: var(--space-lg);
   }
-
   .mst-compose-primary,
-  .mst-compose-templates { min-width: 0; }
-
+  .mst-compose-templates,
+  .mst-inbox-item__foot > :first-child,
+  .mst-agent-credential-head > div {
+    min-width: 0;
+  }
   .mst-compose-hero {
     min-height: 19rem;
     display: flex;
@@ -152,14 +154,12 @@
     border-radius: var(--radius-panel);
     background: var(--color-paper-2);
   }
-
   .mst-compose-hero__symbol {
     display: inline-flex;
     align-items: center;
     color: var(--color-action);
     margin-bottom: var(--space-md);
   }
-
   .mst-compose-hero__title {
     max-width: 16ch;
     font-family: var(--font-display);
@@ -168,7 +168,6 @@
     letter-spacing: -0.03em;
     line-height: 1.07;
   }
-
   .mst-compose-hero__copy {
     max-width: 46ch;
     margin-top: var(--space-sm);
@@ -176,13 +175,11 @@
     font-size: var(--text-sm);
     line-height: 1.7;
   }
-
   .mst-compose-hero__cta {
     align-self: start;
     min-height: 2.75rem;
     white-space: nowrap;
   }
-
   .mst-compose-import {
     display: flex;
     min-height: 5.5rem;
@@ -194,22 +191,30 @@
     text-decoration: none;
     font-size: var(--text-sm);
   }
-
-  .mst-compose-import:hover { color: var(--color-action); }
-  .mst-compose-import:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-  .mst-compose-import strong { display: block; color: var(--color-ink); }
-  .mst-compose-import__copy { display: block; margin-top: var(--space-3xs); color: var(--color-muted); font-size: var(--text-xs); line-height: 1.5; }
-
+  .mst-compose-import:hover,
+  .mst-treasury-row__action:hover,
+  [data-stellar-network="testnet"] .mst-brand__accent {
+    color: var(--color-action);
+  }
+  .mst-compose-import strong {
+    display: block;
+    color: var(--color-ink);
+  }
+  .mst-compose-import__copy {
+    display: block;
+    margin-top: var(--space-3xs);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
   .mst-compose-templates__header {
     padding-bottom: var(--space-sm);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-compose-templates__header h2 {
     font-size: var(--text-lg);
     font-weight: 720;
   }
-
   .mst-compose-templates__header p {
     max-width: 38ch;
     margin-top: var(--space-2xs);
@@ -217,8 +222,10 @@
     font-size: var(--text-sm);
     line-height: 1.65;
   }
-
-  .mst-compose-template-list { margin-top: 0; border-top: 0; }
+  .mst-compose-template-list {
+    margin-top: 0;
+    border-top: 0;
+  }
   .mst-compose-template-list .mst-work-row { padding-block: var(--space-md); }
   .mst-compose-template-list .mst-work-row__title { font-size: var(--text-md); }
   .mst-compose-advanced {
@@ -227,23 +234,19 @@
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-compose-advanced > summary {
     display: flex;
     min-height: 2.75rem;
     align-items: center;
     color: var(--color-ink-2);
   }
-
   .mst-inbox-page-header .mst-page-header {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
     column-gap: var(--space-sm);
   }
-
   .mst-inbox-page-header .mst-page-header__actions { justify-self: end; }
-
   .mst-inbox-filter {
     min-height: 2.75rem;
     padding: var(--space-2xs) var(--space-sm);
@@ -255,18 +258,11 @@
     font-weight: 650;
     white-space: nowrap;
   }
-
   .mst-inbox-filter:hover { color: var(--color-ink); }
   .mst-inbox-filter[data-active="true"] {
     color: var(--color-ink);
     border-bottom-color: var(--color-action);
   }
-
-  .mst-inbox-filter:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
   .mst-inbox-workbench {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -275,12 +271,10 @@
     margin-top: var(--space-sm);
     border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-inbox-workbench > .mst-inbox-list {
     min-width: 0;
     border-top: 0;
   }
-
   .mst-inbox-workbench .mst-inbox-item {
     width: 100%;
     display: block;
@@ -289,21 +283,18 @@
     border-radius: 0;
     background: transparent;
   }
-
-  .mst-inbox-workbench .mst-inbox-item:hover,
-  .mst-inbox-workbench .mst-inbox-item[data-selected="true"] {
-    background: var(--color-paper-2);
-  }
-
   .mst-inbox-item__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2xs);
   }
-
   .mst-inbox-item__head > :first-child { padding: 0.25rem 0.5rem; }
-  .mst-inbox-item__deadline { color: var(--color-muted); font-size: var(--text-xs); white-space: nowrap; }
+  .mst-inbox-item__deadline {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
   .mst-inbox-item__title {
     margin-top: var(--space-sm);
     color: var(--color-ink);
@@ -311,7 +302,6 @@
     font-weight: 750;
     line-height: 1.35;
   }
-
   .mst-inbox-item__summary {
     max-width: 48ch;
     margin-top: var(--space-2xs);
@@ -323,7 +313,6 @@
     -webkit-box-orient: vertical;
     overflow: clip;
   }
-
   .mst-inbox-item__attention {
     display: flex;
     align-items: center;
@@ -333,7 +322,6 @@
     font-size: var(--text-xs);
     font-weight: 650;
   }
-
   .mst-inbox-item__foot {
     display: flex;
     align-items: center;
@@ -343,8 +331,6 @@
     color: var(--color-muted);
     font-size: var(--text-xs);
   }
-
-  .mst-inbox-item__foot > :first-child { min-width: 0; }
   .mst-inbox-item__open {
     display: inline-flex;
     align-items: center;
@@ -355,20 +341,17 @@
     font-weight: 700;
     white-space: nowrap;
   }
-
   .mst-inbox-workbench > .mst-inbox-detail {
     min-width: 0;
     padding: 0;
     border-left: 0;
   }
-
   .mst-inbox-detail-inner {
     padding: var(--space-lg);
     border: var(--rule-hairline) solid var(--color-rule);
     border-radius: var(--radius-panel);
     background: var(--color-paper-2);
   }
-
   .mst-inbox-detail__top {
     display: flex;
     align-items: center;
@@ -378,7 +361,6 @@
     font-size: var(--text-xs);
     font-weight: 650;
   }
-
   .mst-inbox-detail__title {
     margin-top: var(--space-md);
     min-width: 0;
@@ -389,27 +371,43 @@
     letter-spacing: -0.027em;
     line-height: 1.1;
   }
-
   .mst-inbox-detail__summary {
     margin-top: var(--space-xs);
     color: var(--color-ink-2);
     font-size: var(--text-sm);
     line-height: 1.65;
   }
-
   .mst-inbox-next-action {
     margin-top: var(--space-lg);
     padding-block: var(--space-md);
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-inbox-next-action__label { color: var(--color-muted); font-size: var(--text-xs); font-weight: 650; }
-  .mst-inbox-preview-evidence { margin-top: var(--space-lg); }
-  .mst-inbox-preview-evidence h3 { margin-bottom: var(--space-2xs); font-size: var(--text-sm); font-weight: 700; }
-  .mst-inbox-progress-disclosure { margin-top: var(--space-lg); padding-block: var(--space-sm); border-top: var(--rule-hairline) solid var(--color-rule); }
-  .mst-inbox-progress-disclosure > summary { cursor: pointer; min-height: 2.75rem; color: var(--color-ink-2); font-size: var(--text-sm); font-weight: 650; }
-
+  .mst-inbox-next-action__label,
+  .mst-proposal-task__label {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-weight: 650;
+  }
+  .mst-inbox-preview-evidence,
+  .mst-contacts-section { margin-top: var(--space-lg); }
+  .mst-inbox-preview-evidence h3 {
+    margin-bottom: var(--space-2xs);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+  .mst-inbox-progress-disclosure {
+    margin-top: var(--space-lg);
+    padding-block: var(--space-sm);
+    border-top: var(--rule-hairline) solid var(--color-rule);
+  }
+  .mst-inbox-progress-disclosure > summary {
+    cursor: pointer;
+    min-height: 2.75rem;
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+    font-weight: 650;
+  }
   .mst-proposal-task {
     display: flex;
     flex-direction: column;
@@ -419,8 +417,6 @@
     border-radius: var(--radius-panel);
     background: var(--color-paper-2);
   }
-
-  .mst-proposal-task__label { color: var(--color-muted); font-size: var(--text-xs); font-weight: 650; }
   .mst-proposal-task h2 {
     margin-top: var(--space-2xs);
     font-family: var(--font-display);
@@ -429,7 +425,6 @@
     line-height: 1.1;
     letter-spacing: -0.025em;
   }
-
   .mst-proposal-task__detail {
     max-width: 60ch;
     margin-top: var(--space-sm);
@@ -437,14 +432,12 @@
     font-size: var(--text-sm);
     line-height: 1.65;
   }
-
   .mst-proposal-task__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-sm);
   }
-
   .mst-proposal-task__back {
     display: inline-flex;
     align-items: center;
@@ -453,88 +446,8 @@
     font-size: var(--text-sm);
     font-weight: 650;
   }
-
   .mst-proposal-progress .mst-workflow-progress { border-top: 0; }
   .mst-proposal-progress .mst-workflow-step { padding-block: var(--space-2xs); }
-}
-
-@media (min-width: 48rem) {
-  @layer components {
-    .mst-workbench-page { padding: var(--space-lg) var(--space-lg) var(--space-2xl); }
-    .mst-proposal-task { flex-direction: row; align-items: center; justify-content: space-between; }
-    .mst-proposal-task__actions { justify-content: flex-end; max-width: 38%; }
-  }
-}
-
-@media (min-width: 64rem) {
-  @layer components {
-    .mst-workspace-layout { display: grid; grid-template-columns: 13.75rem minmax(0, 1fr); }
-    .mst-workspace-rail {
-      min-width: 0;
-      padding: var(--space-lg) var(--space-sm);
-      border-bottom: 0;
-      border-right: var(--rule-hairline) solid var(--color-rule);
-    }
-
-    .mst-workspace-navigation { display: flex; flex-direction: column; }
-    .mst-rail-link {
-      min-height: 2.75rem;
-      flex-direction: row;
-      justify-content: flex-start;
-      gap: var(--space-xs);
-      padding-inline: var(--space-sm);
-      font-size: var(--text-sm);
-    }
-
-    .mst-rail-link--active { box-shadow: inset 2px 0 0 var(--color-action); }
-    .mst-rail-link--create {
-      margin-top: var(--space-sm);
-      margin-bottom: var(--space-xs);
-      border: var(--rule-hairline) solid var(--color-rule);
-      background: var(--color-paper);
-    }
-
-    .mst-rail-link--create:hover { background: var(--color-paper-3); }
-    .mst-rail-desktop { display: flex; }
-    .mst-rail-tools {
-      display: flex;
-      flex-direction: column;
-      margin-top: var(--space-lg);
-      padding-top: var(--space-md);
-      border-top: var(--rule-hairline) solid var(--color-rule);
-    }
-
-    .mst-rail-tools__label {
-      padding: var(--space-2xs) var(--space-sm);
-      color: var(--color-muted);
-      font-size: var(--text-xs);
-      font-weight: 700;
-    }
-
-    .mst-rail-note {
-      display: block;
-      margin-top: var(--space-xl);
-      padding-inline: var(--space-sm);
-      color: var(--color-muted);
-      font-size: var(--text-xs);
-      line-height: 1.6;
-    }
-
-    .mst-compose-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--space-xl); }
-    .mst-compose-templates { padding-top: var(--space-2xs); }
-    .mst-inbox-workbench { grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr); gap: var(--space-lg); }
-    .mst-inbox-workbench > .mst-inbox-detail {
-      position: sticky;
-      top: var(--space-sm);
-      align-self: start;
-      max-height: calc(100vh - 2rem);
-      overflow-y: auto;
-      scrollbar-width: thin;
-    }
-  }
-}
-
-@layer components {
   .mst-rail-badge {
     display: inline-flex;
     align-items: center;
@@ -550,15 +463,7 @@
     line-height: 1;
     margin-left: auto;
   }
-}
-
-/* Hallmark · operational workbenches · task-first extension */
-/* Pre-emit critique P5 H5 E4 S5 R5 V4 · linked to locked design.md */
-@layer components {
-  .mst-operations-section-head {
-    margin-bottom: var(--space-xs);
-  }
-
+  .mst-operations-section-head { margin-bottom: var(--space-xs); }
   .mst-operations-section-head h2 {
     display: flex;
     flex-wrap: wrap;
@@ -569,7 +474,6 @@
     font-weight: 750;
     line-height: 1.3;
   }
-
   .mst-operations-section-head p {
     max-width: 60ch;
     margin-top: var(--space-2xs);
@@ -577,20 +481,17 @@
     font-size: var(--text-sm);
     line-height: 1.6;
   }
-
   .mst-operations-count {
     color: var(--color-muted);
     font-size: var(--text-xs);
     font-weight: 650;
     font-variant-numeric: tabular-nums;
   }
-
   .mst-treasury-row__actions {
     justify-content: flex-start;
     align-items: center;
     gap: var(--space-lg);
   }
-
   .mst-treasury-row__action {
     display: inline-flex;
     min-height: 2.75rem;
@@ -602,10 +503,10 @@
     text-decoration: none;
     white-space: nowrap;
   }
-
-  .mst-treasury-row__action:hover { color: var(--color-action); }
-  .mst-treasury-row__action:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
-
+  .mst-treasury-row__action:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
   .mst-treasury-detail__header h1 {
     min-width: 0;
     overflow-wrap: anywhere;
@@ -614,13 +515,11 @@
     line-height: 1.12;
     letter-spacing: -0.025em;
   }
-
   .mst-treasury-detail__balance {
     min-width: 0;
     text-align: left;
     font-variant-numeric: tabular-nums;
   }
-
   .mst-treasury-detail-actions {
     display: flex;
     flex-wrap: wrap;
@@ -629,9 +528,11 @@
     padding-block: var(--space-md);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-treasury-detail-actions :where(a) { white-space: nowrap; }
-
+  .mst-treasury-detail-actions :where(a),
+  .mst-contacts-form-actions :where(button),
+  .mst-agent-create-form__actions button {
+    white-space: nowrap;
+  }
   .mst-contacts-search {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -641,19 +542,16 @@
     padding-bottom: var(--space-sm);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-contacts-search label {
     grid-column: 1 / -1;
     color: var(--color-ink-2);
     font-size: var(--text-sm);
     font-weight: 700;
   }
-
   .mst-contacts-search input {
     min-width: 0;
     width: 100%;
   }
-
   .mst-contacts-search > span {
     align-self: center;
     color: var(--color-muted);
@@ -661,26 +559,14 @@
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-
-  .mst-contacts-section {
-    margin-top: var(--space-lg);
-  }
-
-  .mst-contacts-section .mst-address-list {
-    margin-top: var(--space-xs);
-  }
-
+  .mst-contacts-section .mst-address-list { margin-top: var(--space-xs); }
   .mst-contacts-form-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
     gap: var(--space-2xs);
   }
-
-  .mst-contacts-form-actions :where(button) { white-space: nowrap; }
-
   .mst-agent-stack { gap: var(--space-lg); }
-
   .mst-agent-credential-head {
     display: flex;
     align-items: flex-start;
@@ -688,31 +574,24 @@
     flex-wrap: wrap;
     gap: var(--space-sm);
   }
-
-  .mst-agent-credential-head > div { min-width: 0; }
-
   .mst-agent-secret {
     padding: var(--space-md);
     border: var(--rule-hairline) solid var(--color-warning);
     border-radius: var(--radius-panel);
     background: var(--color-paper-2);
   }
-
   .mst-agent-credential-list {
     margin-top: var(--space-sm);
     border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-agent-credential-list > div {
     min-width: 0;
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-agent-credential-list > div > div:first-child {
     min-width: 0;
     overflow-wrap: anywhere;
   }
-
   .mst-agent-danger-action {
     display: inline-flex;
     min-height: 2.75rem;
@@ -729,98 +608,43 @@
     white-space: nowrap;
     cursor: pointer;
   }
-
-  .mst-agent-danger-action:hover {
-    background: var(--color-paper-2);
+  .mst-agent-danger-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
-
-  .mst-agent-danger-action:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .mst-agent-danger-action:disabled { opacity: 0.5; cursor: not-allowed; }
-
   .mst-agent-revoke-confirm {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2xs);
   }
-
   .mst-agent-revoke-confirm > span {
     color: var(--color-danger);
     font-size: var(--text-xs);
     font-weight: 700;
   }
-
   .mst-agent-create-form {
     display: flex;
     flex-direction: column;
     gap: var(--space-2xs);
     margin-top: var(--space-md);
   }
-
   .mst-agent-create-form > label {
     color: var(--color-ink-2);
     font-size: var(--text-sm);
     font-weight: 700;
   }
-
   .mst-agent-create-form__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-xs);
   }
-
   .mst-agent-create-form__actions input {
     flex: 1 1 14rem;
     min-width: 0;
   }
-
-  .mst-agent-create-form__actions button {
-    white-space: nowrap;
-  }
-}
-
-@media (max-width: 40rem) {
-  @layer components {
-    .mst-treasury-detail__header {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .mst-treasury-detail__header > div:first-child {
-      flex: 0 0 auto;
-      width: 100%;
-    }
-
-    .mst-treasury-detail__balance {
-      width: 100%;
-      text-align: left;
-    }
-
-    .mst-treasury-row__actions { gap: var(--space-sm); }
-    .mst-contacts-search { grid-template-columns: minmax(0, 1fr); }
-    .mst-contacts-search > span { justify-self: start; }
-    .mst-agent-revoke-confirm { width: 100%; }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mst-agent-danger-action,
-  .mst-tally-meter__fill,
-  .mst-interactive-signer { transition-duration: 100ms; }
-}
-
-/* Hallmark · v2 redesign · interactive landing, command overview, dual-column signing desk */
-@layer components {
-  .mst-tabular {
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Interactive Landing approval artifact */
+  .mst-tabular { font-variant-numeric: tabular-nums; }
   .mst-interactive-demo {
     border: var(--rule-hairline) solid var(--color-rule);
     border-radius: var(--radius-panel);
@@ -828,7 +652,6 @@
     padding: var(--space-md);
     box-shadow: 0 14px 34px -24px var(--color-ink);
   }
-
   .mst-interactive-demo__head {
     display: flex;
     align-items: center;
@@ -837,7 +660,6 @@
     padding-bottom: var(--space-sm);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-interactive-demo__chip {
     display: inline-flex;
     align-items: center;
@@ -851,23 +673,17 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-
   .mst-interactive-demo__chip[data-ready="true"] {
     border-color: var(--color-success);
     color: var(--color-success);
   }
-
-  .mst-interactive-demo__body {
-    padding-block: var(--space-sm);
-  }
-
+  .mst-interactive-demo__body { padding-block: var(--space-sm); }
   .mst-interactive-demo__amount {
     font-size: var(--text-xl);
     font-weight: 700;
     letter-spacing: -0.025em;
     font-variant-numeric: tabular-nums;
   }
-
   .mst-interactive-demo__signers {
     display: flex;
     flex-direction: column;
@@ -875,7 +691,6 @@
     padding-top: var(--space-sm);
     border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-interactive-signer {
     display: flex;
     align-items: center;
@@ -892,26 +707,15 @@
     cursor: pointer;
     transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
   }
-
   .mst-interactive-signer:hover:not(:disabled) {
     border-color: var(--color-action);
     background: var(--color-paper);
   }
-
-  .mst-interactive-signer:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
   .mst-interactive-signer[data-signed="true"] {
     border-color: var(--color-success);
     background: var(--color-paper);
   }
-
-  .mst-interactive-signer:disabled {
-    cursor: default;
-  }
-
+  .mst-interactive-signer:disabled { cursor: default; }
   .mst-interactive-signer__avatar {
     display: inline-flex;
     align-items: center;
@@ -924,13 +728,11 @@
     font-size: var(--text-xs);
     font-weight: 700;
   }
-
   .mst-tally-meter {
     margin-top: var(--space-sm);
     padding-top: var(--space-sm);
     border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-tally-meter__track {
     position: relative;
     height: 0.375rem;
@@ -939,14 +741,12 @@
     background: var(--color-paper-3);
     overflow: hidden;
   }
-
   .mst-tally-meter__fill {
     height: 100%;
     border-radius: var(--radius-pill);
     background: var(--color-action);
     transition: width var(--dur-medium) var(--ease-out);
   }
-
   .mst-tally-meter__actions {
     display: flex;
     flex-wrap: wrap;
@@ -955,28 +755,24 @@
     gap: var(--space-xs);
     margin-top: var(--space-sm);
   }
-
-  /* Landing Human vs Agent/On-chain proof block */
   .mst-landing-proof {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-lg);
     margin-top: var(--space-lg);
   }
-
-  .mst-proof-panel {
+  .mst-proof-panel,
+  .mst-proposal-review-gate {
     border: var(--rule-hairline) solid var(--color-rule);
     border-radius: var(--radius-panel);
     background: var(--color-paper-2);
     padding: var(--space-md);
   }
-
   .mst-proof-panel--code {
     background: var(--color-code-bg);
     color: var(--color-code-ink);
     border-color: var(--color-code-bg);
   }
-
   .mst-proof-tabs {
     display: inline-flex;
     gap: var(--space-3xs);
@@ -985,7 +781,6 @@
     border-radius: var(--radius-input);
     background: var(--color-paper);
   }
-
   .mst-proof-tab {
     padding: 0.4rem 0.75rem;
     border-radius: calc(var(--radius-input) - 2px);
@@ -994,12 +789,10 @@
     color: var(--color-ink-2);
     cursor: pointer;
   }
-
   .mst-proof-tab[aria-selected="true"] {
     background: var(--color-ink);
     color: var(--color-paper);
   }
-
   .mst-proof-code {
     margin-top: var(--space-sm);
     overflow-x: auto;
@@ -1007,13 +800,10 @@
     font-size: var(--text-xs);
     line-height: 1.65;
   }
-
-  /* Overview Treasury Snapshot */
   .mst-dashboard-treasuries {
     margin-top: var(--space-md);
     border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-dashboard-treasury-row {
     display: flex;
     flex-wrap: wrap;
@@ -1023,15 +813,12 @@
     padding-block: var(--space-sm);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
-  /* Proposal Dual-Column Signing Desk */
   .mst-proposal-desk {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-lg);
     align-items: start;
   }
-
   .mst-proposal-desk__doc,
   .mst-proposal-desk__rail {
     min-width: 0;
@@ -1039,40 +826,134 @@
     flex-direction: column;
     gap: var(--space-md);
   }
+}
 
-  .mst-proposal-review-gate {
-    border: var(--rule-hairline) solid var(--color-rule);
-    border-radius: var(--radius-panel);
-    background: var(--color-paper-2);
-    padding: var(--space-md);
+@media (min-width: 48rem) {
+  .mst-workbench-page { padding: var(--space-lg) var(--space-lg) var(--space-2xl); }
+  .mst-proposal-task {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
-  [data-stellar-network="testnet"] .mst-brand__accent {
-    color: var(--color-action);
+  .mst-proposal-task__actions {
+    justify-content: flex-end;
+    max-width: 38%;
   }
 }
 
 @media (min-width: 64rem) {
-  @layer components {
-    .mst-workspace-rail {
-      position: sticky;
-      top: 4.5rem;
-      align-self: start;
-    }
+  .mst-workspace-layout {
+    display: grid;
+    grid-template-columns: 13.75rem minmax(0, 1fr);
+  }
+  .mst-workspace-rail {
+    min-width: 0;
+    padding: var(--space-lg) var(--space-sm);
+    border-bottom: 0;
+    border-right: var(--rule-hairline) solid var(--color-rule);
+  }
+  .mst-workspace-navigation {
+    display: flex;
+    flex-direction: column;
+  }
+  .mst-rail-link {
+    min-height: 2.75rem;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-xs);
+    padding-inline: var(--space-sm);
+    font-size: var(--text-sm);
+  }
+  .mst-rail-link--active { box-shadow: inset 2px 0 0 var(--color-action); }
+  .mst-rail-link--create {
+    margin-top: var(--space-sm);
+    margin-bottom: var(--space-xs);
+    border: var(--rule-hairline) solid var(--color-rule);
+    background: var(--color-paper);
+  }
+  .mst-rail-link--create:hover { background: var(--color-paper-3); }
+  .mst-rail-desktop { display: flex; }
+  .mst-rail-tools {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-lg);
+    padding-top: var(--space-md);
+    border-top: var(--rule-hairline) solid var(--color-rule);
+  }
+  .mst-rail-tools__label {
+    padding: var(--space-2xs) var(--space-sm);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+  .mst-rail-note {
+    display: block;
+    margin-top: var(--space-xl);
+    padding-inline: var(--space-sm);
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+  .mst-compose-layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: var(--space-xl);
+  }
+  .mst-compose-templates { padding-top: var(--space-2xs); }
+  .mst-inbox-workbench {
+    grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr);
+    gap: var(--space-lg);
+  }
+  .mst-inbox-workbench > .mst-inbox-detail {
+    position: sticky;
+    top: var(--space-sm);
+    align-self: start;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .mst-workspace-rail {
+    position: sticky;
+    top: 4.5rem;
+    align-self: start;
+  }
+  .mst-landing-proof {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .mst-proposal-desk {
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.98fr);
+    gap: var(--space-lg);
+  }
+  .mst-proposal-desk__rail {
+    position: sticky;
+    top: var(--space-md);
+  }
+}
 
-    .mst-landing-proof {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: start;
-    }
+@media (max-width: 40rem) {
+  .mst-treasury-detail__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mst-treasury-detail__header > div:first-child {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .mst-treasury-detail__balance {
+    width: 100%;
+    text-align: left;
+  }
+  .mst-treasury-row__actions { gap: var(--space-sm); }
+  .mst-contacts-search { grid-template-columns: minmax(0, 1fr); }
+  .mst-contacts-search > span { justify-self: start; }
+  .mst-agent-revoke-confirm { width: 100%; }
+}
 
-    .mst-proposal-desk {
-      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.98fr);
-      gap: var(--space-lg);
-    }
-
-    .mst-proposal-desk__rail {
-      position: sticky;
-      top: var(--space-md);
-    }
+@media (prefers-reduced-motion: reduce) {
+  .mst-agent-danger-action,
+  .mst-tally-meter__fill,
+  .mst-interactive-signer {
+    transition-duration: 100ms;
   }
 }
 

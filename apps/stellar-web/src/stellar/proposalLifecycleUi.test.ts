@@ -23,7 +23,6 @@ const inboxApi = readFileSync(new URL('../../../stellar-api/stellar/routes/inbox
 const requestInbox = readFileSync(new URL('../../../stellar-api/stellar/server/requestInbox.ts', import.meta.url), 'utf8');
 const dashboard = readFileSync(new URL('../StellarDashboardApp.tsx', import.meta.url), 'utf8') + '\n' + readFileSync(new URL('./useWalletScopedInbox.ts', import.meta.url), 'utf8');
 const inboxPresentation = readFileSync(new URL('../../../../packages/stellar-core/src/inboxPresentation.ts', import.meta.url), 'utf8');
-const workspaceOnboarding = readFileSync(new URL('../WorkspaceModeOnboarding.tsx', import.meta.url), 'utf8');
 const landing = readFileSync(new URL('../StellarLandingApp.tsx', import.meta.url), 'utf8');
 const demoApp = readFileSync(new URL('../DemoTreasuryApp.tsx', import.meta.url), 'utf8');
 const multisigDesigner = readFileSync(new URL('../MultisigDesignerApp.tsx', import.meta.url), 'utf8');
@@ -651,7 +650,6 @@ test('Human collaboration surfaces use Proposal while Request stays technical', 
   assert.match(requestUi, /Anyone with this private link can view the active Proposal/);
   assert.match(inbox, /buttonLabel="Open Inbox"/);
   assert.doesNotMatch(inbox, /Unlock Inbox|Unlock to view proposals/);
-  assert.match(workspaceOnboarding, /review proposals waiting for you/);
   assert.match(landing, /Payment proposal/);
   assert.doesNotMatch(requestUi, /This wallet cannot open this request|Wallet and request are on different networks/);
   assert.doesNotMatch(inbox, /Unlock to view requests/);

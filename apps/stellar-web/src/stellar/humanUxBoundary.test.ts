@@ -25,7 +25,7 @@ test('workspace navigation prioritizes user work and keeps tools accessible', ()
   assert.match(shell, /event.key === 'Escape'/);
   assert.match(shell, /openPrivateWorkspace/);
   assert.match(css, /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
-  assert.match(css, /\.mst-rail-desktop, \.mst-rail-tools, \.mst-rail-note \{ display: none; \}/);
+  assert.match(css, /\.mst-rail-desktop,\s*\.mst-rail-tools,\s*\.mst-rail-note\s*\{\s*display:\s*none;\s*\}/);
   assert.match(css, /\.mst-rail-tools \{[\s\S]*display: flex/);
   assert.doesNotMatch(shell, /Sign mode|Manage mode/);
 });

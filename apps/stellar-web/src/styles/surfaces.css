@@ -1,14 +1,23 @@
-/* Hallmark · Treasury workbench · design-system: design.md · designed-as-app */
+/* Consolidated surface primitives and component layout rules. */
 @layer components {
-  .mst-treasury-collection {
+  .mst-treasury-collection,
+  .mst-activity-list,
+  .mst-contract-list,
+  .mst-signing-route-list,
+  .mst-signing-requirements,
+  .mst-signer-ledger__list,
+  .mst-signer-candidates,
+  .mst-transaction-recipient-list,
+  .mst-transaction-context-list,
+  .mst-execution-route-list {
     border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-treasury-row {
+  .mst-treasury-row,
+  .mst-signing-requirement,
+  .mst-transaction-recipient-row {
     padding-block: var(--space-lg);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-treasury-summary-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -18,7 +27,6 @@
     border-top: var(--rule-hairline) solid var(--color-rule);
     font-size: var(--text-sm);
   }
-
   .mst-treasury-row__actions {
     display: flex;
     flex-wrap: wrap;
@@ -29,7 +37,6 @@
     font-size: var(--text-sm);
     font-weight: 650;
   }
-
   .mst-treasury-callout,
   .mst-treasury-action-row {
     padding-block: var(--space-lg);
@@ -37,7 +44,6 @@
     border-bottom: var(--rule-hairline) solid var(--color-rule);
     background: var(--color-paper-2);
   }
-
   .mst-treasury-action-row {
     display: flex;
     flex-wrap: wrap;
@@ -45,11 +51,8 @@
     justify-content: space-between;
     gap: var(--space-md);
   }
-
-  .mst-treasury-detail {
-    padding-bottom: var(--space-lg);
-  }
-
+  .mst-treasury-detail,
+  .mst-activity-detail { padding-bottom: var(--space-lg); }
   .mst-treasury-detail__header {
     display: flex;
     flex-wrap: wrap;
@@ -59,12 +62,12 @@
     padding-bottom: var(--space-lg);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-treasury-list {
+  .mst-treasury-list,
+  .mst-signer-ledger,
+  .mst-address-list {
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-treasury-policy-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -72,79 +75,41 @@
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-treasury-policy-cell {
+  .mst-treasury-policy-cell,
+  .mst-settings-fact-cell,
+  .mst-designer-approval-cell,
+  .mst-designer-review-cell {
     min-width: 0;
     padding: var(--space-md);
   }
-
-  .mst-treasury-policy-cell + .mst-treasury-policy-cell {
+  .mst-treasury-policy-cell + .mst-treasury-policy-cell,
+  .mst-settings-fact-cell + .mst-settings-fact-cell,
+  .mst-claim-window-facts > div + div,
+  .mst-designer-approval-cell + .mst-designer-approval-cell,
+  .mst-designer-review-cell + .mst-designer-review-cell,
+  .mst-agent-access-option + .mst-agent-access-option {
     border-left: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-treasury-policy-label {
+  .mst-treasury-policy-label,
+  .mst-settings-fact-label {
     color: var(--color-muted);
     font-size: var(--text-xs);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-
-  .mst-treasury-policy-value {
+  .mst-treasury-policy-value,
+  .mst-settings-fact-value {
     margin-top: var(--space-2xs);
     color: var(--color-ink);
     font-size: var(--text-lg);
     font-weight: 750;
     line-height: 1.3;
   }
-}
-
-@media (max-width: 64rem) {
-  .mst-treasury-policy-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .mst-treasury-policy-cell:nth-child(3) {
-    border-left: 0;
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-treasury-policy-cell:nth-child(4) {
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-}
-
-@media (max-width: 40rem) {
-  .mst-treasury-summary-grid,
-  .mst-treasury-policy-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mst-treasury-summary-grid {
-    gap: var(--space-sm);
-  }
-
-  .mst-treasury-policy-cell + .mst-treasury-policy-cell,
-  .mst-treasury-policy-cell:nth-child(3),
-  .mst-treasury-policy-cell:nth-child(4) {
-    border-left: 0;
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-}
-
-
-/* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: design.md · designed-as-app
- * pre-emit critique: P5 H5 E5 S5 R5 V5
- */
-@layer components {
-  .mst-activity-list {
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-activity-item {
+  .mst-activity-item,
+  .mst-contract-fact:last-child {
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-activity-summary {
     display: block;
     cursor: pointer;
@@ -152,32 +117,32 @@
     padding-block: var(--space-lg);
     outline: none;
   }
-
-  .mst-activity-summary::-webkit-details-marker {
+  .mst-activity-summary::-webkit-details-marker,
+  .mst-settings-disclosure > summary::-webkit-details-marker,
+  .mst-transaction-disclosure > summary::-webkit-details-marker {
     display: none;
   }
-
-  .mst-activity-summary:focus-visible {
+  .mst-activity-summary:focus-visible,
+  .mst-contract-row:focus-visible,
+  .mst-contract-method-row:focus-visible,
+  .mst-contract-link:focus-visible,
+  .mst-settings-disclosure > summary:focus-visible,
+  .mst-transaction-disclosure > summary:focus-visible,
+  .mst-execution-route-row:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 3px;
   }
-
   .mst-activity-summary > div {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-md);
     align-items: start;
   }
-
-  .mst-activity-detail {
-    padding-bottom: var(--space-lg);
-  }
-
-  .mst-activity-timeline {
+  .mst-activity-timeline,
+  .mst-signing-action-strip {
     padding-top: var(--space-lg);
     border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-activity-actions {
     display: flex;
     flex-wrap: wrap;
@@ -188,17 +153,13 @@
     padding-top: var(--space-md);
     border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-activity-actions a {
-    white-space: nowrap;
-  }
-
-  .mst-activity-filter {
+  .mst-activity-actions a { white-space: nowrap; }
+  .mst-activity-filter,
+  .mst-transaction-disclosure {
     padding-block: var(--space-md);
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-activity-filter-select {
     width: 100%;
     margin-top: var(--space-2xs);
@@ -211,41 +172,26 @@
     font-weight: 650;
     outline: none;
   }
-
-  .mst-activity-filter-select:focus-visible {
+  .mst-activity-filter-select:focus-visible,
+  .mst-contract-control:focus-visible,
+  .mst-signing-entry-control:focus-visible,
+  .mst-settings-control:focus-visible,
+  .mst-address-control:focus-visible,
+  .mst-designer-control:focus-visible,
+  .mst-request-control:focus-visible,
+  .mst-import-control:focus-visible,
+  .mst-agent-control:focus-visible {
     border-color: var(--color-focus);
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
-}
-
-@media (max-width: 40rem) {
-  .mst-activity-summary > div {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-xs);
-  }
-
-  .mst-activity-summary > div > div:last-child {
-    justify-self: start;
-  }
-
-  .mst-activity-summary > div > div:last-child > div {
-    text-align: left;
-  }
-
-  .mst-activity-actions {
-    align-items: flex-start;
-  }
-}
-
-/* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: design.md · designed-as-app
- * pre-emit critique: P5 H5 E5 S5 R5 V5
- */
-@layer components {
-  .mst-contract-accent {
+  .mst-contract-accent,
+  .mst-contract-row:hover,
+  .mst-contract-row__icon,
+  .mst-contract-method-row:hover,
+  .mst-execution-route-row:hover {
     color: var(--color-accent);
   }
-
   .mst-contract-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -253,18 +199,12 @@
     justify-content: space-between;
     gap: var(--space-sm);
   }
-
   .mst-contract-empty {
     padding-block: var(--space-xl);
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
     background: var(--color-paper-2);
   }
-
-  .mst-contract-list {
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
   .mst-contract-row {
     display: grid;
     grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
@@ -275,20 +215,6 @@
     color: var(--color-ink);
     text-decoration: none;
   }
-
-  .mst-contract-row:hover {
-    color: var(--color-accent);
-  }
-
-  .mst-contract-row:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
-  }
-
-  .mst-contract-row__icon {
-    color: var(--color-accent);
-  }
-
   .mst-contract-row__action {
     display: inline-flex;
     align-items: center;
@@ -298,7 +224,6 @@
     font-weight: 750;
     white-space: nowrap;
   }
-
   .mst-contract-saved {
     display: inline-flex;
     align-items: center;
@@ -310,23 +235,20 @@
     font-size: var(--text-xs);
     font-weight: 750;
   }
-
   .mst-contract-workspace {
     display: grid;
     grid-template-columns: minmax(0, 1.45fr) minmax(16rem, 0.55fr);
     gap: var(--space-xl);
     align-items: start;
   }
-
-  .mst-contract-methods {
-    min-width: 0;
-  }
-
-  .mst-contract-method-list {
+  .mst-contract-methods,
+  .mst-transaction-section { min-width: 0; }
+  .mst-contract-method-list,
+  .mst-signing-path,
+  .mst-intent-authorizer-list {
     margin-top: var(--space-md);
     border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-contract-method-row {
     display: grid;
     grid-template-columns: minmax(9rem, 0.45fr) minmax(0, 1fr) auto;
@@ -337,16 +259,6 @@
     color: var(--color-ink);
     text-decoration: none;
   }
-
-  .mst-contract-method-row:hover {
-    color: var(--color-accent);
-  }
-
-  .mst-contract-method-row:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
-  }
-
   .mst-contract-method-row > span:first-child,
   .mst-contract-method-row__args {
     min-width: 0;
@@ -354,67 +266,18 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-
   .mst-contract-method-row__args {
     color: var(--color-ink-2);
     font-size: var(--text-xs);
   }
-
   .mst-contract-facts {
     border-left: var(--rule-hairline) solid var(--color-rule);
     padding-left: var(--space-lg);
   }
-
   .mst-contract-fact {
     padding-block: var(--space-lg);
     border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-contract-fact:last-child {
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-}
-
-@media (max-width: 64rem) {
-  .mst-contract-workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mst-contract-facts {
-    border-left: 0;
-    padding-left: 0;
-  }
-}
-
-@media (max-width: 40rem) {
-  .mst-contract-toolbar {
-    align-items: stretch;
-  }
-
-  .mst-contract-row {
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
-    gap: var(--space-sm);
-  }
-
-  .mst-contract-row__action {
-    grid-column: 2 / -1;
-    justify-self: start;
-  }
-
-  .mst-contract-method-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-xs);
-  }
-
-  .mst-contract-method-row__args {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: design.md · designed-as-app
- * pre-emit critique: P5 H5 E5 S5 R5 V5
- */
-@layer components {
   .mst-contract-context {
     padding-block: var(--space-md);
     border-top: var(--rule-hairline) solid var(--color-rule);
@@ -424,24 +287,15 @@
     font-size: var(--text-sm);
     line-height: 1.65;
   }
-
   .mst-contract-link {
     color: var(--color-accent);
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
   }
-
-  .mst-contract-link:hover {
-    color: var(--color-accent-hover);
-  }
-
-  .mst-contract-link:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
-  }
-
-  .mst-contract-form {
+  .mst-contract-link:hover { color: var(--color-accent-hover); }
+  .mst-contract-form,
+  .mst-import-form {
     display: flex;
     flex-direction: column;
     gap: var(--space-lg);
@@ -449,15 +303,18 @@
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-contract-method-fact {
+  .mst-contract-method-fact,
+  .mst-designer-current-key {
     padding-block: var(--space-md);
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
     background: var(--color-paper-2);
   }
-
-  .mst-contract-control {
+  .mst-contract-control,
+  .mst-signing-entry-control,
+  .mst-settings-control,
+  .mst-request-control,
+  .mst-agent-control {
     min-height: 2.875rem;
     border: var(--rule-hairline) solid var(--color-rule);
     border-radius: var(--radius-input);
@@ -467,17 +324,17 @@
     font-size: var(--text-sm);
     outline: none;
   }
-
-  .mst-contract-control:focus-visible {
-    border-color: var(--color-focus);
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .mst-contract-control::placeholder {
+  .mst-contract-control::placeholder,
+  .mst-signing-entry-control::placeholder,
+  .mst-settings-control::placeholder,
+  .mst-address-control::placeholder,
+  .mst-transaction-control::placeholder,
+  .mst-request-control::placeholder,
+  .mst-import-control::placeholder,
+  .mst-agent-control::placeholder,
+  .mst-execution-control::placeholder {
     color: var(--color-muted);
   }
-
   .mst-contract-intent-note {
     padding-block: var(--space-md);
     border-top: var(--rule-hairline) solid var(--color-rule);
@@ -486,435 +343,7 @@
     font-size: var(--text-xs);
     line-height: 1.6;
   }
-}
-
-/* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: design.md · designed-as-app
- * pre-emit critique: P5 H5 E5 S5 R5 V5
- */
-@layer components {
-  .mst-signing-entry-icon {
-    width: 2.75rem;
-    height: 2.75rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: var(--rule-hairline) solid var(--color-rule);
-    border-radius: var(--radius-input);
-    background: var(--color-paper-2);
-    color: var(--color-accent);
-  }
-
-  .mst-signing-entry-icon--offline {
-    color: var(--color-info);
-  }
-
-  .mst-signing-path-section,
-  .mst-signing-entry-form {
-    padding-block: var(--space-lg);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-signing-path {
-    margin-top: var(--space-md);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-signing-path__step {
-    display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
-    gap: var(--space-md);
-    align-items: baseline;
-    padding-block: var(--space-sm);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-    font-size: var(--text-sm);
-  }
-
-  .mst-signing-path__number {
-    color: var(--color-muted);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 700;
-  }
-
-  .mst-signing-security-note {
-    display: flex;
-    gap: var(--space-xs);
-    margin-top: var(--space-md);
-    padding-block: var(--space-md);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    color: var(--color-ink-2);
-    font-size: var(--text-sm);
-    line-height: 1.6;
-  }
-
-  .mst-signing-security-note > svg {
-    color: var(--color-warning);
-  }
-
-  .mst-signing-route-list {
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-signing-route-row {
-    display: grid;
-    grid-template-columns: minmax(12rem, 0.6fr) minmax(0, 1fr);
-    gap: var(--space-lg);
-    padding-block: var(--space-md);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-signing-entry-form {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .mst-signing-entry-control {
-    min-height: 2.875rem;
-    border: var(--rule-hairline) solid var(--color-rule);
-    border-radius: var(--radius-input);
-    background: var(--color-paper);
-    color: var(--color-ink);
-    padding: var(--space-xs) var(--space-sm);
-    font-size: var(--text-sm);
-    outline: none;
-  }
-
-  .mst-signing-entry-control:focus-visible {
-    border-color: var(--color-focus);
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .mst-signing-entry-control::placeholder {
-    color: var(--color-muted);
-  }
-}
-
-@media (min-width: 48rem) {
-  .mst-signing-path {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .mst-signing-path__step {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2xs);
-    padding-inline: var(--space-sm);
-  }
-
-  .mst-signing-path__step + .mst-signing-path__step {
-    border-left: var(--rule-hairline) solid var(--color-rule);
-  }
-}
-
-@media (max-width: 40rem) {
-  .mst-signing-route-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2xs);
-  }
-}
-
-/* Hallmark · signing guidance · continuous signer ledger */
-@layer components {
-  .mst-signing-guidance {
-    padding-block: var(--space-lg);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-signing-loading {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-xs);
-    padding-block: var(--space-md);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-    background: var(--color-paper-2);
-  }
-
-  .mst-signing-requirements {
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-signing-requirement {
-    padding-block: var(--space-lg);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-signer-ledger {
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-signer-ledger__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-sm);
-    padding-block: var(--space-xs);
-    background: var(--color-paper-2);
-  }
-
-  .mst-signer-ledger__list {
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-signer-ledger__row {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: var(--space-sm);
-    padding-block: var(--space-sm);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-signer-ledger__row:last-child {
-    border-bottom: 0;
-  }
-
-  .mst-signer-candidates {
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-signer-candidate-row {
-    padding-block: var(--space-sm);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-signer-contact {
-    display: flex;
-    min-width: 0;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-xs);
-  }
-
-  .mst-signing-action-strip {
-    padding-top: var(--space-lg);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-signing-action-grid {
-    display: grid;
-    gap: var(--space-sm);
-  }
-
-  .mst-share-dialog {
-    width: 100%;
-    max-width: 28rem;
-    border: var(--rule-hairline) solid var(--color-rule);
-    border-radius: var(--radius-panel);
-    background: var(--color-paper);
-    color: var(--color-ink);
-    padding: var(--space-lg);
-  }
-
-  .mst-share-dialog__state {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    padding-block: var(--space-md);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-    background: var(--color-paper-2);
-    font-size: var(--text-sm);
-  }
-}
-
-@media (min-width: 40rem) {
-  .mst-signing-action-grid--split {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Hallmark · Treasury settings · public facts plus private disclosures */
-@layer components {
-  .mst-settings-picker,
-  .mst-settings-section,
-  .mst-settings-disclosure {
-    padding-block: var(--space-lg);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-settings-private {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xl);
-  }
-
-  .mst-settings-fact-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: var(--space-md);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-settings-fact-cell {
-    min-width: 0;
-    padding: var(--space-md);
-  }
-
-  .mst-settings-fact-cell + .mst-settings-fact-cell {
-    border-left: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-settings-fact-label {
-    color: var(--color-muted);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .mst-settings-fact-value {
-    margin-top: var(--space-2xs);
-    color: var(--color-ink);
-    font-size: var(--text-lg);
-    font-weight: 750;
-    line-height: 1.3;
-  }
-
-  .mst-settings-control {
-    min-height: 2.875rem;
-    border: var(--rule-hairline) solid var(--color-rule);
-    border-radius: var(--radius-input);
-    background: var(--color-paper);
-    color: var(--color-ink);
-    padding: var(--space-xs) var(--space-sm);
-    font-size: var(--text-sm);
-    outline: none;
-  }
-
-  .mst-settings-control:focus-visible {
-    border-color: var(--color-focus);
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .mst-settings-control::placeholder {
-    color: var(--color-muted);
-  }
-
-  .mst-settings-disclosure > summary {
-    cursor: pointer;
-    list-style: none;
-    outline: none;
-  }
-
-  .mst-settings-disclosure > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .mst-settings-disclosure > summary:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
-  }
-}
-
-@media (max-width: 40rem) {
-  .mst-settings-fact-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mst-settings-fact-cell + .mst-settings-fact-cell {
-    border-left: 0;
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-}
-
-/* Hallmark · Address Book · relationship index */
-@layer components {
-  .mst-address-action-row,
-  .mst-address-add-form {
-    padding-block: var(--space-lg);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-address-action-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-md);
-    background: var(--color-paper-2);
-  }
-
-  .mst-address-add-form {
-    display: grid;
-    gap: var(--space-sm);
-  }
-
-  .mst-address-control {
-    min-height: 2.75rem;
-    border: var(--rule-hairline) solid var(--color-rule);
-    border-radius: var(--radius-input);
-    background: var(--color-paper);
-    color: var(--color-ink);
-    padding: var(--space-xs) var(--space-sm);
-    font-size: var(--text-sm);
-    outline: none;
-  }
-
-  .mst-address-control:focus-visible {
-    border-color: var(--color-focus);
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .mst-address-control::placeholder {
-    color: var(--color-muted);
-  }
-
-  .mst-address-list {
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-address-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-md);
-    padding-block: var(--space-md);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-address-row:last-child {
-    border-bottom: 0;
-  }
-}
-
-@media (min-width: 40rem) {
-  .mst-address-add-form {
-    grid-template-columns: minmax(0, 1fr) 14rem auto;
-    align-items: end;
-  }
-
-  .mst-address-add-form > .mst-address-add-error {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Hallmark · transaction composers · continuous preparation workbench */
-@layer components {
-  .mst-transaction-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xl);
-    padding-block: var(--space-lg);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-transaction-section {
-    min-width: 0;
-  }
-
+  .mst-signing-entry-icon,
   .mst-transaction-icon {
     width: 2.75rem;
     height: 2.75rem;
@@ -926,7 +355,183 @@
     background: var(--color-paper-2);
     color: var(--color-accent);
   }
-
+  .mst-signing-entry-icon--offline { color: var(--color-info); }
+  .mst-signing-path-section,
+  .mst-signing-entry-form {
+    padding-block: var(--space-lg);
+    border-top: var(--rule-hairline) solid var(--color-rule);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+  }
+  .mst-signing-path__step {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: var(--space-md);
+    align-items: baseline;
+    padding-block: var(--space-sm);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+    font-size: var(--text-sm);
+  }
+  .mst-signing-path__number {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+  .mst-signing-security-note {
+    display: flex;
+    gap: var(--space-xs);
+    margin-top: var(--space-md);
+    padding-block: var(--space-md);
+    border-top: var(--rule-hairline) solid var(--color-rule);
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+  .mst-signing-security-note > svg { color: var(--color-warning); }
+  .mst-signing-route-row {
+    display: grid;
+    grid-template-columns: minmax(12rem, 0.6fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    padding-block: var(--space-md);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+  }
+  .mst-signing-entry-form {
+    display: flex;
+    flex-direction: column;
+  }
+  .mst-signing-guidance,
+  .mst-settings-picker,
+  .mst-settings-section,
+  .mst-settings-disclosure,
+  .mst-request-lookup-form {
+    padding-block: var(--space-lg);
+    border-top: var(--rule-hairline) solid var(--color-rule);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+  }
+  .mst-signing-loading {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    padding-block: var(--space-md);
+    border-top: var(--rule-hairline) solid var(--color-rule);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+    background: var(--color-paper-2);
+  }
+  .mst-signer-ledger__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding-block: var(--space-xs);
+    background: var(--color-paper-2);
+  }
+  .mst-signer-ledger__row {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: var(--space-sm);
+    padding-block: var(--space-sm);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+  }
+  .mst-signer-ledger__row:last-child,
+  .mst-address-row:last-child { border-bottom: 0; }
+  .mst-signer-candidate-row {
+    padding-block: var(--space-sm);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+  }
+  .mst-signer-contact {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  .mst-signing-action-grid {
+    display: grid;
+    gap: var(--space-sm);
+  }
+  .mst-share-dialog {
+    width: 100%;
+    max-width: 28rem;
+    border: var(--rule-hairline) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    padding: var(--space-lg);
+  }
+  .mst-share-dialog__state {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding-block: var(--space-md);
+    border-top: var(--rule-hairline) solid var(--color-rule);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+    background: var(--color-paper-2);
+    font-size: var(--text-sm);
+  }
+  .mst-settings-private,
+  .mst-agent-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+  }
+  .mst-settings-fact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--space-md);
+    border-top: var(--rule-hairline) solid var(--color-rule);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+  }
+  .mst-settings-disclosure > summary {
+    cursor: pointer;
+    list-style: none;
+    outline: none;
+  }
+  .mst-address-action-row,
+  .mst-address-add-form {
+    padding-block: var(--space-lg);
+    border-top: var(--rule-hairline) solid var(--color-rule);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+  }
+  .mst-address-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    background: var(--color-paper-2);
+  }
+  .mst-address-add-form {
+    display: grid;
+    gap: var(--space-sm);
+  }
+  .mst-address-control {
+    min-height: 2.75rem;
+    border: var(--rule-hairline) solid var(--color-rule);
+    border-radius: var(--radius-input);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    padding: var(--space-xs) var(--space-sm);
+    font-size: var(--text-sm);
+    outline: none;
+  }
+  .mst-address-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding-block: var(--space-md);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+  }
+  .mst-transaction-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    padding-block: var(--space-lg);
+    border-top: var(--rule-hairline) solid var(--color-rule);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+  }
   .mst-transaction-choice-group {
     display: inline-flex;
     flex-wrap: wrap;
@@ -934,7 +539,6 @@
     padding-bottom: var(--space-sm);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-transaction-choice {
     min-height: 2.75rem;
     border: var(--rule-hairline) solid var(--color-rule);
@@ -946,28 +550,27 @@
     font-weight: 700;
     white-space: nowrap;
   }
-
   .mst-transaction-choice:hover {
     border-color: var(--color-accent);
     color: var(--color-accent);
   }
-
   .mst-transaction-choice[aria-pressed="true"] {
     border-color: var(--color-accent);
     background: var(--color-accent);
     color: var(--color-accent-ink);
   }
-
-  .mst-transaction-choice:focus-visible {
+  .mst-transaction-choice:focus-visible,
+  .mst-agent-access-option:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
-
-  .mst-transaction-choice:active {
+  .mst-transaction-choice:active,
+  .mst-action-primary:active,
+  .mst-action-secondary:active {
     border-color: var(--color-accent-hover);
   }
-
-  .mst-transaction-control {
+  .mst-transaction-control,
+  .mst-execution-control {
     min-height: 2.875rem;
     border: var(--rule-hairline) solid var(--color-rule);
     border-radius: var(--radius-input);
@@ -978,35 +581,19 @@
     outline: 2px solid transparent;
     outline-offset: 1px;
   }
-
   .mst-transaction-control:hover {
     border-color: color-mix(in oklab, var(--color-rule) 58%, var(--color-ink));
   }
-
-  .mst-transaction-control:focus-visible {
+  .mst-transaction-control:focus-visible,
+  .mst-execution-control:focus-visible {
     border-color: var(--color-focus);
     outline-color: var(--color-focus);
   }
-
   .mst-transaction-control:disabled {
     background: var(--color-paper-2);
     cursor: not-allowed;
     opacity: 0.55;
   }
-
-  .mst-transaction-control::placeholder {
-    color: var(--color-muted);
-  }
-
-  .mst-transaction-recipient-list {
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-transaction-recipient-row {
-    padding-block: var(--space-lg);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
   .mst-transaction-static-field {
     min-height: 2.875rem;
     display: flex;
@@ -1018,16 +605,10 @@
     font-size: var(--text-sm);
     font-weight: 700;
   }
-
-  .mst-transaction-context-list {
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
   .mst-transaction-context-section {
     padding-block: var(--space-md);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-transaction-option-row {
     display: flex;
     align-items: flex-start;
@@ -1035,13 +616,6 @@
     padding-block: var(--space-sm);
     border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-transaction-disclosure {
-    padding-block: var(--space-md);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
   .mst-transaction-disclosure > summary {
     cursor: pointer;
     list-style: none;
@@ -1049,16 +623,6 @@
     font-weight: 700;
     outline: none;
   }
-
-  .mst-transaction-disclosure > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .mst-transaction-disclosure > summary:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
-  }
-
   .mst-claim-window-facts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1066,53 +630,18 @@
     border-bottom: var(--rule-hairline) solid var(--color-rule);
     font-size: var(--text-sm);
   }
-
-  .mst-claim-window-facts > div {
-    padding: var(--space-md);
-  }
-
-  .mst-claim-window-facts > div + div {
-    border-left: var(--rule-hairline) solid var(--color-rule);
-  }
-
+  .mst-claim-window-facts > div { padding: var(--space-md); }
   .mst-transaction-actions {
     display: flex;
     justify-content: flex-end;
     padding-top: var(--space-lg);
     border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-action-primary:disabled,
   .mst-action-secondary:disabled {
     cursor: not-allowed;
     opacity: 0.55;
   }
-
-  .mst-action-primary:active,
-  .mst-action-secondary:active {
-    border-color: var(--color-accent-hover);
-  }
-}
-
-@media (max-width: 40rem) {
-  .mst-claim-window-facts {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mst-claim-window-facts > div + div {
-    border-left: 0;
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-transaction-actions .mst-action-primary,
-  .mst-transaction-actions .mst-action-secondary {
-    width: 100%;
-  }
-}
-
-
-/* Hallmark · multisig designer · continuous policy editor */
-@layer components {
   .mst-designer-account-summary,
   .mst-designer-account-picker,
   .mst-designer-step {
@@ -1120,18 +649,7 @@
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-designer-account-summary {
-    padding-block: var(--space-md);
-  }
-
-  .mst-designer-current-key {
-    padding-block: var(--space-md);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-    background: var(--color-paper-2);
-  }
-
+  .mst-designer-account-summary { padding-block: var(--space-md); }
   .mst-designer-step-actions {
     display: flex;
     justify-content: flex-end;
@@ -1139,37 +657,15 @@
     padding-top: var(--space-lg);
     border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-designer-step-actions--split {
-    justify-content: space-between;
-  }
-
+  .mst-designer-step-actions--split { justify-content: space-between; }
   .mst-designer-approval-grid,
   .mst-designer-review-grid {
     display: grid;
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-designer-approval-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .mst-designer-review-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .mst-designer-approval-cell,
-  .mst-designer-review-cell {
-    min-width: 0;
-    padding: var(--space-md);
-  }
-
-  .mst-designer-approval-cell + .mst-designer-approval-cell,
-  .mst-designer-review-cell + .mst-designer-review-cell {
-    border-left: var(--rule-hairline) solid var(--color-rule);
-  }
-
+  .mst-designer-approval-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mst-designer-review-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mst-designer-control {
     min-height: 2.875rem;
     border: var(--rule-hairline) solid var(--color-rule);
@@ -1179,65 +675,10 @@
     padding: var(--space-xs) var(--space-sm);
     outline: none;
   }
-
-  .mst-designer-control:focus-visible {
-    border-color: var(--color-focus);
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
   .mst-designer-review-action {
     width: 100%;
     min-height: 3rem;
   }
-}
-
-@media (max-width: 40rem) {
-  .mst-designer-approval-grid,
-  .mst-designer-review-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mst-designer-approval-cell + .mst-designer-approval-cell,
-  .mst-designer-review-cell + .mst-designer-review-cell {
-    border-left: 0;
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-designer-step-actions--split {
-    align-items: stretch;
-  }
-}
-
-/* Hallmark · Proposal Request · neutral work surface */
-@layer components {
-  .mst-request-lookup-form {
-    padding-block: var(--space-lg);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
-  .mst-request-control {
-    min-height: 2.875rem;
-    border: var(--rule-hairline) solid var(--color-rule);
-    border-radius: var(--radius-input);
-    background: var(--color-paper);
-    color: var(--color-ink);
-    padding: var(--space-xs) var(--space-sm);
-    font-size: var(--text-sm);
-    outline: none;
-  }
-
-  .mst-request-control:focus-visible {
-    border-color: var(--color-focus);
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .mst-request-control::placeholder {
-    color: var(--color-muted);
-  }
-
   .mst-request-context-row {
     display: flex;
     flex-wrap: wrap;
@@ -1250,18 +691,6 @@
     background: var(--color-paper-2);
     font-size: var(--text-sm);
   }
-
-  .mst-request-toast {
-    max-width: min(24rem, calc(100vw - 2rem));
-    border: var(--rule-hairline) solid var(--color-rule);
-    border-radius: var(--radius-input);
-    background: var(--color-paper);
-    color: var(--color-accent);
-    padding: var(--space-xs) var(--space-sm);
-    font-size: var(--text-sm);
-    font-weight: 750;
-  }
-
   .mst-request-advanced-facts {
     padding: var(--space-md);
     border-top: var(--rule-hairline) solid var(--color-rule);
@@ -1269,18 +698,6 @@
     background: var(--color-paper-2);
     font-size: var(--text-xs);
   }
-}
-
-@media (max-width: 40rem) {
-  .mst-request-toast {
-    right: 1rem;
-    left: 1rem;
-    max-width: none;
-  }
-}
-
-/* Hallmark · Soroban Intent · evidence ledger */
-@layer components {
   .mst-intent-summary,
   .mst-intent-evidence-section,
   .mst-intent-authorization-section {
@@ -1288,41 +705,18 @@
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-intent-summary,
-  .mst-intent-action-context {
-    background: var(--color-paper-2);
-  }
-
-  .mst-intent-authorizer-list {
-    margin-top: var(--space-md);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
+  .mst-intent-action-context { background: var(--color-paper-2); }
   .mst-intent-authorizer-row {
     padding-block: var(--space-md);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
     font-size: var(--text-sm);
   }
-
   .mst-intent-action-context {
     padding-block: var(--space-md);
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-}
-
-/* Hallmark · XDR import entry · shared preparation form */
-@layer components {
-  .mst-import-form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-lg);
-    padding-block: var(--space-lg);
-    border-top: var(--rule-hairline) solid var(--color-rule);
-    border-bottom: var(--rule-hairline) solid var(--color-rule);
-  }
-
   .mst-import-control {
     min-height: 7rem;
     border: var(--rule-hairline) solid var(--color-rule);
@@ -1332,48 +726,23 @@
     padding: var(--space-md);
     outline: none;
   }
-
-  .mst-import-control:focus-visible {
-    border-color: var(--color-focus);
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .mst-import-control--error {
-    border-color: var(--color-danger);
-  }
-
-  .mst-import-control::placeholder {
-    color: var(--color-muted);
-  }
-}
-/* Hallmark · Agent access · continuous credential workspace */
-@layer components {
-  .mst-agent-stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xl);
-  }
-
+  .mst-import-control--error { border-color: var(--color-danger); }
   .mst-agent-principal,
   .mst-agent-section {
     padding-block: var(--space-lg);
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-agent-principal {
     padding-block: var(--space-md);
     background: var(--color-paper-2);
   }
-
   .mst-agent-access-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     border-top: var(--rule-hairline) solid var(--color-rule);
     border-bottom: var(--rule-hairline) solid var(--color-rule);
   }
-
   .mst-agent-access-option {
     min-width: 0;
     border: 0;
@@ -1383,60 +752,11 @@
     text-align: left;
     outline: none;
   }
-
-  .mst-agent-access-option + .mst-agent-access-option {
-    border-left: var(--rule-hairline) solid var(--color-rule);
-  }
-
   .mst-agent-access-option:hover,
   .mst-agent-access-option--selected {
     background: var(--color-paper-2);
   }
-
-  .mst-agent-access-option--selected {
-    box-shadow: inset 0 2px 0 var(--color-accent);
-  }
-
-  .mst-agent-access-option:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .mst-agent-control {
-    min-height: 2.875rem;
-    border: var(--rule-hairline) solid var(--color-rule);
-    border-radius: var(--radius-input);
-    background: var(--color-paper);
-    color: var(--color-ink);
-    padding: var(--space-xs) var(--space-sm);
-    font-size: var(--text-sm);
-    outline: none;
-  }
-
-  .mst-agent-control:focus-visible {
-    border-color: var(--color-focus);
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .mst-agent-control::placeholder {
-    color: var(--color-muted);
-  }
-}
-
-@media (max-width: 40rem) {
-  .mst-agent-access-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .mst-agent-access-option + .mst-agent-access-option {
-    border-left: 0;
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-}
-
-/* Hallmark · shared execution route choices */
-@layer components {
+  .mst-agent-access-option--selected { box-shadow: inset 0 2px 0 var(--color-accent); }
   .mst-execution-note {
     padding-block: var(--space-md);
     border-top: var(--rule-hairline) solid var(--color-rule);
@@ -1445,11 +765,6 @@
     color: var(--color-ink-2);
     font-size: var(--text-sm);
   }
-
-  .mst-execution-route-list {
-    border-top: var(--rule-hairline) solid var(--color-rule);
-  }
-
   .mst-execution-route-row {
     width: 100%;
     display: grid;
@@ -1463,47 +778,102 @@
     color: var(--color-ink);
     text-align: left;
   }
-
-  .mst-execution-route-row:hover {
-    color: var(--color-accent);
-  }
-
   .mst-execution-route-row[aria-pressed="true"] {
     background: var(--color-paper-2);
     color: var(--color-accent);
   }
+}
 
-  .mst-execution-route-row:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
+@media (max-width: 64rem) {
+  .mst-treasury-policy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mst-treasury-policy-cell:nth-child(3) {
+    border-left: 0;
+    border-top: var(--rule-hairline) solid var(--color-rule);
   }
-
-  .mst-execution-control {
-    min-height: 2.875rem;
-    border: var(--rule-hairline) solid var(--color-rule);
-    border-radius: var(--radius-input);
-    background: var(--color-paper);
-    color: var(--color-ink);
-    padding: var(--space-xs) var(--space-sm);
-    font-size: var(--text-sm);
-    outline: 2px solid transparent;
-    outline-offset: 1px;
-  }
-
-  .mst-execution-control:focus-visible {
-    border-color: var(--color-focus);
-    outline-color: var(--color-focus);
-  }
-
-  .mst-execution-control::placeholder {
-    color: var(--color-muted);
+  .mst-treasury-policy-cell:nth-child(4) { border-top: var(--rule-hairline) solid var(--color-rule); }
+  .mst-contract-workspace { grid-template-columns: minmax(0, 1fr); }
+  .mst-contract-facts {
+    border-left: 0;
+    padding-left: 0;
   }
 }
 
 @media (max-width: 40rem) {
+  .mst-treasury-summary-grid,
+  .mst-treasury-policy-grid { grid-template-columns: minmax(0, 1fr); }
+  .mst-treasury-summary-grid { gap: var(--space-sm); }
+  .mst-treasury-policy-cell + .mst-treasury-policy-cell,
+  .mst-treasury-policy-cell:nth-child(3),
+  .mst-treasury-policy-cell:nth-child(4),
+  .mst-settings-fact-cell + .mst-settings-fact-cell,
+  .mst-claim-window-facts > div + div,
+  .mst-designer-approval-cell + .mst-designer-approval-cell,
+  .mst-designer-review-cell + .mst-designer-review-cell,
+  .mst-agent-access-option + .mst-agent-access-option {
+    border-left: 0;
+    border-top: var(--rule-hairline) solid var(--color-rule);
+  }
+  .mst-activity-summary > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
+  }
+  .mst-activity-summary > div > div:last-child { justify-self: start; }
+  .mst-activity-summary > div > div:last-child > div { text-align: left; }
+  .mst-activity-actions { align-items: flex-start; }
+  .mst-contract-toolbar,
+  .mst-designer-step-actions--split { align-items: stretch; }
+  .mst-contract-row {
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    gap: var(--space-sm);
+  }
+  .mst-contract-row__action {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+  .mst-contract-method-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-xs);
+  }
+  .mst-contract-method-row__args { grid-column: 1 / -1; }
+  .mst-signing-route-row,
   .mst-execution-route-row {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2xs);
   }
+  .mst-settings-fact-grid,
+  .mst-claim-window-facts,
+  .mst-designer-approval-grid,
+  .mst-designer-review-grid,
+  .mst-agent-access-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mst-transaction-actions .mst-action-primary,
+  .mst-transaction-actions .mst-action-secondary {
+    width: 100%;
+  }
+}
+
+@media (min-width: 48rem) {
+  .mst-signing-path {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .mst-signing-path__step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xs);
+    padding-inline: var(--space-sm);
+  }
+  .mst-signing-path__step + .mst-signing-path__step {
+    border-left: var(--rule-hairline) solid var(--color-rule);
+  }
+}
+
+@media (min-width: 40rem) {
+  .mst-signing-action-grid--split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mst-address-add-form {
+    grid-template-columns: minmax(0, 1fr) 14rem auto;
+    align-items: end;
+  }
+  .mst-address-add-form > .mst-address-add-error { grid-column: 1 / -1; }
 }
 
