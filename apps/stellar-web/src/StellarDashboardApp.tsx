@@ -1,15 +1,23 @@
+import { useEffect, useMemo, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { ArrowRight, History, Inbox, Plus, Vault } from 'lucide-react';
 import { NetworkBadge, PageHeader, StatusBadge } from './MultiSigUi';
 import StellarWorkspaceShell from './StellarWorkspaceShell';
 import { useStellarWallet } from './StellarWalletContext';
 import { isWalletUserRejected } from './stellar/walletKit';
+import { analyzeAccountAuthorization } from '@multisig-tools/stellar-core/authorization';
 import { inboxActionCountPresentations, inboxViewerActionNeedsAction, inboxViewerActionPresentation } from '@multisig-tools/stellar-core/inboxPresentation';
 import type { InboxRequestSnapshot } from '@multisig-tools/stellar-core/inboxPresentation';
+import { loadAccountsForSigner, peekAccountsForSigner } from '@multisig-tools/stellar-core/signerAccounts';
+import { hasSharedSigningControl } from '@multisig-tools/stellar-core/treasuryModel';
+import type { StellarAccountSnapshot } from '@multisig-tools/stellar-core/types';
+import { humanAuthorizationRequirement } from './stellar/authorizationPresentation';
 import { describeInboxRequest, inboxDeadlineLabel } from './stellar/inboxRequestPresentation';
 import { intentAuthorizationWindowLabel, intentViewerActionNeedsAction, intentViewerActionPresentation } from './stellar/sorobanIntentPresentation';
 import type { InboxSorobanIntentSnapshot } from '@multisig-tools/stellar-core/sorobanIntentApiTypes';
 import { useWalletScopedInbox, type WalletScopedInboxSummary } from './stellar/useWalletScopedInbox';
+import { cachedTreasuryNames, loadSharedTreasuryNames } from './treasuryMetadataCache';
+import { treasuryOverviewHref } from './treasuryNavigation';
 import { navigateWorkspace, stellarHref, stellarHrefWithSearch } from './workspaceNavigation';
 
 function inboxAttentionCopy(summary: WalletScopedInboxSummary | null, emailAttentionCount = 0) {
@@ -34,6 +42,7 @@ function shortAddress(address: string) {
 
 export default function StellarDashboardApp() {
   const {
+    sessionAddress,
     sessionNetwork,
     privateUnlocked,
     unlockedAddress,
@@ -46,6 +55,48 @@ export default function StellarDashboardApp() {
     unlockedAddress,
     unlockedNetwork,
   );
+
+  const [accounts, setAccounts] = useState<StellarAccountSnapshot[]>(() =>
+    sessionAddress && sessionNetwork ? (peekAccountsForSigner(sessionAddress, sessionNetwork) ?? []) : [],
+  );
+  const [treasuryNames, setTreasuryNames] = useState<Record<string, string>>({});
+  const privateNamesReady = Boolean(
+    privateUnlocked && sessionAddress && sessionNetwork
+    && unlockedAddress === sessionAddress && unlockedNetwork === sessionNetwork,
+  );
+
+  useEffect(() => {
+    if (!sessionAddress || !sessionNetwork) {
+      setAccounts([]);
+      return;
+    }
+    const cached = peekAccountsForSigner(sessionAddress, sessionNetwork);
+    if (cached) setAccounts(cached);
+    const controller = new AbortController();
+    void loadAccountsForSigner(sessionAddress, sessionNetwork, controller.signal)
+      .then((items) => { if (!controller.signal.aborted) setAccounts(items); })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [sessionAddress, sessionNetwork]);
+
+  const treasuries = useMemo(
+    () => accounts.filter(hasSharedSigningControl).slice(0, 3),
+    [accounts],
+  );
+  const treasuryIds = useMemo(() => treasuries.map((account) => account.accountId), [treasuries]);
+
+  useEffect(() => {
+    if (!privateNamesReady || !sessionNetwork || !sessionAddress || treasuryIds.length === 0) {
+      setTreasuryNames({});
+      return;
+    }
+    setTreasuryNames(cachedTreasuryNames(sessionStorage, sessionNetwork, treasuryIds));
+    const controller = new AbortController();
+    void loadSharedTreasuryNames(treasuryIds, sessionNetwork, sessionAddress, controller.signal)
+      .then((names) => { if (!controller.signal.aborted) setTreasuryNames((current) => ({ ...current, ...names })); })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [privateNamesReady, sessionNetwork, sessionAddress, treasuryIds]);
 
   async function openPrivateDestination(event: MouseEvent<HTMLAnchorElement>, path: string) {
     if (privateUnlocked) return;
@@ -96,7 +147,7 @@ export default function StellarDashboardApp() {
           <PageHeader
             eyebrow={<span className={accentText}>{testnet ? 'Testnet workspace' : 'Your workspace'}</span>}
             title="Overview"
-            description="Your current work, in one place."
+            description="Your current work and shared treasuries, in one place."
           />
 
           <section className="mt-8" aria-labelledby="dashboard-attention">
@@ -194,6 +245,50 @@ export default function StellarDashboardApp() {
               </div>
             )}
           </section>
+
+          {treasuries.length > 0 && sessionNetwork && (
+            <section className="mt-10" aria-labelledby="dashboard-treasuries">
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <div id="dashboard-treasuries" className="text-sm font-bold">Shared treasuries</div>
+                  <p className="mt-1 text-sm text-[var(--color-muted)]">Balances and signing rules from Stellar.</p>
+                </div>
+                <a href={stellarHref('/treasury')} className={'shrink-0 text-sm font-bold ' + accentText}>All treasuries</a>
+              </div>
+              <div className="mst-dashboard-treasuries">
+                {treasuries.map((account) => {
+                  const analysis = analyzeAccountAuthorization(account);
+                  const name = privateNamesReady ? treasuryNames[account.accountId] : undefined;
+                  return (
+                    <div key={account.accountId} className="mst-dashboard-treasury-row">
+                      <div className="min-w-0 flex-1">
+                        <a href={treasuryOverviewHref(account.accountId, sessionNetwork)} className="font-bold hover:underline underline-offset-4">
+                          {name || 'Shared treasury'}
+                        </a>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-muted)]">
+                          <span className="font-mono" title={account.accountId}>{shortAddress(account.accountId)}</span>
+                          <span>·</span>
+                          <span className="mst-tabular">{humanAuthorizationRequirement(analysis.thresholds.medium)}</span>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-4">
+                        <div className="mst-tabular text-right">
+                          <div className="text-sm font-bold">{account.nativeBalance} XLM</div>
+                          <div className="text-xs text-[var(--color-muted)]">Native balance</div>
+                        </div>
+                        <a
+                          href={stellarHrefWithSearch('/new/payment', { fresh: '1', account: account.accountId, network: sessionNetwork })}
+                          className={'inline-flex items-center gap-1.5 text-sm font-semibold ' + accentText}
+                        >
+                          Send payment <ArrowRight className="h-4 w-4" />
+                        </a>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           <section className="mt-10" aria-labelledby="dashboard-start">
             <div id="dashboard-start" className="text-sm font-bold">Start or continue</div>

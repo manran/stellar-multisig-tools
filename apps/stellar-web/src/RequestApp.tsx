@@ -830,127 +830,128 @@ export default function RequestApp() {
                 )
               )}
 
-              {!reviewComplete ? (
-                <section id="proposal-review" tabIndex={-1} className="scroll-mt-24 space-y-5 focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
-                  <ReviewTransactionSummary inspection={inspection} xdr={snapshot.mergedXdr} sourceAccount={sourceAnalyses.find((analysis) => analysis.accountId === inspection.transactionSourceAccount)?.account ?? null} privateCommitment={privateCommitment} />
-                  {!privateCommitment && privateNote && <PrivateNoteCard note={privateNote} busy={false} locked />}
-                  <div className="flex justify-end">
-                    <ActionButton onClick={() => setReviewComplete(true)}>{reviewContinueLabel}</ActionButton>
-                  </div>
-                </section>
-              ) : (
-                <>
-                  <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-4 py-3 sm:px-5">
-                    <div className="flex items-center gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-[var(--color-ink-2)]" />
-                      <div><div className="text-sm font-semibold">Transaction details</div><div className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">Open the exact transaction at any time.</div></div>
-                    </div>
-                    <button type="button" onClick={() => setReviewComplete(false)} className="min-h-11 text-sm font-semibold text-[var(--color-accent)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]">Review details</button>
+              <div className="mst-proposal-desk">
+                <div className="mst-proposal-desk__doc">
+                  <section id="proposal-review" tabIndex={-1} className="scroll-mt-24 space-y-5 focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
+                    <ReviewTransactionSummary inspection={inspection} xdr={snapshot.mergedXdr} sourceAccount={sourceAnalyses.find((analysis) => analysis.accountId === inspection.transactionSourceAccount)?.account ?? null} privateCommitment={privateCommitment} />
+                    {!privateCommitment && privateNote && <PrivateNoteCard note={privateNote} busy={false} locked />}
                   </section>
 
-                  {contributionMessage && <div role="status" className="flex gap-2 rounded-xl border border-[var(--color-success)] p-4 text-sm text-[var(--color-success)]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />{contributionMessage}</div>}
-
-                  {!['ready', 'waiting_preconditions', 'submitted', 'expired', 'stale', 'blocked'].includes(snapshot.status) && <section id="proposal-signatures" tabIndex={-1} className="scroll-mt-24 focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
-                  <SigningGuidance
+                  <RequestAdvancedPanel
+                    snapshot={snapshot}
                     inspection={inspection}
                     authorization={authorization}
+                    authorizationStatus={authorizationStatus}
                     sourceAnalyses={sourceAnalyses}
-                    walletAddress={walletAddress}
-                    creatorAddress={snapshot.creatorAddress}
-                    proposerAddress={snapshot.proposerAddress}
-                    readOnlyProposer={isDelegatedProposer}
-                    walletBusy={walletBusy || contributing}
-                    walletError={walletError}
-                    onConnectWallet={() => void chooseSignerWallet()}
-                    onSignWithWallet={() => void signRequestWithWallet()}
-                    onShare={shareable ? () => requestUrl(snapshot.id, capability) : undefined}
-                    onAsk={snapshot.status === 'awaiting_signatures' && canCoordinateSigners ? askSignerToSign : undefined}
-                    onRemind={snapshot.status === 'awaiting_signatures' && canCoordinateSigners ? remindSignerToSign : undefined}
-                    assignments={assignments}
-                    notifications={notifications}
-                    shareCreatesLink={shareable}
-                    knownComplete={signaturesComplete}
+                    isDelegatedProposer={isDelegatedProposer}
+                    copiedXdr={copied === 'xdr'}
+                    showXdrQr={showXdrQr}
+                    setShowXdrQr={setShowXdrQr}
+                    signedXdr={signedXdr}
+                    setSignedXdr={setSignedXdr}
+                    contributing={contributing}
+                    onCopyXdr={() => void copyXdr()}
+                    onContribute={contribute}
                   />
-                  </section>}
+                </div>
 
-                  {snapshot.status === 'ready' && isDelegatedProposer && (
-                    <section id="proposal-submission" className="rounded-xl border border-[var(--color-rule)] p-5 text-sm">
-                      <h2 className="font-semibold">All signatures collected</h2>
-                      <p className="mt-2 leading-6 text-[var(--color-ink-2)]">A Treasury signer can submit the approved transaction. Your payment request remains visible here until it is confirmed.</p>
+                <div className="mst-proposal-desk__rail">
+                  {!reviewComplete ? (
+                    <section className="mst-proposal-review-gate" aria-label="Review confirmation">
+                      <div className="text-sm font-semibold text-[var(--color-ink)]">Confirm transaction details</div>
+                      <p className="mt-1.5 text-sm leading-6 text-[var(--color-ink-2)]">Verify the recipient, amount, and account rules beside this panel before continuing to signatures or submission.</p>
+                      <ActionButton onClick={() => setReviewComplete(true)} className="mt-4 w-full">{reviewContinueLabel}</ActionButton>
                     </section>
-                  )}
+                  ) : (
+                    <>
+                      {contributionMessage && <div role="status" className="flex gap-2 rounded-xl border border-[var(--color-success)] p-4 text-sm text-[var(--color-success)]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />{contributionMessage}</div>}
 
-                  {snapshot.status === 'ready' && !isDelegatedProposer && (
-                    <RequestSubmissionPanel
-                      snapshot={snapshot}
-                      executionAlreadyRoutedToMst={executionAlreadyRoutedToMst}
-                      submissionEffectsDiff={submissionEffectsDiff}
-                      submitArmed={submitArmed}
-                      setSubmitArmed={setSubmitArmed}
-                      mainnetConfirmed={mainnetConfirmed}
-                      setMainnetConfirmed={setMainnetConfirmed}
-                      submitting={submitting}
-                      copiedXdr={copied === 'xdr'}
-                      onCopyXdr={() => void copyXdr()}
-                      onSubmit={(digest) => void submitRequest(digest)}
-                    />
-                  )}
+                      {!['ready', 'waiting_preconditions', 'submitted', 'expired', 'stale', 'blocked'].includes(snapshot.status) && <section id="proposal-signatures" tabIndex={-1} className="scroll-mt-24 focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
+                      <SigningGuidance
+                        inspection={inspection}
+                        authorization={authorization}
+                        sourceAnalyses={sourceAnalyses}
+                        walletAddress={walletAddress}
+                        creatorAddress={snapshot.creatorAddress}
+                        proposerAddress={snapshot.proposerAddress}
+                        readOnlyProposer={isDelegatedProposer}
+                        walletBusy={walletBusy || contributing}
+                        walletError={walletError}
+                        onConnectWallet={() => void chooseSignerWallet()}
+                        onSignWithWallet={() => void signRequestWithWallet()}
+                        onShare={shareable ? () => requestUrl(snapshot.id, capability) : undefined}
+                        onAsk={snapshot.status === 'awaiting_signatures' && canCoordinateSigners ? askSignerToSign : undefined}
+                        onRemind={snapshot.status === 'awaiting_signatures' && canCoordinateSigners ? remindSignerToSign : undefined}
+                        assignments={assignments}
+                        notifications={notifications}
+                        shareCreatesLink={shareable}
+                        knownComplete={signaturesComplete}
+                      />
+                      </section>}
 
-                  {snapshot.status === 'waiting_preconditions' && (
-                    <section id="proposal-issue" tabIndex={-1} className="scroll-mt-24 rounded-2xl border border-[var(--color-warning)] p-5 text-sm focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
-                      <div className="flex gap-3"><CircleAlert className="h-5 w-5 shrink-0 text-[var(--color-warning)]" /><div><div className="font-semibold">Signatures are complete, but this transaction is still waiting.</div><div className="mt-1 opacity-65">{snapshot.statusDetail}</div></div></div>
-                    </section>
-                  )}
+                      {snapshot.status === 'ready' && isDelegatedProposer && (
+                        <section id="proposal-submission" className="rounded-xl border border-[var(--color-rule)] p-5 text-sm">
+                          <h2 className="font-semibold">All signatures collected</h2>
+                          <p className="mt-2 leading-6 text-[var(--color-ink-2)]">A Treasury signer can submit the approved transaction. Your payment request remains visible here until it is confirmed.</p>
+                        </section>
+                      )}
 
-                  {snapshot.submission && (
-                    <section className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.08] p-5">
-                      <div className="flex items-center gap-2 font-semibold text-emerald-800 dark:text-emerald-200"><CheckCircle2 className="h-5 w-5" />Transaction confirmed</div>
-                      <div className="mt-2 text-sm opacity-65">Confirmed in ledger {snapshot.submission.ledger} · {new Date(snapshot.submission.submittedAt).toLocaleString()}</div>
-                      <div className="mt-2 break-all font-mono text-xs text-[var(--color-muted)]">{snapshot.submission.transactionHash}</div>
-                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
-                        <button type="button" onClick={() => void openTransactionReceipt()} className="underline decoration-[var(--color-rule)] underline-offset-4">Transaction receipt</button>
-                        <a href={horizonTransactionUrl(snapshot.submission.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="underline decoration-[var(--color-rule)] underline-offset-4">View network record</a>
-                        <a href={stellarExpertTransactionUrl(snapshot.submission.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="underline decoration-[var(--color-rule)] underline-offset-4">View on StellarExpert</a>
-                      </div>
-                      <a href={stellarHref('/inbox')} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-action)]">Continue to Inbox</a>
-                    </section>
-                  )}
+                      {snapshot.status === 'ready' && !isDelegatedProposer && (
+                        <RequestSubmissionPanel
+                          snapshot={snapshot}
+                          executionAlreadyRoutedToMst={executionAlreadyRoutedToMst}
+                          submissionEffectsDiff={submissionEffectsDiff}
+                          submitArmed={submitArmed}
+                          setSubmitArmed={setSubmitArmed}
+                          mainnetConfirmed={mainnetConfirmed}
+                          setMainnetConfirmed={setMainnetConfirmed}
+                          submitting={submitting}
+                          copiedXdr={copied === 'xdr'}
+                          onCopyXdr={() => void copyXdr()}
+                          onSubmit={(digest) => void submitRequest(digest)}
+                        />
+                      )}
 
-                  {(snapshot.status === 'expired' || snapshot.status === 'stale' || snapshot.status === 'blocked') && (
-                    <section id="proposal-issue" tabIndex={-1} className="scroll-mt-24 rounded-2xl border border-[var(--color-danger)] p-5 text-sm focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
-                      <div className="flex gap-3"><CircleAlert className="h-5 w-5 shrink-0 text-[var(--color-danger)]" /><div><div className="font-semibold">This proposal cannot continue in MultiSigTools.</div><div className="mt-1 text-[var(--color-ink-2)]">{snapshot.statusDetail}</div></div></div>
-                      <div className="mt-4 flex flex-wrap items-center gap-3">
-                        <ActionButton variant="secondary" disabled={loading} onClick={() => void load(requestLocatorString(snapshot.id, capability))}><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Check latest status</ActionButton>
-                        <a href={stellarExpertTransactionUrl(snapshot.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-action)]">Check network record</a>
-                      </div>
-                    </section>
-                  )}
+                      {snapshot.status === 'waiting_preconditions' && (
+                        <section id="proposal-issue" tabIndex={-1} className="scroll-mt-24 rounded-2xl border border-[var(--color-warning)] p-5 text-sm focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
+                          <div className="flex gap-3"><CircleAlert className="h-5 w-5 shrink-0 text-[var(--color-warning)]" /><div><div className="font-semibold">Signatures are complete, but this transaction is still waiting.</div><div className="mt-1 opacity-65">{snapshot.statusDetail}</div></div></div>
+                        </section>
+                      )}
 
-                  {terminalCapability && (
-                    <section className="mst-request-context-row">
-                      <div className="text-[var(--color-ink-2)]"><span className="font-semibold text-[var(--color-ink)]">Private link closed.</span> Finished proposals use retained wallet history instead of the old share link.</div>
-                      <button type="button" onClick={() => void openActivity()} className="font-semibold text-[var(--color-action)]">View Activity</button>
-                    </section>
-                  )}
-                </>
-              )}
+                      {snapshot.submission && (
+                        <section className="rounded-2xl border border-[var(--color-success)] bg-[var(--color-paper-2)] p-5">
+                          <div className="flex items-center gap-2 font-semibold text-[var(--color-success)]"><CheckCircle2 className="h-5 w-5" />Transaction confirmed</div>
+                          <div className="mt-2 text-sm opacity-65">Confirmed in ledger {snapshot.submission.ledger} · {new Date(snapshot.submission.submittedAt).toLocaleString()}</div>
+                          <div className="mt-2 break-all font-mono text-xs text-[var(--color-muted)]">{snapshot.submission.transactionHash}</div>
+                          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
+                            <button type="button" onClick={() => void openTransactionReceipt()} className="underline decoration-[var(--color-rule)] underline-offset-4">Transaction receipt</button>
+                            <a href={horizonTransactionUrl(snapshot.submission.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="underline decoration-[var(--color-rule)] underline-offset-4">View network record</a>
+                            <a href={stellarExpertTransactionUrl(snapshot.submission.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="underline decoration-[var(--color-rule)] underline-offset-4">View on StellarExpert</a>
+                          </div>
+                          <a href={stellarHref('/inbox')} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-action)]">Continue to Inbox</a>
+                        </section>
+                      )}
 
-              <RequestAdvancedPanel
-                snapshot={snapshot}
-                inspection={inspection}
-                authorization={authorization}
-                authorizationStatus={authorizationStatus}
-                sourceAnalyses={sourceAnalyses}
-                isDelegatedProposer={isDelegatedProposer}
-                copiedXdr={copied === 'xdr'}
-                showXdrQr={showXdrQr}
-                setShowXdrQr={setShowXdrQr}
-                signedXdr={signedXdr}
-                setSignedXdr={setSignedXdr}
-                contributing={contributing}
-                onCopyXdr={() => void copyXdr()}
-                onContribute={contribute}
-              />
+                      {(snapshot.status === 'expired' || snapshot.status === 'stale' || snapshot.status === 'blocked') && (
+                        <section id="proposal-issue" tabIndex={-1} className="scroll-mt-24 rounded-2xl border border-[var(--color-danger)] p-5 text-sm focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
+                          <div className="flex gap-3"><CircleAlert className="h-5 w-5 shrink-0 text-[var(--color-danger)]" /><div><div className="font-semibold">This proposal cannot continue in MultiSigTools.</div><div className="mt-1 text-[var(--color-ink-2)]">{snapshot.statusDetail}</div></div></div>
+                          <div className="mt-4 flex flex-wrap items-center gap-3">
+                            <ActionButton variant="secondary" disabled={loading} onClick={() => void load(requestLocatorString(snapshot.id, capability))}><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Check latest status</ActionButton>
+                            <a href={stellarExpertTransactionUrl(snapshot.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-action)]">Check network record</a>
+                          </div>
+                        </section>
+                      )}
+
+                      {terminalCapability && (
+                        <section className="mst-request-context-row">
+                          <div className="text-[var(--color-ink-2)]"><span className="font-semibold text-[var(--color-ink)]">Private link closed.</span> Finished proposals use retained wallet history instead of the old share link.</div>
+                          <button type="button" onClick={() => void openActivity()} className="font-semibold text-[var(--color-action)]">View Activity</button>
+                        </section>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
             </div>
           )}
         </div>

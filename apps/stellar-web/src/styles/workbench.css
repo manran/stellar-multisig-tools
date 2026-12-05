@@ -809,5 +809,261 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mst-agent-danger-action { transition-duration: 100ms; }
+  .mst-agent-danger-action,
+  .mst-tally-meter__fill,
+  .mst-interactive-signer { transition-duration: 100ms; }
 }
+
+/* Hallmark · v2 redesign · interactive landing, command overview, dual-column signing desk */
+@layer components {
+  .mst-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Interactive Landing approval artifact */
+  .mst-interactive-demo {
+    border: var(--rule-hairline) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background: var(--color-paper);
+    padding: var(--space-md);
+    box-shadow: 0 14px 34px -24px var(--color-ink);
+  }
+
+  .mst-interactive-demo__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding-bottom: var(--space-sm);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+  }
+
+  .mst-interactive-demo__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-pill);
+    border: var(--rule-hairline) solid var(--color-rule);
+    background: var(--color-paper-2);
+    color: var(--color-ink-2);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mst-interactive-demo__chip[data-ready="true"] {
+    border-color: var(--color-success);
+    color: var(--color-success);
+  }
+
+  .mst-interactive-demo__body {
+    padding-block: var(--space-sm);
+  }
+
+  .mst-interactive-demo__amount {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mst-interactive-demo__signers {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    padding-top: var(--space-sm);
+    border-top: var(--rule-hairline) solid var(--color-rule);
+  }
+
+  .mst-interactive-signer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: var(--rule-hairline) solid var(--color-rule);
+    border-radius: var(--radius-input);
+    background: var(--color-paper-2);
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+  }
+
+  .mst-interactive-signer:hover:not(:disabled) {
+    border-color: var(--color-action);
+    background: var(--color-paper);
+  }
+
+  .mst-interactive-signer:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .mst-interactive-signer[data-signed="true"] {
+    border-color: var(--color-success);
+    background: var(--color-paper);
+  }
+
+  .mst-interactive-signer:disabled {
+    cursor: default;
+  }
+
+  .mst-interactive-signer__avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-paper-3);
+    color: var(--color-ink);
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+
+  .mst-tally-meter {
+    margin-top: var(--space-sm);
+    padding-top: var(--space-sm);
+    border-top: var(--rule-hairline) solid var(--color-rule);
+  }
+
+  .mst-tally-meter__track {
+    position: relative;
+    height: 0.375rem;
+    margin-top: var(--space-2xs);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper-3);
+    overflow: hidden;
+  }
+
+  .mst-tally-meter__fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--color-action);
+    transition: width var(--dur-medium) var(--ease-out);
+  }
+
+  .mst-tally-meter__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    margin-top: var(--space-sm);
+  }
+
+  /* Landing Human vs Agent/On-chain proof block */
+  .mst-landing-proof {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+    margin-top: var(--space-lg);
+  }
+
+  .mst-proof-panel {
+    border: var(--rule-hairline) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background: var(--color-paper-2);
+    padding: var(--space-md);
+  }
+
+  .mst-proof-panel--code {
+    background: var(--color-code-bg);
+    color: var(--color-code-ink);
+    border-color: var(--color-code-bg);
+  }
+
+  .mst-proof-tabs {
+    display: inline-flex;
+    gap: var(--space-3xs);
+    padding: 0.2rem;
+    border: var(--rule-hairline) solid var(--color-rule);
+    border-radius: var(--radius-input);
+    background: var(--color-paper);
+  }
+
+  .mst-proof-tab {
+    padding: 0.4rem 0.75rem;
+    border-radius: calc(var(--radius-input) - 2px);
+    font-size: var(--text-xs);
+    font-weight: 650;
+    color: var(--color-ink-2);
+    cursor: pointer;
+  }
+
+  .mst-proof-tab[aria-selected="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .mst-proof-code {
+    margin-top: var(--space-sm);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 1.65;
+  }
+
+  /* Overview Treasury Snapshot */
+  .mst-dashboard-treasuries {
+    margin-top: var(--space-md);
+    border-top: var(--rule-hairline) solid var(--color-rule);
+  }
+
+  .mst-dashboard-treasury-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding-block: var(--space-sm);
+    border-bottom: var(--rule-hairline) solid var(--color-rule);
+  }
+
+  /* Proposal Dual-Column Signing Desk */
+  .mst-proposal-desk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .mst-proposal-desk__doc,
+  .mst-proposal-desk__rail {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .mst-proposal-review-gate {
+    border: var(--rule-hairline) solid var(--color-rule);
+    border-radius: var(--radius-panel);
+    background: var(--color-paper-2);
+    padding: var(--space-md);
+  }
+}
+
+@media (min-width: 64rem) {
+  @layer components {
+    .mst-landing-proof {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .mst-proposal-desk {
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.98fr);
+      gap: var(--space-lg);
+    }
+
+    .mst-proposal-desk__rail {
+      position: sticky;
+      top: var(--space-md);
+    }
+  }
+}
+
