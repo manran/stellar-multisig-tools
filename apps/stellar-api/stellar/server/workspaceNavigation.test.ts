@@ -14,6 +14,7 @@ const expectedCanonicalPaths = [
   '/demo',
   '/inbox',
   '/new',
+  '/templates',
   '/new/payment',
   '/new/proposer',
   '/new/create-account',

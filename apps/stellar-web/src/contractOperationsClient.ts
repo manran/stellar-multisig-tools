@@ -1,7 +1,7 @@
 import type { ContractAbiDescriptor, ContractMethodDescriptor } from '@multisig-tools/stellar-core/contractSpec';
-import { SorobanSimulationError } from '@multisig-tools/stellar-core/sorobanRpc';
 import type { SorobanSimulationSummary } from '@multisig-tools/stellar-core/sorobanRpc';
 import type { SorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects';
+import { privateSessionAddressHeaders } from '@multisig-tools/stellar-core/privateSessionTransport';
 import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 
 export interface ContractWorkspaceRef {
@@ -73,6 +73,7 @@ export async function prepareContractCallOperation(input: {
   if (!response.ok) {
     const kind = body.code?.replace('soroban_simulation_', '');
     if (kind === 'unsupported' || kind === 'configuration' || kind === 'unavailable' || kind === 'invalid') {
+      const { SorobanSimulationError } = await import('../../../packages/stellar-core/src/sorobanRpc');
       throw new SorobanSimulationError(kind, body.error || 'Contract call preparation failed.');
     }
     throw new Error(body.error || `Contract call preparation failed (${response.status}).`);
@@ -98,6 +99,7 @@ export async function verifyPreparedContractCallOperation(input: {
   if (!response.ok) {
     const kind = body.code?.replace('soroban_simulation_', '');
     if (kind === 'unsupported' || kind === 'configuration' || kind === 'unavailable' || kind === 'invalid') {
+      const { SorobanSimulationError } = await import('../../../packages/stellar-core/src/sorobanRpc');
       throw new SorobanSimulationError(kind, body.error || 'Contract call verification failed.');
     }
     throw new Error(body.error || `Contract call verification failed (${response.status}).`);
@@ -106,8 +108,8 @@ export async function verifyPreparedContractCallOperation(input: {
   return body.verification;
 }
 
-export async function listContractWorkspaceOperation(): Promise<ContractWorkspaceRef[]> {
-  const response = await fetch('/api/contracts', { cache: 'no-store', headers: { Accept: 'application/json' } });
+export async function listContractWorkspaceOperation(address: string): Promise<ContractWorkspaceRef[]> {
+  const response = await fetch('/api/contracts', { cache: 'no-store', headers: { Accept: 'application/json', ...privateSessionAddressHeaders(address) } });
   const body = await responseJson<{ contracts?: ContractWorkspaceRef[] }>(response, 'Unable to load contracts');
   if (!Array.isArray(body.contracts)) throw new Error('Contract workspace response is invalid.');
   return body.contracts;
@@ -116,10 +118,11 @@ export async function listContractWorkspaceOperation(): Promise<ContractWorkspac
 export async function keepContractOperation(
   contractId: string,
   network: StellarNetwork,
+  address: string,
 ): Promise<ContractWorkspaceRef> {
   const response = await fetch('/api/contracts', {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...privateSessionAddressHeaders(address) },
     body: JSON.stringify({ contractId, network }),
   });
   const body = await responseJson<{ contract?: ContractWorkspaceRef }>(response, 'Unable to save contract');
@@ -127,10 +130,10 @@ export async function keepContractOperation(
   return body.contract;
 }
 
-export async function forgetContractOperation(contractId: string, network: StellarNetwork): Promise<void> {
+export async function forgetContractOperation(contractId: string, network: StellarNetwork, address: string): Promise<void> {
   const response = await fetch('/api/contracts', {
     method: 'DELETE',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...privateSessionAddressHeaders(address) },
     body: JSON.stringify({ contractId, network }),
   });
   await responseJson(response, 'Unable to remove contract');

@@ -19,7 +19,7 @@
     "preview": "npm run preview -w @multisig-tools/stellar-web",
     "clean": "rm -rf dist apps/stellar-web/dist apps/directory/dist",
     "lint": "tsc --noEmit",
-    "test": "tsx --test apps/stellar-web/src/stellar/*.test.ts apps/stellar-api/stellar/server/*.test.ts apps/stellar-api/stellar/platform/vercel/*.test.ts",
+    "test": "tsx --test apps/stellar-web/src/stellar/*.test.ts apps/stellar-api/stellar/server/*.test.ts apps/stellar-api/stellar/platform/vercel/*.test.ts && tsx scripts/generateApiReference.ts --check",
     "integration:credential": "tsx apps/stellar-api/scripts/createIntegrationCredential.ts",
     "integration:admin-secret": "tsx apps/stellar-api/scripts/createIntegrationAdminSecret.ts",
     "db:migrate": "tsx apps/stellar-api/scripts/applyPostgresMigrations.ts",
@@ -27,11 +27,12 @@
     "db:verify-recovery": "tsx apps/stellar-api/scripts/verifyPostgresRecovery.ts",
     "test:postgres": "tsx --test --test-concurrency=1 apps/stellar-api/stellar/db/*.test.ts",
     "dev:directory": "npm run dev -w @multisig-tools/directory",
-    "preview:directory": "npm run preview -w @multisig-tools/directory"
+    "preview:directory": "npm run preview -w @multisig-tools/directory",
+    "docs:api-reference": "tsx scripts/generateApiReference.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
-    "@stellar/stellar-sdk": "^17.0.1",
+    "@stellar/stellar-sdk": "^17.4.0",
     "@tailwindcss/vite": "^4.1.14",
     "@vercel/blob": "^2.8.0",
     "@vercel/firewall": "1.2.5",
@@ -55,6 +56,7 @@
   "devDependencies": {
     "@types/node": "^22.14.0",
     "@types/pg": "^8.23.1",
+    "@types/react": "19.2.18",
     "autoprefixer": "^10.4.21",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",

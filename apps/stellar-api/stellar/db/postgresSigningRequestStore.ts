@@ -1,17 +1,17 @@
-import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon.js';
+import { isValidStellarAccountId } from '@multisig-tools/stellar-core/horizon';
 import type {
   ActivityCoordinationEvent,
   ActivityEvent,
   ActivityFactEvent,
   ActivityNotificationKind,
-} from '@multisig-tools/stellar-core/activityTypes.js';
-import type { MachineCallerProvenance } from '@multisig-tools/stellar-core/coordinationActorTypes.js';
-import type { ExecutionPolicy } from '@multisig-tools/stellar-core/executionPolicy.js';
-import type { RequestIntegrationContext } from '@multisig-tools/stellar-core/integrationTypes.js';
-import type { SorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects.js';
-import type { ReusableTemplateKind } from '@multisig-tools/stellar-core/reusableTemplate.js';
-import type { SorobanRequestOrigin } from '@multisig-tools/stellar-core/requestTypes.js';
-import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+} from '@multisig-tools/stellar-core/activityTypes';
+import type { MachineCallerProvenance } from '@multisig-tools/stellar-core/coordinationActorTypes';
+import type { ExecutionPolicy } from '@multisig-tools/stellar-core/executionPolicy';
+import type { RequestIntegrationContext } from '@multisig-tools/stellar-core/integrationTypes';
+import type { SorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects';
+import type { ReusableTemplateKind } from '@multisig-tools/stellar-core/reusableTemplate';
+import type { ClassicTerminalExecutionEvidence, SorobanRequestOrigin } from '@multisig-tools/stellar-core/requestTypes';
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types';
 import type { Pool, PoolClient } from 'pg';
 import { blobRequestPrivateDataStore } from '../server/blobRequestPrivateDataStore.js';
 import type { RequestPrivateDataStore } from '../server/requestPrivateDataStore.js';
@@ -42,6 +42,7 @@ interface RequestRow {
   instruction_digest: string | null;
   execution_policy: ExecutionPolicy | null;
   discovery_signer_keys: string[];
+  review_source_accounts: StellarAccountSnapshot[] | null;
   capability_hash: string | null;
   soroban_effects_baseline: SorobanEffectsSnapshot | null;
   soroban_origin: SorobanRequestOrigin | null;
@@ -69,7 +70,7 @@ async function readRequest(
   const result = await db.query<RequestRow>(
     `SELECT r.id, r.network, r.base_xdr, r.transaction_hash, r.created_at, r.expires_at,
             r.creator_address, r.proposer_address, r.creator_actor, r.integration_context, r.instruction_digest,
-            r.execution_policy, r.discovery_signer_keys, r.capability_hash,
+            r.execution_policy, r.discovery_signer_keys, r.review_source_accounts, r.capability_hash,
             r.soroban_effects_baseline, r.soroban_origin,
             r.reusable_template_id, r.reusable_template_version,
             t.name AS reusable_template_name, t.kind AS reusable_template_kind,
@@ -102,6 +103,7 @@ async function readRequest(
     ...(row.discovery_signer_keys.length > 0
       ? { discoverySignerKeys: row.discovery_signer_keys }
       : {}),
+    ...(row.review_source_accounts ? { reviewSourceAccounts: row.review_source_accounts } : {}),
     ...(row.capability_hash ? { capabilityHash: row.capability_hash } : {}),
     ...(privateData?.initialPrivateNote ? { initialPrivateNote: privateData.initialPrivateNote } : {}),
     ...(privateData?.privateCommitment ? { privateCommitment: privateData.privateCommitment } : {}),
@@ -259,11 +261,11 @@ export class PostgresSigningRequestStore implements SigningRequestStore {
            instruction_digest, execution_policy, discovery_signer_keys, capability_hash,
            soroban_effects_baseline, soroban_origin,
            reusable_template_id, reusable_template_version, has_private_data,
-           proposer_address
+           proposer_address, review_source_accounts
          ) VALUES (
            $1, $2, $3, $4, $5, $6,
            $7, $8, $9, $10, $11, $12, $13, $14,
-           $15, $16, $17, $18, $19, $20
+           $15, $16, $17, $18, $19, $20, $21
          )`,
         [
           request.id,
@@ -286,6 +288,7 @@ export class PostgresSigningRequestStore implements SigningRequestStore {
           request.templateRef?.version ?? null,
           Boolean(request.initialPrivateNote || request.privateCommitment),
           request.proposerAddress ?? null,
+          request.reviewSourceAccounts ? JSON.stringify(request.reviewSourceAccounts) : null,
         ],
       );
       await insertSubjects(client, request.id, request.network, 'discovery', 'account', subjects.sourceAccountIds);
@@ -331,7 +334,7 @@ export class PostgresSigningRequestStore implements SigningRequestStore {
     const ids = await this.pool.query<{ id: string }>(
       `SELECT id FROM mst_stellar.classic_requests
         WHERE network = $1 AND proposer_address = $2
-        ORDER BY created_at DESC, id DESC LIMIT 100`,
+        ORDER BY created_at DESC, id DESC`,
       [network, address],
     );
     const values = await Promise.all(ids.rows.map((row) => this.getRequest(row.id)));
@@ -415,8 +418,9 @@ export class PostgresSigningRequestStore implements SigningRequestStore {
       transaction_hash: string;
       ledger: string;
       submitted_at: Date | string;
+      ledger_transaction_hash: string | null;
     }>(
-      `SELECT transaction_hash, ledger, submitted_at
+      `SELECT transaction_hash, ledger, submitted_at, ledger_transaction_hash
          FROM mst_stellar.classic_submissions
         WHERE request_id = $1 AND transaction_hash = $2`,
       [id, transactionHash],
@@ -428,6 +432,7 @@ export class PostgresSigningRequestStore implements SigningRequestStore {
       transactionHash: row.transaction_hash,
       ledger: Number(row.ledger),
       submittedAt: iso(row.submitted_at),
+      ...(row.ledger_transaction_hash ? { ledgerTransactionHash: row.ledger_transaction_hash } : {}),
     };
   }
 
@@ -437,10 +442,10 @@ export class PostgresSigningRequestStore implements SigningRequestStore {
       if (!parent) return;
       const inserted = await client.query(
         `INSERT INTO mst_stellar.classic_submissions (
-           request_id, transaction_hash, ledger, submitted_at
-         ) VALUES ($1, $2, $3, $4)
+           request_id, transaction_hash, ledger, submitted_at, ledger_transaction_hash
+         ) VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (request_id, transaction_hash) DO NOTHING`,
-        [id, submission.transactionHash, submission.ledger, submission.submittedAt],
+        [id, submission.transactionHash, submission.ledger, submission.submittedAt, submission.ledgerTransactionHash ?? null],
       );
       if (!inserted.rowCount) return;
       await insertActivityEvent(client, {
@@ -459,6 +464,37 @@ export class PostgresSigningRequestStore implements SigningRequestStore {
           changeKey: `submission:${submission.transactionHash}`,
           change: 'execution_confirmed',
           occurredAt: submission.submittedAt,
+        });
+      }
+    });
+  }
+
+  async getExecutionEvidence(id: string): Promise<ClassicTerminalExecutionEvidence | null> {
+    const result = await this.pool.query<{ execution_evidence: ClassicTerminalExecutionEvidence | null }>(
+      'SELECT execution_evidence FROM mst_stellar.classic_requests WHERE id = $1', [id]);
+    return result.rows[0]?.execution_evidence ?? null;
+  }
+
+  async putExecutionEvidence(id: string, evidence: ClassicTerminalExecutionEvidence): Promise<void> {
+    // A verified receipt outranks non-inclusion; a confirmed success remains
+    // authoritative through the existing classic_submissions table.
+    await withPostgresTransaction(this.pool, async (client) => {
+      const parent = await lockParent(client, id);
+      if (!parent) throw new Error('Request missing during execution reconciliation.');
+      const updated = await client.query(`UPDATE mst_stellar.classic_requests SET execution_evidence = $2
+        WHERE id = $1 AND NOT EXISTS (
+          SELECT 1 FROM mst_stellar.classic_submissions WHERE request_id = $1
+        ) AND (execution_evidence IS NULL
+          OR (execution_evidence->>'outcome' = 'not_included' AND $2::jsonb->>'outcome' = 'failed'))`,
+        [id, evidence]);
+      if (updated.rowCount && this.emitOutbox && parent.integration_service_id) {
+        await enqueueCoordinationChange(client, {
+          serviceId: parent.integration_service_id,
+          resourceKind: 'classic_request',
+          resourceId: id,
+          changeKey: 'execution:' + evidence.outcome,
+          change: 'execution_' + evidence.outcome,
+          occurredAt: evidence.outcome === 'not_included' ? evidence.nonInclusionProof.checkedAt : evidence.observation.submittedAt,
         });
       }
     });

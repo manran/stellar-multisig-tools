@@ -97,7 +97,7 @@ export async function inspectContractInterface(
   const network = normalizedNetwork(networkValue);
   const contractId = contractIdValue.trim();
   if (!isValidContractId(contractId)) {
-    throw new ContractCallServiceError('A valid Stellar C... contract address is required.', 400, 'invalid_contract');
+    throw new ContractCallServiceError('Provide a valid Stellar C... address in the contract query parameter.', 400, 'invalid_contract');
   }
   try {
     const loaded = await (dependencies.interfaceLoader ?? loadContractInterface)(contractId, network);
@@ -111,6 +111,11 @@ export async function inspectContractInterface(
     };
   } catch (cause) {
     if (cause instanceof ContractCallServiceError) throw cause;
+    // SDK getContractInstance returns this specific error for an absent live entry.
+    if (cause && typeof cause === 'object' && 'code' in cause && cause.code === 404
+      && 'message' in cause && cause.message === 'Could not obtain contract instance from server') {
+      throw new ContractCallServiceError('No live contract instance found on the selected network.', 404, 'contract_not_found');
+    }
     throw new ContractCallServiceError(
       cause instanceof Error ? cause.message : 'Unable to load this contract interface.',
       502,

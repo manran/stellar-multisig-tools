@@ -1,51 +1,56 @@
-import { StrictMode, useEffect, useState } from 'react';
+import { Component as ReactComponent, lazy, StrictMode, Suspense, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
-import AgentAccessApp from './AgentAccessApp';
-import ActivityApp from './ActivityApp';
-import AddressBookApp from './AddressBookApp';
 import { AddressBookProvider } from './AddressBookContext';
-import AccountSigningEntryApp from './AccountSigningEntryApp';
-import ContractsApp from './ContractsApp';
-import ContractWorkspaceApp from './ContractWorkspaceApp';
 import { ContractWorkspaceProvider } from './ContractWorkspaceContext';
-import DemoTreasuryApp from './DemoTreasuryApp';
-import InboxEntryApp from './InboxEntryApp';
-import IntegrationAdminApp from './IntegrationAdminApp';
-import TestnetIntegrationApp from './TestnetIntegrationApp';
-import LegalApp from './LegalApp';
-import MultisigDesignerApp from './MultisigDesignerApp';
-import NewTransactionApp from './NewTransactionApp';
-import RequestApp from './RequestApp';
-import SigningRoomApp from './SigningRoomApp';
-import SorobanIntentApp from './SorobanIntentApp';
 import StellarHomeApp from './StellarHomeApp';
 import { StellarWalletProvider } from './StellarWalletContext';
-import TreasuryApp from './TreasuryApp';
-import TreasuryBoxSettingsApp from './TreasuryBoxSettingsApp';
-import TransactionReceiptApp from './TransactionReceiptApp';
 import { canonicalStellarContentLocationForLocation, canonicalStellarRuntimeLocationForLocation, navigateWorkspace, WORKSPACE_NAVIGATION_EVENT } from './workspaceNavigation';
 import { fixedClientStellarDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork';
 import { isCanonicalStellarContentPath, stellarWorkspaceRouteForPath } from './workspaceRoutes';
 import type { StellarWorkspaceRouteKind } from './workspaceRoutes';
 
+const AgentAccessApp = lazy(() => import('./AgentAccessApp'));
+const ActivityApp = lazy(() => import('./ActivityApp'));
+const AddressBookApp = lazy(() => import('./AddressBookApp'));
+const AccountSigningEntryApp = lazy(() => import('./AccountSigningEntryApp'));
+const ContractsApp = lazy(() => import('./ContractsApp'));
+const ContractWorkspaceApp = lazy(() => import('./ContractWorkspaceApp'));
+const DemoTreasuryApp = lazy(() => import('./DemoTreasuryApp'));
+const InboxEntryApp = lazy(() => import('./InboxEntryApp'));
+const IntegrationAdminApp = lazy(() => import('./IntegrationAdminApp'));
+const TestnetIntegrationApp = lazy(() => import('./TestnetIntegrationApp'));
+const LegalApp = lazy(() => import('./LegalApp'));
+const MultisigDesignerApp = lazy(() => import('./MultisigDesignerApp'));
+const NewTransactionApp = lazy(() => import('./NewTransactionApp'));
+const RequestApp = lazy(() => import('./RequestApp'));
+const SigningRoomApp = lazy(() => import('./SigningRoomApp'));
+const SorobanIntentApp = lazy(() => import('./SorobanIntentApp'));
+const TreasuryApp = lazy(() => import('./TreasuryApp'));
+const TemplatesApp = lazy(() => import('./TemplatesApp'));
+const TreasuryBoxSettingsApp = lazy(() => import('./TreasuryBoxSettingsApp'));
+const TransactionReceiptApp = lazy(() => import('./TransactionReceiptApp'));
+
 interface RouteMatch {
-  kind: StellarWorkspaceRouteKind;
+  kind: StellarWorkspaceRouteKind | 'not-found';
   redirectTo?: string;
 }
 
 function routeFor(pathname: string): RouteMatch {
   const matched = stellarWorkspaceRouteForPath(pathname);
   if (matched) return { kind: matched.kind };
-  return { kind: 'inbox', redirectTo: '' };
+  return { kind: 'not-found' };
 }
 
-function titleFor(kind: StellarWorkspaceRouteKind) {
+function titleFor(kind: RouteMatch['kind']) {
   switch (kind) {
+    case 'not-found': return 'Page not found | MultiSig Tools';
     case 'home': return 'MultiSig Tools for Stellar | Shared authorization without shared custody';
     case 'demo': return 'Interactive Demo | MultiSig Tools';
     case 'inbox': return 'Inbox | MultiSig Tools';
     case 'new': return 'New proposal | MultiSig Tools';
+    case 'templates': return 'Templates | MultiSig Tools';
     case 'contracts': return 'Contracts | MultiSig Tools';
     case 'contract-workspace': return 'Contract Workspace | MultiSig Tools';
     case 'account-signing': return 'Set up multisig | MultiSig Tools';
@@ -70,15 +75,25 @@ function currentLocationKey() {
   return `${window.location.pathname}${window.location.search}${window.location.hash}`;
 }
 
+function RouteLoading() {
+  return <main className="mx-auto max-w-4xl px-6 py-16"><p role="status" className="text-sm text-[var(--color-muted)]">Loading page...</p></main>;
+}
+
+// Failed chunk loads (for example after a deploy while a tab was open) must
+// not leave a blank screen. Do not silently restart a signing workflow.
+class RouteLoadBoundary extends ReactComponent<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    if (this.state.failed) return <main className="mx-auto max-w-xl px-6 py-16"><h1 className="text-3xl font-bold">Unable to open this page</h1><p className="mt-3 text-[var(--color-ink-2)]">Reload the page to try again.</p><button type="button" className="mst-action-primary mt-6" onClick={() => window.location.reload()}>Reload page</button></main>;
+    return this.props.children;
+  }
+}
+
 function RoutedApp() {
   const [locationKey, setLocationKey] = useState(currentLocationKey);
   const [, setNavigationRevision] = useState(0);
   const route = routeFor(window.location.pathname);
-  const canonicalContentRedirect = fixedClientStellarDeploymentNetwork() === 'testnet'
-    && isCanonicalStellarContentPath(window.location.pathname)
-    ? canonicalStellarContentLocationForLocation(window.location.href)
-    : null;
-
   useEffect(() => {
     const syncLocation = () => {
       setLocationKey(currentLocationKey());
@@ -95,6 +110,7 @@ function RoutedApp() {
 
       const url = new URL(anchor.href, window.location.href);
       if (url.origin !== window.location.origin) return;
+      if (anchor.getAttribute('href')?.startsWith('#') && url.pathname === window.location.pathname) return;
       if (!stellarWorkspaceRouteForPath(url.pathname)) return;
 
       event.preventDefault();
@@ -116,11 +132,6 @@ function RoutedApp() {
   }, []);
 
   useEffect(() => {
-    if (!canonicalContentRedirect) return;
-    window.location.replace(canonicalContentRedirect);
-  }, [canonicalContentRedirect, locationKey]);
-
-  useEffect(() => {
     document.title = titleFor(route.kind);
   }, [locationKey, route.kind]);
 
@@ -129,14 +140,16 @@ function RoutedApp() {
     navigateWorkspace(route.redirectTo, { replace: true });
   }, [locationKey, route.redirectTo]);
 
-  if (canonicalContentRedirect || route.redirectTo !== undefined) return null;
-  if (route.kind === 'demo') return <DemoTreasuryApp />;
+  if (route.redirectTo !== undefined) return null;
+  if (route.kind === 'not-found') return <main className="mx-auto max-w-xl px-6 py-16"><h1 className="text-3xl font-bold">Page not found</h1><p className="mt-4">This page does not exist.</p><a className="mst-action-primary mt-6 inline-flex" href="/">Return to home</a></main>;
+  if (route.kind === 'demo') return <RouteLoadBoundary key={locationKey}><Suspense fallback={<RouteLoading />}><DemoTreasuryApp /></Suspense></RouteLoadBoundary>;
 
   let Component;
   switch (route.kind) {
     case 'home': Component = StellarHomeApp; break;
     case 'inbox': Component = InboxEntryApp; break;
     case 'new': Component = NewTransactionApp; break;
+    case 'templates': Component = TemplatesApp; break;
     case 'contracts': Component = ContractsApp; break;
     case 'contract-workspace': Component = ContractWorkspaceApp; break;
     case 'account-signing': Component = AccountSigningEntryApp; break;
@@ -160,7 +173,11 @@ function RoutedApp() {
     <StellarWalletProvider>
       <ContractWorkspaceProvider>
         <AddressBookProvider>
-          <Component key={route.kind === 'request' || route.kind === 'authorization' || route.kind === 'receipt' || route.kind === 'contract-workspace' ? locationKey : route.kind} />
+          <RouteLoadBoundary key={route.kind}>
+            <Suspense fallback={<RouteLoading />}>
+              <Component key={route.kind === 'request' || route.kind === 'authorization' || route.kind === 'receipt' || route.kind === 'contract-workspace' || route.kind === 'new' ? locationKey : route.kind} />
+            </Suspense>
+          </RouteLoadBoundary>
         </AddressBookProvider>
       </ContractWorkspaceProvider>
     </StellarWalletProvider>

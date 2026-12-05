@@ -1,3 +1,4 @@
+import { displayAmount } from './stellar/displayFormat';
 import { useEffect, useMemo, useState } from 'react';
 import { useCopyFeedback } from './stellar/useCopyFeedback';
 import {
@@ -76,7 +77,7 @@ function TreasuryCard({
           <div className="mt-1 font-mono text-xs text-neutral-500 dark:text-neutral-400" title={account.accountId}>{shortAccount(account.accountId)}</div>
         </div>
         <div className="shrink-0 text-right">
-          <div className="text-lg font-bold">{account.nativeBalance} XLM</div>
+          <div className="text-lg font-bold">{account.nativeBalance === undefined ? 'Unknown' : displayAmount(account.nativeBalance)} XLM</div>
           <div className="text-xs text-neutral-500 dark:text-neutral-400">Native balance</div>
         </div>
       </div>
@@ -231,7 +232,7 @@ function TreasuryDetail({
             {!adopted && relationship === 'personal_account' && <a href={treasurySigningHref(account.accountId, network, 'create-treasury')} className="mst-action-primary mt-3"><Plus className="h-4 w-4" />Create treasury</a>}
             {!adopted && relationship !== 'personal_account' && <button type="button" onClick={onAdopt} className="mst-action-secondary mt-3"><Plus className="h-4 w-4" />Use as Treasury</button>}
           </div>
-          <div className="mst-treasury-detail__balance"><div className="text-xl font-bold tabular-nums">{account.nativeBalance} XLM</div><div className="text-xs text-[var(--color-muted)]">Native balance · {assets.length} {assets.length === 1 ? 'asset' : 'assets'}</div></div>
+          <div className="mst-treasury-detail__balance"><div className="text-xl font-bold tabular-nums">{account.nativeBalance === undefined ? 'Unknown' : displayAmount(account.nativeBalance)} XLM</div><div className="text-xs text-[var(--color-muted)]">Native balance · {assets.length} {assets.length === 1 ? 'asset' : 'assets'}</div></div>
         </div>
 
         {adopted && (
@@ -424,7 +425,7 @@ export default function TreasuryApp() {
         <div className="mx-auto max-w-6xl">
           {!accountParam && <PageHeader title="Treasuries" description="Shared accounts you can authorize. Start a proposal or review their signing rules." />}
 
-          {!address && <section className="mx-auto max-w-xl py-14 sm:py-20"><Vault className="h-8 w-8 text-[var(--color-muted)]" /><h2 className="mt-5 text-3xl font-bold">Connect a wallet</h2><p className="mt-2 text-base leading-7 text-[var(--color-ink-2)]">We'll use public Stellar account data to find accounts this wallet can help authorize.</p><button type="button" disabled={busy} onClick={() => void connect()} className="mst-action-primary mt-6 disabled:opacity-50"><WalletCards className="h-4 w-4" />{busy ? 'Opening wallets…' : 'Connect wallet'}</button></section>}
+          {!address && <section className="mx-auto max-w-xl py-14 sm:py-20"><Vault className="h-8 w-8 text-[var(--color-muted)]" /><h2 className="mt-5 text-3xl font-bold">Connect wallet</h2><p className="mt-2 text-base leading-7 text-[var(--color-ink-2)]">We'll use public Stellar account data to find accounts this wallet can help authorize.</p><button type="button" disabled={busy} onClick={() => void connect()} className="mst-action-primary mt-6 disabled:opacity-50"><WalletCards className="h-4 w-4" />{busy ? 'Opening wallets…' : 'Connect wallet'}</button></section>}
 
           {address && !privateReady && !accountParam && <section className="mst-treasury-action-row mt-5"><div><div className="font-semibold">Treasury names are private</div><p className="mt-1 text-sm leading-6 text-[var(--color-muted)]">Public account relationships are available now. Confirm this wallet only when you want to load shared Treasury names and other private details.</p></div><button type="button" disabled={authBusy} onClick={() => void unlock()} className="mst-action-secondary shrink-0 disabled:opacity-50">{authBusy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}Show private details</button></section>}
 

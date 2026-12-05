@@ -6,6 +6,7 @@ import { STELLAR_TESTNET_ORIGIN } from '@multisig-tools/stellar-core/deploymentO
 import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { useCopyFeedback } from './stellar/useCopyFeedback';
 import './integration-admin.css';
+import StellarHeader from './StellarHeader';
 
 interface RuntimeConfig {
   fixedNetwork: StellarNetwork | null;
@@ -88,7 +89,7 @@ export default function TestnetIntegrationApp() {
     </main>;
   }
 
-  return <main className="integration-admin-shell px-4 py-8 sm:px-6 lg:px-8">
+  return <><StellarHeader landing /><main className="integration-admin-shell px-4 py-8 sm:px-6 lg:px-8">
     <div className="mx-auto max-w-6xl">
       <header className="pb-6">
         <p className="ia-kicker">Developers · Testnet</p>
@@ -101,5 +102,5 @@ export default function TestnetIntegrationApp() {
         onCancel={() => { window.location.href = `${STELLAR_PUBLIC_DOCS_BASE}/developers`; }}
       />
     </div>
-  </main>;
+  </main></>;
 }

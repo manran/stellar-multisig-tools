@@ -1,10 +1,11 @@
-import type { AgentAccessLevel } from '@multisig-tools/stellar-core/agentAccessTypes.js';
+import type { AgentAccessLevel } from '@multisig-tools/stellar-core/agentAccessTypes';
 import type {
   AgentTaskAction,
   AgentTaskProjection,
-} from '@multisig-tools/stellar-core/agentTaskTypes.js';
-import type { SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes.js';
+} from '@multisig-tools/stellar-core/agentTaskTypes';
+import { isClassicExecutionUnresolved, type SigningRequestSnapshot } from '@multisig-tools/stellar-core/requestTypes';
 import type { SorobanIntentAuthorizationSnapshot } from './sorobanIntentAuthorizationService.js';
+import { successfulSorobanExecution, unresolvedSorobanPreparations } from './sorobanIntentStore.js';
 import type {
   StoredSorobanIntent,
   StoredSorobanIntentExecutionObservation,
@@ -12,6 +13,12 @@ import type {
 } from './sorobanIntentStore.js';
 
 const ACCESS_RANK: Record<AgentAccessLevel, number> = { read: 1, write: 2, sign: 3 };
+const TASK_OPERATIONS: Record<AgentTaskAction['code'], string> = {
+  contribute_signature: 'proposal.contribute', decline: 'proposal.decline',
+  contribute_authorization: 'contract.intent.contribute',
+  prepare_execution: 'contract.intent.execution.prepare', refresh_execution: 'contract.intent.execution.prepare',
+  resume_execution: 'contract.intent.execution.resume', reconcile_execution: 'contract.intent.execution.reconcile', replan: 'contract.intent.replan', cancel: 'contract.intent.cancel',
+};
 
 function action(
   code: AgentTaskAction['code'],
@@ -20,6 +27,11 @@ function action(
 ): AgentTaskAction {
   return {
     code,
+    operationId: TASK_OPERATIONS[code],
+    ...(code === 'decline' ? { bodyDefaults: { decision: 'decline' } }
+      : code === 'contribute_signature' ? { requiredInputs: ['signedXdr'] }
+      : code === 'contribute_authorization' ? { requiredInputs: ['entryIndex', 'signatureBase64'] }
+      : { bodyDefaults: { action: code } }),
     requiredAccess,
     available: ACCESS_RANK[credentialAccess] >= ACCESS_RANK[requiredAccess],
   };
@@ -38,17 +50,25 @@ export function projectClassicAgentTask({
 }): AgentTaskProjection {
   let state: AgentTaskProjection['state'];
   let nextActions: AgentTaskAction[] = [];
+  const signatureRequired = request.status === 'awaiting_signatures' && request.statusReason !== 'quorum_unreachable' && !hasSigned && !declined;
 
   if (request.status === 'submitted') state = 'completed';
+  else if (isClassicExecutionUnresolved(request)) state = 'execution_unknown';
   else if (request.status === 'expired') state = 'expired';
   else if (request.status === 'stale' || request.status === 'blocked') state = 'failed';
-  else if (request.status === 'awaiting_signatures' && !hasSigned && !declined) {
-    state = 'action_required';
+  else if (signatureRequired) {
     nextActions = [
       action('contribute_signature', 'sign', credentialAccess),
       action('decline', 'write', credentialAccess),
     ];
-  } else state = 'waiting';
+    state = nextActions.some((item) => item.available) ? 'action_required' : 'waiting';
+  } else {
+    state = 'waiting';
+    // Reconsideration is optional, not a new demand to sign.
+    if (request.status === 'awaiting_signatures' && !hasSigned && (declined || request.statusReason === 'quorum_unreachable')) {
+      nextActions = [{ ...action('contribute_signature', 'sign', credentialAccess), reviewRequired: true }];
+    }
+  }
 
   return {
     version: 1,
@@ -56,13 +76,21 @@ export function projectClassicAgentTask({
     kind: 'classic_transaction',
     network: request.network,
     state,
+    signatureRequired,
     nextActions,
     ...(request.expiresAt ? { expiresAt: request.expiresAt } : {}),
+    ...(request.executionOutcome ? { executionOutcome: request.executionOutcome } : {}),
     ...(request.submission ? {
       result: {
         transactionHash: request.submission.transactionHash,
         ledger: request.submission.ledger,
         successful: true,
+      },
+    } : request.executionOutcome?.outcome === 'failed' ? {
+      result: {
+        transactionHash: request.executionOutcome.observation.transactionHash,
+        ledger: request.executionOutcome.observation.ledger,
+        successful: false,
       },
     } : {}),
   };
@@ -126,11 +154,9 @@ export function projectSorobanAgentTask({
   now?: Date;
 }): AgentTaskProjection {
   const latestPreparation = latestBy(currentPreparations(stored, preparations), (item) => item.preparedAt);
-  const latestObservation = latestBy(currentObservations(stored, observations), (item) => item.observedAt);
-  const preparationExpired = Boolean(
-    latestPreparation?.validUntil
-    && Date.parse(latestPreparation.validUntil) <= now.getTime(),
-  );
+  const latestObservation = successfulSorobanExecution(observations)
+    ?? latestBy(currentObservations(stored, observations), (item) => item.observedAt);
+  const unresolved = unresolvedSorobanPreparations(preparations, observations);
   const canCancel = !stored.integration && stored.creatorAddress === principalAddress;
   const needsPrincipalAuthorization = authorization.authorizers.some((authorizer) =>
     !authorizer.ready
@@ -140,11 +166,30 @@ export function projectSorobanAgentTask({
   let state: AgentTaskProjection['state'];
   let nextActions: AgentTaskAction[] = [];
   if (latestObservation?.successful) state = 'completed';
-  else if (stored.cancellation || authorization.status === 'cancelled') state = 'cancelled';
-  else if (latestObservation && !latestObservation.successful) state = 'failed';
-  else if (authorization.status === 'expired') {
+  else if (unresolved.length) {
     state = 'action_required';
-    nextActions = [action('replan', 'write', credentialAccess)];
+    nextActions = [{ ...action('reconcile_execution', 'write', credentialAccess),
+      ...(unresolved.length === 1 ? { bodyDefaults: { action: 'reconcile_execution', transactionHash: unresolved[0].transactionHash } } : { requiredInputs: ['transactionHash'] }) }];
+    const pending = unresolved.length === 1 ? unresolved[0] : undefined;
+    if (!stored.integration && !stored.cancellation && pending
+      && (pending.hasReleasedExecution || pending.releasedExecution)
+      && pending.preparedByAddress === principalAddress
+      && pending.authorizationPlanRevision === currentRevision(stored)
+      && pending.authorizationPlanDigest === stored.authorizationPlan.authorizationPlanDigest
+      && authorization.status === 'authorization_ready' && pending.validUntil
+      && Date.parse(pending.validUntil) > now.getTime()) {
+      nextActions.push({ ...action('resume_execution', 'write', credentialAccess),
+        bodyDefaults: { action: 'resume_execution', transactionHash: pending.transactionHash } });
+    }
+
+  }
+  else if (stored.cancellation || authorization.status === 'cancelled') state = 'cancelled';
+  else if (authorization.status === 'expired') {
+    state = 'expired';
+    if (!stored.integration) {
+      state = 'action_required';
+      nextActions = [action('replan', 'write', credentialAccess)];
+    }
   } else if (authorization.status === 'blocked') state = 'failed';
   else if (authorization.status === 'awaiting_authorization') {
     state = needsPrincipalAuthorization ? 'action_required' : 'waiting';
@@ -153,18 +198,32 @@ export function projectSorobanAgentTask({
     }
   } else if (stored.integration) {
     state = 'waiting';
-  } else if (!latestPreparation || preparationExpired) {
+  } else {
     state = 'action_required';
     nextActions = [action(
-      preparationExpired ? 'refresh_execution' : 'prepare_execution',
+      latestPreparation ? 'refresh_execution' : 'prepare_execution',
       'write',
       credentialAccess,
     )];
-  } else state = 'waiting';
+  }
 
-  if (canCancel && state !== 'completed' && state !== 'cancelled') {
+  nextActions = nextActions.map(item => item.code === 'prepare_execution' || item.code === 'refresh_execution'
+    ? { ...item, requiredInputs: ['executor'] } : item);
+
+  if (canCancel && !unresolved.length && state !== 'completed' && state !== 'cancelled') {
     nextActions = [...nextActions, action('cancel', 'write', credentialAccess)];
   }
+
+  if (!unresolved.length && (preparations.length || observations.length) && !latestObservation?.successful) {
+    nextActions = nextActions.map((item) => ['prepare_execution', 'refresh_execution', 'replan'].includes(item.code)
+      ? { ...item, reviewRequired: true as const } : item);
+  }
+
+  const signatureRequired = state === 'action_required' && !unresolved.length
+    && authorization.status === 'awaiting_authorization' && needsPrincipalAuthorization;
+  const hasAvailableAction = nextActions.some((item) => item.available);
+  if (state === 'action_required' && !hasAvailableAction) state = 'waiting';
+  else if (state === 'waiting' && hasAvailableAction) state = 'action_required';
 
   const expiry = earliestExpiry(authorization);
   return {
@@ -173,8 +232,10 @@ export function projectSorobanAgentTask({
     kind: 'soroban_contract',
     network: stored.network,
     state,
+    signatureRequired,
     nextActions,
-    ...(authorization.status === 'awaiting_authorization' ? { waitingFor: unresolvedAuthorizers(authorization) } : {}),
+    ...(state !== 'completed' && unresolved.length ? { unresolvedTransactionHashes: unresolved.map((item) => item.transactionHash) } : {}),
+    ...(state !== 'completed' && !unresolved.length && authorization.status === 'awaiting_authorization' ? { waitingFor: unresolvedAuthorizers(authorization) } : {}),
     ...(expiry !== undefined ? { expiresAtLedger: expiry } : {}),
     ...(latestObservation ? {
       result: {

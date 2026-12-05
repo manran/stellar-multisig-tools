@@ -6,9 +6,11 @@ import { explicitNetworkFromSearch, resolveNetworklessWalletContext } from './st
 import {
   connectWalletIdentity,
   getConnectedWalletIdentity,
+  hasRememberedWalletSelection,
   isWalletAuthEntrySigningUnsupported,
   isWalletMessageSigningUnsupported,
   isWalletSelectionCancelled,
+  isWalletSelectionInProgress,
   signAuthEntryWithWallet,
   signMessageWithWallet,
   signTransactionWithWallet,
@@ -41,6 +43,7 @@ interface StellarWalletContextValue {
   alignNetworkContext: (network: StellarNetwork) => Promise<void>;
   selectNetworkContext: (network: StellarNetwork) => Promise<void>;
   sign: (xdr: string, network: StellarNetwork) => Promise<string>;
+  approveAgentGrant: (message: string, challengeXdr: string, network: StellarNetwork) => Promise<{ mode: 'sep53'; signature: string } | { mode: 'transaction'; transaction: string }>;
   signAuthEntry: (preimageXdr: string, network: StellarNetwork) => Promise<{ signatureBase64: string; signerAddress: string }>;
   accountMenuOpen: boolean;
   setAccountMenuOpen: (open: boolean) => void;
@@ -182,7 +185,7 @@ export function StellarWalletProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshWalletIdentity = useCallback(async (): Promise<WalletIdentity | null> => {
-    if (autoIdentitySuppressedRef.current) return null;
+    if (autoIdentitySuppressedRef.current || isWalletSelectionInProgress()) return null;
     try {
       const identity = await getConnectedWalletIdentity();
       applyWalletIdentity(identity);
@@ -250,6 +253,7 @@ export function StellarWalletProvider({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [unlockExpiresAt, clearUnlockState]);
 
+  const hasSelectedAddress = Boolean(address);
   useEffect(() => {
     let disposed = false;
     let unsubscribe: (() => void) | null = null;
@@ -257,22 +261,31 @@ export function StellarWalletProvider({ children }: { children: ReactNode }) {
     let consecutiveReadFailures = 0;
     let retryTimer: number | null = null;
 
-    void subscribeWalletIdentity((identity) => {
-      if (disposed) return;
-      if (identity && autoIdentitySuppressedRef.current) return;
-      consecutiveReadFailures = 0;
-      applyWalletIdentity(identity);
-    }).then((stop) => {
-      if (disposed) stop();
-      else unsubscribe = stop;
-    });
+    let subscribing = false;
+    const observeWallet = () => {
+      if (unsubscribe || subscribing || disposed) return;
+      subscribing = true;
+      void subscribeWalletIdentity((identity) => {
+        if (disposed || isWalletSelectionInProgress()) return;
+        if (identity && autoIdentitySuppressedRef.current) return;
+        consecutiveReadFailures = 0;
+        applyWalletIdentity(identity);
+      }).then((stop) => {
+        if (disposed) stop();
+        else unsubscribe = stop;
+      }).catch(() => {
+        // Explicit connect/sign still surfaces wallet errors.
+      }).finally(() => { subscribing = false; });
+    };
 
     const refreshQuietly = () => {
-      if (disposed || refreshInFlight || document.visibilityState !== 'visible' || autoIdentitySuppressedRef.current) return;
+      if (disposed || refreshInFlight || document.visibilityState !== 'visible' || autoIdentitySuppressedRef.current || isWalletSelectionInProgress()) return;
+      if (!hasSelectedAddress && !hasRememberedWalletSelection()) return;
+      observeWallet();
       refreshInFlight = true;
       void refreshWalletIdentity()
         .then((identity) => {
-          if (disposed) return;
+          if (disposed || isWalletSelectionInProgress()) return;
           if (identity) {
             consecutiveReadFailures = 0;
             return;
@@ -307,7 +320,7 @@ export function StellarWalletProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('focus', refreshOnFocus);
       document.removeEventListener('visibilitychange', refreshOnVisible);
     };
-  }, [applyWalletIdentity, refreshWalletIdentity]);
+  }, [applyWalletIdentity, refreshWalletIdentity, hasSelectedAddress]);
 
   const connect = useCallback(async () => {
     setBusy(true);
@@ -387,6 +400,25 @@ export function StellarWalletProvider({ children }: { children: ReactNode }) {
     } catch (cause) {
       setError(errorMessage(cause, 'The wallet could not sign this transaction.'));
       throw cause;
+    } finally {
+      setBusy(false);
+    }
+  }, [resolveWalletIdentity]);
+
+  const approveAgentGrant = useCallback(async (message: string, challengeXdr: string, grantNetwork: StellarNetwork) => {
+    setBusy(true);
+    setError('');
+    try {
+      const identity = await resolveWalletIdentity(grantNetwork);
+      if (identity.network !== grantNetwork) throw new Error('Select a wallet on the pairing request network.');
+      try {
+        const signature = await signMessageWithWallet(message, grantNetwork, identity.address);
+        return { mode: 'sep53' as const, signature };
+      } catch (cause) {
+        if (!isWalletMessageSigningUnsupported(cause)) throw cause;
+        const transaction = await signTransactionWithWallet(challengeXdr, grantNetwork, identity.address);
+        return { mode: 'transaction' as const, transaction };
+      }
     } finally {
       setBusy(false);
     }
@@ -543,6 +575,7 @@ export function StellarWalletProvider({ children }: { children: ReactNode }) {
       alignNetworkContext,
       selectNetworkContext,
       sign,
+      approveAgentGrant,
       signAuthEntry,
       accountMenuOpen,
       setAccountMenuOpen,

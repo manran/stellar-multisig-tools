@@ -36,7 +36,7 @@ test('primary wallet menu does not expose workspace philosophy or unlock duratio
   assert.doesNotMatch(account, /Default unlock duration/);
   assert.doesNotMatch(account, /Private data/);
   assert.doesNotMatch(account, />Manage</);
-  assert.match(account, /Sign in to workspace/);
+  assert.match(account, /Confirm wallet/);
   assert.match(account, /onClick=\{\(\) => void signIn\(\)\}/);
   assert.match(account, /Lock private workspace/);
 });
@@ -55,7 +55,7 @@ test('new transaction entry keeps primary actions separate from low-frequency St
   assert.match(contractComposer, /inspectContractOperation\(contractId, network\)/);
   assert.match(contractComposer, /fetch\('\/api\/intent'/);
   assert.doesNotMatch(contractComposer, /contractArgumentsToScVals/);
-  assert.match(contractComposer, /source-free Soroban Intent/);
+  assert.match(contractComposer, /First review and collect the required contract approvals/);
   assert.match(contractComposer, /Transaction construction happens only after the required Soroban authorization is complete/);
   assert.ok(app.indexOf('Import a prepared transaction') < app.indexOf('More transaction types'));
   assert.match(app, /stellarHref\('\/new\/import'\)/);
@@ -82,7 +82,7 @@ test('transaction lifetime uses one shared button-group primitive across Human c
     assert.match(composer, /TransactionLifetimePicker/);
   }
   assert.doesNotMatch(contractCall, /TransactionLifetimePicker/);
-  assert.match(contractCall, /No transaction source, sequence, fee, lifetime or envelope signature is chosen/);
+  assert.match(contractCall, /Choose the transaction source and fee after approval/);
 });
 
 test('connected home switches to an actionable Dashboard without a first-use choice modal', () => {
@@ -92,7 +92,7 @@ test('connected home switches to an actionable Dashboard without a first-use cho
   assert.match(home, /if \(sessionAddress\) return <StellarDashboardApp \/>/);
   assert.match(home, /fixedClientStellarDeploymentNetwork\(\) === 'testnet' \? <StellarTestnetLandingApp \/> : <StellarLandingApp \/>/);
   assert.match(main, /case 'home': Component = StellarHomeApp/);
-  assert.match(dashboard, /requests\?: InboxRequestSnapshot\[\]/);
+  assert.match(dashboard, /loadCompleteHumanInbox\(/);
   assert.match(dashboard, /inboxViewerActionNeedsAction/);
   assert.match(dashboard, /slice\(0, 3\)/);
   assert.match(dashboard, /navigateWorkspace\('\/request'/);
@@ -161,7 +161,7 @@ test('Activity shows Human coordination progress without turning email delivery 
 
 test('assigned signer view progress requires verified Human session and stays outside Activity retention', () => {
   const guidance = source('../SigningGuidance.tsx');
-  const requestApi = ['request.ts', 'request/requestRouteContext.ts', 'request/requestGetHandler.ts', 'request/requestPostHandler.ts', 'request/requestMutationHandlers.ts'].map((f) => source('../../../stellar-api/stellar/routes/' + f)).join('\n');
+  const requestApi = source('../../../stellar-api/stellar/routes/request.ts');
 
   assert.match(guidance, /assignment\?\.viewedAt/);
   assert.match(guidance, />\s*Viewed\s*</);
@@ -200,7 +200,7 @@ test('Activity retention explains that the share link ends without implying the 
 test('external-service work keeps final execution out of signer UI', () => {
   const request = source('../RequestApp.tsx') + '\n' + source('../RequestSubmissionPanel.tsx') + '\n' + source('../RequestAdvancedPanel.tsx');
   const intent = source('../SorobanIntentApp.tsx');
-  const requestApi = ['request.ts', 'request/requestRouteContext.ts', 'request/requestGetHandler.ts', 'request/requestPostHandler.ts', 'request/requestMutationHandlers.ts'].map((f) => source('../../../stellar-api/stellar/routes/' + f)).join('\n');
+  const requestApi = source('../../../stellar-api/stellar/routes/request.ts');
   const intentApi = source('../../../stellar-api/stellar/routes/intent.ts');
 
   assert.match(request, /snapshot\.execution\?\.mode === 'external'/);
@@ -218,7 +218,7 @@ test('external-service work keeps final execution out of signer UI', () => {
   assert.match(intent, /owns final execution for this Intent/);
   assert.match(intent, /Executor account/);
   assert.match(intent, /The executor account is not bound yet/);
-  assert.match(intent, /Checking verifies the network directly; it does not submit anything/);
+  assert.match(intent, /Checking does not submit anything/);
   assert.match(intentApi, /external_executor_required/);
   assert.match(intentApi, /resolveAndBindIntegrationSorobanExecutor/);
   assert.match(intentApi, /configuredSorobanManagedExecutor/);
@@ -246,9 +246,10 @@ test('Testnet is a network-bound runtime while public Docs live on the dedicated
   const routes = source('../workspaceRoutes.ts');
   const agentDocs = source('../../../docs/content/stellar/developers/agent-api.mdx');
 
-  assert.match(main, /fixedClientStellarDeploymentNetwork\(\) === 'testnet'/);
-  assert.match(main, /isCanonicalStellarContentPath\(window\.location\.pathname\)/);
-  assert.match(main, /window\.location\.replace\(canonicalContentRedirect\)/);
+  assert.doesNotMatch(main, /canonicalContentRedirect/);
+  assert.doesNotMatch(testnetLanding, /STELLAR_MAINNET_ORIGIN/);
+  assert.match(testnetLanding, /Test shared Stellar approvals safely/);
+  assert.doesNotMatch(footer, /canonicalStellarContentHref/);
   assert.doesNotMatch(main, /DocsApp/);
   assert.match(testnetLanding, /Stellar Testnet/);
   assert.match(testnetLanding, /Dedicated Testnet sandbox/);

@@ -1,14 +1,14 @@
-import type { ActivityCoordinationEvent, ActivityEvent, ActivityFactEvent } from '@multisig-tools/stellar-core/activityTypes.js';
-import type { AgentActorProvenance } from '@multisig-tools/stellar-core/agentAccessTypes.js';
-import type { MachineCallerProvenance } from '@multisig-tools/stellar-core/coordinationActorTypes.js';
-import type { RequestIntegrationContext } from '@multisig-tools/stellar-core/integrationTypes.js';
-import type { ExecutionPolicy } from '@multisig-tools/stellar-core/executionPolicy.js';
-import type { PrivateCommitmentRecord } from '@multisig-tools/stellar-core/privateCommitment.js';
-import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote.js';
-import type { SorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects.js';
-import type { SorobanRequestOrigin } from '@multisig-tools/stellar-core/requestTypes.js';
-import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
-import type { ReusableTemplateRef } from '@multisig-tools/stellar-core/reusableTemplate.js';
+import type { ActivityCoordinationEvent, ActivityEvent, ActivityFactEvent } from '@multisig-tools/stellar-core/activityTypes';
+import type { AgentActorProvenance } from '@multisig-tools/stellar-core/agentAccessTypes';
+import type { MachineCallerProvenance } from '@multisig-tools/stellar-core/coordinationActorTypes';
+import type { RequestIntegrationContext } from '@multisig-tools/stellar-core/integrationTypes';
+import type { ExecutionPolicy } from '@multisig-tools/stellar-core/executionPolicy';
+import type { PrivateCommitmentRecord } from '@multisig-tools/stellar-core/privateCommitment';
+import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote';
+import type { SorobanEffectsSnapshot } from '@multisig-tools/stellar-core/sorobanEffects';
+import type { ClassicTerminalExecutionEvidence, SorobanRequestOrigin } from '@multisig-tools/stellar-core/requestTypes';
+import type { StellarAccountSnapshot, StellarNetwork } from '@multisig-tools/stellar-core/types';
+import type { ReusableTemplateRef } from '@multisig-tools/stellar-core/reusableTemplate';
 
 export interface StoredSigningRequest {
   version: 1;
@@ -32,6 +32,8 @@ export interface StoredSigningRequest {
   executionPolicy?: ExecutionPolicy;
   /** Candidate signer addresses captured from fresh policy at Request creation. Discovery only, never authorization evidence. */
   discoverySignerKeys?: string[];
+  /** Signing policy observed when this proposal was frozen; receipt evidence only. */
+  reviewSourceAccounts?: StellarAccountSnapshot[];
   /** SHA-256 of the private bearer token for a shared request link. */
   capabilityHash?: string;
   /** Immutable first off-chain note when private context is supplied at request creation. */
@@ -70,11 +72,24 @@ export interface StoredSubmissionResult {
   transactionHash: string;
   ledger: number;
   submittedAt: string;
+  ledgerTransactionHash?: string;
+}
+
+export function isExternalClassicRequest(request: StoredSigningRequest): boolean {
+  // External Classic is an Integration-owned execution policy; Soroban Intent
+  // execution has its own resource and reconciliation service.
+  return request.executionPolicy?.mode === 'external';
+}
+
+export function successfulClassicEvidence(submission: StoredSubmissionResult): Extract<ClassicTerminalExecutionEvidence, { outcome: 'successful' }> {
+  const { version: _version, ...receipt } = submission;
+  return { outcome: 'successful', observed: true, observation: { ...receipt, successful: true } };
 }
 
 export interface StoredSigningRequestReadFacts {
   contributions: StoredSignatureContribution[];
   submission: StoredSubmissionResult | null;
+  executionEvidence?: ClassicTerminalExecutionEvidence | null;
 }
 
 export interface StoredRequestParticipant {
@@ -118,6 +133,8 @@ export interface SigningRequestStore {
   putContribution(id: string, contribution: StoredSignatureContribution): Promise<void>;
   getSubmission(id: string, transactionHash: string): Promise<StoredSubmissionResult | null>;
   putSubmission(id: string, submission: StoredSubmissionResult): Promise<void>;
+  getExecutionEvidence?(id: string): Promise<ClassicTerminalExecutionEvidence | null>;
+  putExecutionEvidence?(id: string, evidence: ClassicTerminalExecutionEvidence): Promise<void>;
   getRequestParticipant?(id: string, address: string): Promise<StoredRequestParticipant | null>;
   listRequestParticipants?(id: string): Promise<StoredRequestParticipant[]>;
   putRequestParticipant?(id: string, participant: StoredRequestParticipant): Promise<void>;

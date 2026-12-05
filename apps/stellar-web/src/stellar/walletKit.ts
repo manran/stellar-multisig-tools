@@ -1,9 +1,25 @@
-import { Networks } from '@stellar/stellar-sdk/base';
+import { LocalStorageKeys, Networks } from '@creit.tech/stellar-wallets-kit/types';
 import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
 import { networkPassphrase } from './formatters';
 
 let initialized = false;
 let hardwareModulesLoaded = false;
+let walletSelectionPending = false;
+let walletSelectionVersion = 0;
+
+// This persisted selection is a loading hint, not an authenticated identity.
+export function hasRememberedWalletSelection(storage?: Pick<Storage, 'getItem'>): boolean {
+  try {
+    return Boolean((storage ?? localStorage).getItem(LocalStorageKeys.selectedModuleId));
+  } catch {
+    // With restricted storage, retain the original silent discovery behavior.
+    return true;
+  }
+}
+
+export function isWalletSelectionInProgress(): boolean {
+  return walletSelectionPending;
+}
 
 const HARDWARE_WALLET_MODULE_TYPE = 'HW_WALLET';
 const LEDGER_WALLET_ID = 'LEDGER';
@@ -70,6 +86,13 @@ async function loadHardwareWalletModules() {
   ];
 }
 
+const FALLBACK_WALLET_ICON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#e1e8e4"/><rect x="8" y="12" width="24" height="17" rx="3" fill="none" stroke="#315b4c" stroke-width="2"/><path d="M25 18h7v6h-7z" fill="#315b4c"/></svg>');
+
+export function walletIconForCsp(icon: string): string {
+  // Keep the current image policy. Other providers use a local generic icon.
+  return /^(?:https:\/\/stellar\.creit\.tech\/wallet-icons\/|data:image\/)/.test(icon) ? icon : FALLBACK_WALLET_ICON;
+}
+
 async function loadKit(includeHardwareWallets = false) {
   const [{ StellarWalletsKit }, { defaultModules }, { selectedModuleId }] = await Promise.all([
     import('@creit.tech/stellar-wallets-kit/sdk'),
@@ -82,7 +105,9 @@ async function loadKit(includeHardwareWallets = false) {
 
   if (!initialized || (shouldLoadHardwareWallets && !hardwareModulesLoaded)) {
     const hardwareModules = shouldLoadHardwareWallets ? await loadHardwareWalletModules() : [];
-    StellarWalletsKit.init({ modules: [...nameVarialWallet(defaultModules()), ...hardwareModules] });
+    const modules = [...nameVarialWallet(defaultModules()), ...hardwareModules];
+    for (const module of modules) module.productIcon = walletIconForCsp(module.productIcon);
+    StellarWalletsKit.init({ modules });
     initialized = true;
     hardwareModulesLoaded = hardwareModulesLoaded || shouldLoadHardwareWallets;
   }
@@ -100,6 +125,16 @@ function isHardwareWalletModule(module: { moduleType?: unknown }): boolean {
   return module.moduleType === HARDWARE_WALLET_MODULE_TYPE;
 }
 
+// Popup wallets require interaction to read an address and do not expose a
+// network. Use the explicit Kit selection and the application network.
+export function isPopupWalletModule(module: { productId?: unknown }): boolean {
+  return module.productId === 'albedo' || module.productId === 'xbull';
+}
+
+function usesApplicationNetwork(module: { moduleType?: unknown; productId?: unknown }): boolean {
+  return isHardwareWalletModule(module) || isPopupWalletModule(module);
+}
+
 function isLedgerWalletModule(module: { productId?: unknown }): boolean {
   return module.productId === LEDGER_WALLET_ID;
 }
@@ -114,9 +149,9 @@ function setKitNetworkContext(
 async function currentWalletNetwork(
   kit: Awaited<ReturnType<typeof loadKit>>,
 ): Promise<{ network: StellarNetwork; networkSource: WalletNetworkSource }> {
-  if (isHardwareWalletModule(kit.selectedModule)) {
-    // Ledger/Trezor do not expose a network. This is Wallets Kit application
-    // context, which defaults to Mainnet until a page/transaction binds it.
+  if (usesApplicationNetwork(kit.selectedModule)) {
+    // Ledger/Trezor and Albedo/xBull do not expose a wallet network. The
+    // page/transaction binds the Kit's application network.
     const { selectedNetwork } = await import('@creit.tech/stellar-wallets-kit/state');
     return { network: networkFromPassphrase(selectedNetwork.value), networkSource: 'application' };
   }
@@ -136,6 +171,7 @@ export function walletActionErrorMessage(cause: unknown, fallback: string): stri
   if (lower.includes('0x5515') || lower.includes('locked device') || lower.includes('device is locked')) {
     return 'Ledger is locked. Unlock the device, open the Stellar app, then try again. (Ledger 0x5515)';
   }
+  if (isWalletUserRejected(cause)) return 'You did not approve the wallet request. You can try again.';
   return message || fallback;
 }
 
@@ -180,32 +216,114 @@ export function isWalletAuthEntrySigningUnsupported(cause: unknown): boolean {
   );
 }
 
+/** Keep the Kit's wallet and hardware-account selection logic; provide native modal
+ * focus containment and keyboard semantics for its pinned 2.6.0 list UI. */
+async function accessibleWalletSelection(kit: Awaited<ReturnType<typeof loadKit>>) {
+  const { closeEvent } = await import('@creit.tech/stellar-wallets-kit/state');
+  const dialog = document.createElement('dialog');
+  dialog.className = 'mst-wallet-dialog';
+  dialog.setAttribute('aria-label', 'Choose a wallet');
+  const observer = new MutationObserver(() => enhance());
+  let cancelRequested = false;
+  let cancelTimer: ReturnType<typeof setTimeout> | undefined;
+  function closeWhenReady() {
+    // The Kit subscribes to closeEvent after refreshing wallet availability.
+    // Retry the close event only while a requested cancellation is pending.
+    if (!cancelRequested || !dialog.open) return;
+    closeEvent.next();
+    cancelTimer = setTimeout(closeWhenReady, 100);
+  }
+  function enhance() {
+    for (const row of dialog.querySelectorAll<HTMLElement>('section.stellar-wallets-kit li')) {
+      // Kit 2.6.0 uses clickable li elements for wallet/account choices.
+      // Its Twind classes are hashed in production; do not match class text.
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      if (row.parentElement?.tagName === 'UL') row.parentElement.setAttribute('role', 'presentation');
+    }
+    for (const header of dialog.querySelectorAll('header')) {
+      const buttons = [...header.querySelectorAll('button')];
+      const close = buttons.at(-1);
+      if (close && !close.getAttribute('aria-label')) close.setAttribute('aria-label', 'Close wallet selection');
+      if (buttons.length > 1 && !buttons[0].getAttribute('aria-label')) {
+        buttons[0].setAttribute('aria-label', header.textContent?.includes('Connect Wallet') ? 'Wallet help' : 'Back');
+      }
+    }
+    if (document.activeElement === dialog || document.activeElement === document.body) {
+      dialog.querySelector<HTMLElement>('button, li[role="button"]')?.focus();
+    }
+  }
+  dialog.addEventListener('keydown', event => {
+    const row = event.target instanceof HTMLElement ? event.target.closest<HTMLElement>('li[role="button"]') : null;
+    if (row && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); row.click(); }
+  });
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    if (!cancelRequested) { cancelRequested = true; closeWhenReady(); }
+  });
+  document.body.appendChild(dialog);
+  observer.observe(dialog, { childList: true, subtree: true });
+  try {
+    dialog.showModal();
+    return await kit.authModal({ container: dialog });
+  } finally {
+    observer.disconnect();
+    if (cancelTimer !== undefined) clearTimeout(cancelTimer);
+    dialog.close();
+    dialog.remove();
+  }
+}
+
 export async function connectWalletIdentity(preferredNetwork?: StellarNetwork): Promise<WalletIdentity> {
-  const kit = await loadKit(true);
-  if (preferredNetwork) setKitNetworkContext(kit, preferredNetwork);
-  const { address } = await kit.authModal();
-  if (!address) throw new Error('No Stellar account was selected.');
-  return {
-    address,
-    ...await currentWalletNetwork(kit),
-  };
+  if (walletSelectionPending) throw new Error('Finish the current wallet selection first.');
+  const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  walletSelectionPending = true;
+  walletSelectionVersion += 1;
+  try {
+    const kit = await loadKit(true);
+    const { activeAddress, selectedModuleId, selectedNetwork } = await import('@creit.tech/stellar-wallets-kit/state');
+    const previous = { address: activeAddress.value, module: selectedModuleId.value, network: selectedNetwork.value };
+    try {
+      if (preferredNetwork) setKitNetworkContext(kit, preferredNetwork);
+      const { address } = await accessibleWalletSelection(kit);
+      if (!address) throw new Error('No Stellar account was selected.');
+      return { address, ...await currentWalletNetwork(kit) };
+    } catch (cause) {
+      // Kit selects the module before its popup returns a public key. Restore
+      // the previous pair on failure instead of pairing an old address with it.
+      selectedModuleId.value = previous.module;
+      activeAddress.value = previous.address;
+      selectedNetwork.value = previous.network;
+      throw cause;
+    }
+  } finally {
+    walletSelectionPending = false;
+    // The caller clears its busy state after this promise settles. Restore
+    // focus on the next frame, once the original button is enabled again.
+    requestAnimationFrame(() => {
+      if (previousFocus?.isConnected && document.activeElement === document.body) previousFocus.focus();
+    });
+  }
 }
 
 export async function getConnectedWalletIdentity(preferredNetwork?: StellarNetwork): Promise<WalletIdentity> {
+  if (walletSelectionPending) throw new Error('Wallet selection is in progress.');
+  const selectionVersion = walletSelectionVersion;
   const kit = await loadKit();
-  const hardware = isHardwareWalletModule(kit.selectedModule);
-  if (hardware && preferredNetwork) setKitNetworkContext(kit, preferredNetwork);
+  const applicationNetwork = usesApplicationNetwork(kit.selectedModule);
+  if (applicationNetwork && preferredNetwork) setKitNetworkContext(kit, preferredNetwork);
 
-  // Software wallets are refreshed from their provider so account/network changes
-  // outside this page are observed. Hardware accounts are selected explicitly in
-  // the Kit modal; re-querying a USB device on every focus event would be intrusive.
-  const addressPromise = hardware
+  // Only silently readable wallets are refreshed from their provider. Both
+  // hardware and popup wallets require an explicit account selection; focus
+  // events must not open another wallet window or overwrite that selection.
+  const addressPromise = applicationNetwork
     ? kit.getAddress()
     : kit.selectedModule.getAddress({ skipRequestAccess: true });
   const [{ address }, networkContext] = await Promise.all([
     addressPromise,
     currentWalletNetwork(kit),
   ]);
+  if (walletSelectionPending || selectionVersion !== walletSelectionVersion) throw new Error('Wallet selection changed.');
   if (!address) throw new Error('No Stellar wallet is currently connected.');
   return { address, ...networkContext };
 }
@@ -218,6 +336,7 @@ export async function subscribeWalletIdentity(
   let active = true;
 
   const refresh = () => {
+    if (walletSelectionPending) return;
     void getConnectedWalletIdentity()
       .then((identity) => {
         if (active) listener(identity);
@@ -292,7 +411,7 @@ export async function signTransactionWithWallet(
   address: string,
 ): Promise<string> {
   const kit = await loadKit();
-  if (isHardwareWalletModule(kit.selectedModule)) setKitNetworkContext(kit, network);
+  if (usesApplicationNetwork(kit.selectedModule)) setKitNetworkContext(kit, network);
   const signingOptions = {
     networkPassphrase: networkPassphrase(network),
     address,

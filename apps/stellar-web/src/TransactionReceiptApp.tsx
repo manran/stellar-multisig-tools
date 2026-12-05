@@ -1,3 +1,4 @@
+import { displayTimestamp } from './stellar/displayFormat';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, CheckCircle2, CircleAlert, Clock3, LoaderCircle, Printer, XCircle } from 'lucide-react';
 import PortableEvidenceDocument from './PortableEvidenceDocument';
@@ -57,6 +58,7 @@ export default function TransactionReceiptApp() {
   const [activity, setActivity] = useState<ActivityRequestItem | null>(null);
   const [inspection, setInspection] = useState<TransactionXdrInspection | null>(null);
   const [sourceAnalyses, setSourceAnalyses] = useState<SourceAnalysis[]>([]);
+  const [policyBasis, setPolicyBasis] = useState<NonNullable<CreateSigningRequestResponse["history"]>["policyBasis"]>();
   const [context, setContext] = useState<CreateSigningRequestResponse['context']>();
   const navigationReturnTarget = useMemo(() => {
     const state = window.history.state as { returnTo?: string; returnLabel?: string } | null;
@@ -81,7 +83,7 @@ export default function TransactionReceiptApp() {
   }, []);
 
   useEffect(() => {
-    if (networkMismatch || !requestId) return;
+    if (networkMismatch || !requestId || !privateReady) return;
     let cancelled = false;
     const controller = new AbortController();
     setLoading(true);
@@ -103,7 +105,7 @@ export default function TransactionReceiptApp() {
       if (!requestBody.history) throw new Error('Transaction receipt projection is unavailable.');
       const parsed = inspectTransactionXdr(requestBody.request.mergedXdr, requestBody.request.network);
       if (cancelled) return;
-      setSnapshot(requestBody.request); setContext(requestBody.context); setActivity(requestBody.history.activity); setInspection(parsed); setSourceAnalyses(requestBody.history.sourceAnalyses);
+      setSnapshot(requestBody.request); setContext(requestBody.context); setActivity(requestBody.history.activity); setInspection(parsed); setSourceAnalyses(requestBody.history.sourceAnalyses); setPolicyBasis(requestBody.history.policyBasis);
       const sourceAccountIds = requestBody.history.sourceAnalyses.flatMap((item) => item.account ? [item.account.accountId] : []);
       const sharedNameAccountIds = [...new Set([accountId, ...sourceAccountIds].filter(Boolean))];
       if (privateReady && address && sharedNameAccountIds.length > 0) {
@@ -146,13 +148,13 @@ export default function TransactionReceiptApp() {
   return <StellarWorkspaceShell active="activity" networkContext={snapshot?.network ?? requestedNetwork ?? network}>
     <main className="transaction-evidence-page px-4 py-7 sm:px-6 lg:px-8 lg:py-8"><div className="mx-auto max-w-5xl">
       <div className="transaction-evidence-screen-controls">
-        <a href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-600 hover:text-black dark:text-neutral-300 dark:hover:text-white"><ArrowLeft className="h-4 w-4" />{backLabel}</a>
+        <a href={backHref} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-neutral-600 hover:text-black dark:text-neutral-300 dark:hover:text-white"><ArrowLeft className="h-4 w-4" />{backLabel}</a>
       </div>
       {snapshot && <div className="transaction-evidence-screen-only mb-6"><WorkflowProgress current="done" /></div>}
       <div className="transaction-evidence-human-heading transaction-evidence-heading mt-5 flex flex-wrap items-end justify-between gap-4 border-b border-black/10 pb-5 dark:border-white/10">
-        <div><h1 className="text-3xl font-bold tracking-tight">Transaction receipt</h1><p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Human-readable receipt with your authorized workspace context.</p></div>
+        <div><h1 className="text-3xl font-bold tracking-tight">Transaction receipt</h1><p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Transaction details, signatures, and ledger confirmation.</p></div>
         {snapshot && <div className="transaction-evidence-screen-controls">
-          <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-black/5 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"><Printer className="h-4 w-4" />Export evidence PDF</button>
+          <button type="button" onClick={() => window.print()} className="mst-action-secondary"><Printer className="h-4 w-4" />Print or save PDF</button>
         </div>}
       </div>
       {networkMismatch && <div className="mt-5 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-200">This link is for {requestedNetwork === 'testnet' ? 'Testnet' : 'Mainnet'}, but the connected wallet is using {connectedNetwork === 'testnet' ? 'Testnet' : 'Mainnet'}.</div>}
@@ -174,17 +176,19 @@ export default function TransactionReceiptApp() {
           <dl className="transaction-evidence-record-grid grid text-sm sm:grid-cols-3 sm:divide-x sm:divide-black/10 dark:sm:divide-white/10">
             {snapshot.submission ? <>
               <div className="border-b border-black/10 px-5 py-3.5 dark:border-white/10 sm:border-b-0"><dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">Ledger</dt><dd className="mt-1 font-mono text-base font-bold tabular-nums">{snapshot.submission.ledger.toLocaleString()}</dd></div>
-              <div className="border-b border-black/10 px-5 py-3.5 dark:border-white/10 sm:border-b-0"><dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">Submitted</dt><dd className="mt-1 tabular-nums">{new Date(snapshot.submission.submittedAt).toLocaleString()}</dd></div>
-              <div className="px-5 py-3.5"><dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">Created</dt><dd className="mt-1 tabular-nums">{new Date(snapshot.createdAt).toLocaleString()}</dd></div>
+              <div className="border-b border-black/10 px-5 py-3.5 dark:border-white/10 sm:border-b-0"><dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">Submitted</dt><dd className="mt-1 tabular-nums">{displayTimestamp(snapshot.submission.submittedAt)}</dd></div>
+              <div className="px-5 py-3.5"><dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">Created</dt><dd className="mt-1 tabular-nums">{displayTimestamp(snapshot.createdAt)}</dd></div>
             </> : <>
-              <div className="border-b border-black/10 px-5 py-3.5 dark:border-white/10 sm:border-b-0"><dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">Created</dt><dd className="mt-1 tabular-nums">{new Date(snapshot.createdAt).toLocaleString()}</dd></div>
-              <div className="border-b border-black/10 px-5 py-3.5 dark:border-white/10 sm:border-b-0"><dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">Expires</dt><dd className="mt-1 tabular-nums">{new Date(snapshot.expiresAt).toLocaleString()}</dd></div>
+              <div className="border-b border-black/10 px-5 py-3.5 dark:border-white/10 sm:border-b-0"><dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">Created</dt><dd className="mt-1 tabular-nums">{displayTimestamp(snapshot.createdAt)}</dd></div>
+              <div className="border-b border-black/10 px-5 py-3.5 dark:border-white/10 sm:border-b-0"><dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">Expires</dt><dd className="mt-1 tabular-nums">{displayTimestamp(snapshot.expiresAt)}</dd></div>
               <div className="px-5 py-3.5"><dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">Signatures</dt><dd className="mt-1 font-semibold tabular-nums">{snapshot.signatureCount} collected</dd></div>
             </>}
           </dl>
           <div className="transaction-evidence-record-hash border-t border-black/10 px-5 py-3.5 dark:border-white/10"><div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">Transaction hash</div><div className="mt-1 break-all font-mono text-[11px] leading-5 text-neutral-600 dark:text-neutral-300">{snapshot.transactionHash}</div></div>
         </section>
-        <ReviewTransactionSummary inspection={inspection} xdr={snapshot.mergedXdr} sourceAccount={primarySource ?? null} privateCommitment={context?.privateCommitment} mode="history" />
+        {policyBasis === 'proposal_creation' && <p className="text-sm text-[var(--color-ink-2)]">Signing policy recorded when the proposal was created. Ledger confirmation is the evidence of successful execution.</p>}
+        {policyBasis === 'unavailable' && <p role="status" className="text-sm text-[var(--color-ink-2)]">This earlier proposal has no saved signing-policy snapshot. The transaction and recorded signer decisions are shown; the previous policy cannot be reconstructed from today's account.</p>}
+        <ReviewTransactionSummary inspection={inspection} xdr={snapshot.mergedXdr} sourceAccount={policyBasis === 'unavailable' ? null : primarySource ?? null} privateCommitment={context?.privateCommitment} mode="history" />
         <section className="transaction-evidence-signatures rounded-xl border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-white/[0.035] sm:p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div><div className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-400">Signatures collected</div><h2 className="mt-1 text-2xl font-bold">{snapshot.signatureCount} signature{snapshot.signatureCount === 1 ? '' : 's'}</h2></div>
@@ -216,10 +220,10 @@ export default function TransactionReceiptApp() {
             })}
           </div>
         </section>
-        {context?.privateNote && <div className="space-y-2"><div className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Private off-chain context · visible only in this authorized receipt · never included in the evidence PDF.</div><PrivateNoteCard note={context.privateNote} busy={false} locked allowConceal={false} /></div>}
-        <section className="transaction-evidence-history rounded-xl border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-white/[0.035] sm:p-6"><div className="flex items-baseline justify-between gap-3"><div className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-400">History</div><div className="transaction-evidence-print-hide text-xs tabular-nums text-neutral-400">{activity.events.length} events</div></div><div className="mt-3 divide-y divide-black/10 border-y border-black/10 dark:divide-white/10 dark:border-white/10">{activity.events.map((event) => <div key={event.eventId} className="transaction-evidence-history-row grid grid-cols-[12px_minmax(0,1fr)] gap-3 py-3"><div className={`mt-1.5 h-2.5 w-2.5 rounded-full ${event.type === 'approval_declined' ? 'bg-red-500' : event.type === 'approval_added' || event.type === 'transaction_confirmed' ? 'bg-emerald-500' : 'bg-neutral-400'}`} /><div><div className="transaction-evidence-history-line grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3"><div className="text-sm font-semibold">{eventTitle(event, signerLabel)}</div><time className="whitespace-nowrap text-right text-xs tabular-nums text-neutral-400">{new Date(event.occurredAt).toLocaleString()}</time></div>{event.actorAddress && <div className="transaction-evidence-history-actor mt-1 break-all font-mono text-[10px] leading-4 text-neutral-400">{event.actorAddress}</div>}{event.detail && <p className="mt-1 text-xs leading-5 text-neutral-500">{event.detail}</p>}</div></div>)}</div></section>
+        {context?.privateNote && <div className="space-y-2"><div className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Private off-chain context · visible only in this authorized receipt · never included in the evidence PDF.</div><PrivateNoteCard note={context.privateNote} busy={false} locked allowConceal={false} auditTime /></div>}
+        <section className="transaction-evidence-history rounded-xl border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-white/[0.035] sm:p-6"><div className="flex items-baseline justify-between gap-3"><div className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-400">History</div><div className="transaction-evidence-print-hide text-xs tabular-nums text-neutral-400">{activity.events.length} events</div></div><div className="mt-3 divide-y divide-black/10 border-y border-black/10 dark:divide-white/10 dark:border-white/10">{activity.events.map((event) => <div key={event.eventId} className="transaction-evidence-history-row grid grid-cols-[12px_minmax(0,1fr)] gap-3 py-3"><div className={`mt-1.5 h-2.5 w-2.5 rounded-full ${event.type === 'approval_declined' ? 'bg-red-500' : event.type === 'approval_added' || event.type === 'transaction_confirmed' ? 'bg-emerald-500' : 'bg-neutral-400'}`} /><div><div className="transaction-evidence-history-line grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3"><div className="text-sm font-semibold">{eventTitle(event, signerLabel)}</div><time className="whitespace-nowrap text-right text-xs tabular-nums text-neutral-400">{displayTimestamp(event.occurredAt)}</time></div>{event.actorAddress && <div className="transaction-evidence-history-actor mt-1 break-all font-mono text-[10px] leading-4 text-neutral-400">{event.actorAddress}</div>}{event.detail && <p className="mt-1 text-xs leading-5 text-neutral-500">{event.detail}</p>}</div></div>)}</div></section>
         <div className="transaction-evidence-print-authorization"><TransactionAuthorizationResults inspection={inspection} authorization={authorization} sourceAnalyses={sourceAnalyses} /></div>
-        <details className="transaction-evidence-advanced group rounded-2xl border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-white/5 sm:p-6"><summary className="cursor-pointer list-none text-sm font-semibold">Advanced <span className="ml-2 font-normal text-neutral-400">XDR · transaction fields · Core authorization</span></summary><div className="mt-5 space-y-6 border-t border-black/10 pt-5 dark:border-white/10"><div className="rounded-xl bg-black/[0.035] p-4 text-xs dark:bg-white/[0.04]"><div><span className="font-semibold">Request id:</span> <span className="font-mono">{displayRequestId(snapshot.id)}</span></div>{snapshot.sorobanOrigin && <div className="mt-2"><span className="font-semibold">Soroban origin:</span> Intent <span className="font-mono">{displayRequestId(snapshot.sorobanOrigin.intentId)}</span> · plan revision {snapshot.sorobanOrigin.authorizationPlanRevision} · prepared {new Date(snapshot.sorobanOrigin.executionPreparedAt).toLocaleString()}</div>}<div className="mt-2 break-all font-mono opacity-60">{snapshot.transactionHash}</div><div className="mt-2">{snapshot.submission ? `Submitted ${new Date(snapshot.submission.submittedAt).toLocaleString()} · Ledger ${snapshot.submission.ledger.toLocaleString()}` : `Expires ${new Date(snapshot.expiresAt).toLocaleString()}`}</div></div><TransactionInspectorSummary inspection={inspection} status={authorizationStatus} /><TransactionAuthorizationResults inspection={inspection} authorization={authorization} sourceAnalyses={sourceAnalyses} /></div></details>
+        <details className="transaction-evidence-advanced group rounded-2xl border border-black/10 bg-white p-5 dark:border-white/10 dark:bg-white/5 sm:p-6"><summary className="cursor-pointer list-none text-sm font-semibold">Advanced <span className="ml-2 font-normal text-[var(--color-muted)]">XDR · transaction fields · Core authorization</span></summary><div className="mt-5 space-y-6 border-t border-black/10 pt-5 dark:border-white/10"><div className="rounded-xl bg-black/[0.035] p-4 text-xs dark:bg-white/[0.04]"><div><span className="font-semibold">Request id:</span> <span className="font-mono">{displayRequestId(snapshot.id)}</span></div>{snapshot.sorobanOrigin && <div className="mt-2"><span className="font-semibold">Soroban origin:</span> Intent <span className="font-mono">{displayRequestId(snapshot.sorobanOrigin.intentId)}</span> · plan revision {snapshot.sorobanOrigin.authorizationPlanRevision} · prepared {displayTimestamp(snapshot.sorobanOrigin.executionPreparedAt)}</div>}<div className="mt-2 break-all font-mono opacity-60">{snapshot.transactionHash}</div><div className="mt-2">{snapshot.submission ? `Submitted ${displayTimestamp(snapshot.submission.submittedAt)} · Ledger ${snapshot.submission.ledger.toLocaleString()}` : `Expires ${displayTimestamp(snapshot.expiresAt)}`}</div></div><TransactionInspectorSummary inspection={inspection} status={authorizationStatus} /><TransactionAuthorizationResults inspection={inspection} authorization={authorization} sourceAnalyses={sourceAnalyses} /></div></details>
         {accountId && snapshot && <div className="transaction-evidence-screen-controls text-sm"><a href={treasuryOverviewHref(accountId, snapshot.network)} className="font-semibold text-[var(--color-action)]">Open Treasury overview</a></div>}
       </div>{portableEvidence && <PortableEvidenceDocument record={portableEvidence} inspection={inspection} />}</>}
     </div></main>

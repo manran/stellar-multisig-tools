@@ -36,7 +36,7 @@ interface Props {
 }
 
 function validAmount(value: string) {
-  return /^(?:0|[1-9]\d*)(?:\.\d{1,7})?$/.test(value) && Number(value) > 0;
+  return /^(?:0|[1-9]\d*)(?:\.\d{1,7})?$/.test(value.trim()) && Number(value.trim()) > 0;
 }
 
 function emptyRecipient(): PaymentRecipientDraft {
@@ -111,7 +111,7 @@ export default function PaymentComposer({ network }: Props) {
     for (const row of recipientDetails) {
       if (!row.asset || !row.amountValid) continue;
       try {
-        totals.set(row.asset.key, (totals.get(row.asset.key) ?? 0n) + stellarAmountToStroops(row.recipient.amount));
+        totals.set(row.asset.key, (totals.get(row.asset.key) ?? 0n) + stellarAmountToStroops(row.recipient.amount.trim()));
       } catch {
         // Field validation owns malformed amounts.
       }
@@ -573,7 +573,7 @@ export default function PaymentComposer({ network }: Props) {
                             {savedAccounts.map((entry) => <option key={entry.address} value={entry.address}>{labelFor(entry.address, 'account') || entry.label} · {shortAddress(entry.address, 7, 6)}</option>)}
                           </select>
                         ) : (
-                          <span className="text-xs text-neutral-400">Unlock to use Address Book</span>
+                          <span className="text-xs text-neutral-400">{privateUnlocked ? 'No saved recipients' : 'Unlock to use Contacts'}</span>
                         )}
                       </div>
                       <input id={`payment-destination-${index}`} value={recipient.destination} onChange={(event) => updateRecipient(index, { destination: event.target.value.trim() })} placeholder="G... destination" spellCheck={false} className="mst-transaction-control mt-2 w-full font-mono" />
@@ -595,7 +595,8 @@ export default function PaymentComposer({ network }: Props) {
                         {action === 'create_account' ? <div className="mst-transaction-static-field">XLM <span className="ml-1 font-normal text-neutral-400">required for CreateAccount</span></div> : <PaymentAssetPicker assets={assets} value={recipient.assetKey} onChange={(assetKey) => updateRecipient(index, { assetKey })} disabled={!sourceAccount} ariaLabel={`Recipient ${index + 1} asset`} />}
                       </div>
                     </div>
-                    {recipient.amount && !amountValid && <div className="mt-2 text-sm text-red-700 dark:text-red-300">Enter an amount greater than 0 with up to 7 decimal places.</div>}
+                    {sourceValid && recipient.destination.trim() === source.trim() && <p role="status" className="mt-2 text-sm text-amber-700 dark:text-amber-300">The recipient is the same as the source account. Check that this is intentional.</p>}
+                    {recipient.amount && !amountValid && <div className="mt-2 text-sm text-red-700 dark:text-red-300">Enter an amount greater than 0 with up to 7 decimal places. Use a period as the decimal separator, without grouping separators.</div>}
                     {sourceAccount && action === 'payment' && !asset && <div className="mt-2 text-sm text-red-700 dark:text-red-300">This asset is no longer available from this treasury. Choose an available asset before continuing.</div>}
                   </div>
                 );

@@ -31,9 +31,9 @@ const intentEvidence = source('../../../stellar-api/stellar/server/sorobanIntent
 const intentPlanningService = source('../../../stellar-api/stellar/server/sorobanIntentPlanningService.ts');
 const viteConfig = source('../../vite.config.ts');
 const envExample = source('../../../../.env.example');
-const requestService = source('../../../stellar-api/stellar/server/requestService.ts') + '\n' + source('../../../stellar-api/stellar/server/requestEvaluation.ts');
+const requestService = source('../../../stellar-api/stellar/server/requestService.ts');
 const requestOriginService = source('../../../stellar-api/stellar/server/sorobanRequestOrigin.ts');
-const requestApi = ['request.ts', 'request/requestRouteContext.ts', 'request/requestGetHandler.ts', 'request/requestPostHandler.ts', 'request/requestMutationHandlers.ts'].map((f) => source('../../../stellar-api/stellar/routes/' + f)).join('\n');
+const requestApi = source('../../../stellar-api/stellar/routes/request.ts');
 const productSemantics = source('../../../internal-docs/content/stellar/architecture/product-semantics.md');
 const sorobanContract = source('../../../internal-docs/content/stellar/development/soroban-authorization.md');
 
@@ -76,7 +76,7 @@ test('Soroban Review routes detached authorization into Intent before envelope s
   assert.match(sorobanIntentApp, /action: 'replan'/);
   assert.match(sorobanIntentApp, /action: 'cancel'/);
   assert.match(sorobanIntentApp, /Cancel Intent/);
-  assert.match(sorobanIntentApp, /cannot revoke detached AUTH/);
+  assert.match(sorobanIntentApp, /Approvals already shared outside MultiSig Tools cannot be revoked/);
   assert.match(sorobanIntentApp, /Refresh authorization/);
   assert.match(sorobanIntentApp, /Simulation effects at authorization/);
   assert.match(sorobanIntentApp, /Execution effects comparison/);

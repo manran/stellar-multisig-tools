@@ -1,11 +1,28 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "routes": [
+    {"src": "/\\.well-known/stellar\\.toml", "dest": "${STELLAR_API_ORIGIN}/.well-known/stellar.toml", "env": ["STELLAR_API_ORIGIN"], "headers": {"x-vercel-enable-rewrite-caching": "0"}},
+    {"src": "/favicon\\.ico", "dest": "/favicon.png"},
     {
       "src": "/api/(.*)",
       "dest": "${STELLAR_API_ORIGIN}/$1",
       "env": ["STELLAR_API_ORIGIN"],
       "headers": { "x-vercel-enable-rewrite-caching": "0" }
+    },
+    {
+      "src": "/\\.well-known/api-catalog",
+      "headers": {
+        "Content-Type": "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"",
+        "Link": "</.well-known/api-catalog>; rel=\"api-catalog\"; type=\"application/linkset+json\""
+      },
+      "continue": true
+    },
+    {
+      "src": "/",
+      "headers": {
+        "Link": "</.well-known/api-catalog>; rel=\"api-catalog\"; type=\"application/linkset+json\", </api/openapi.json>; rel=\"service-desc\"; type=\"application/vnd.oai.openapi+json\", <https://docs.multisig.tools/stellar/developers/agent-quickstart>; rel=\"service-doc\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+      },
+      "continue": true
     },
     {
       "src": "/(.*)",
@@ -23,7 +40,9 @@
       },
       "continue": true
     },
+    {"src": "/assets/[^/]+-[A-Za-z0-9_-]{8,}\\.(js|css|woff2|png|svg)", "headers": {"Cache-Control": "public, max-age=31536000, immutable"}, "continue": true},
     { "handle": "filesystem" },
+    {"src": "/(?:\\.well-known/.*|robots\\.txt|sitemap\\.xml|favicon\\.ico|assets/.*)", "status": 404, "dest": "/404.html"},
     { "src": "/(.*)", "dest": "/index.html" }
   ]
 }

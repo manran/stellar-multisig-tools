@@ -1,3 +1,5 @@
+import { displayTimestamp, displayDate, displayAmount } from './stellar/displayFormat';
+import { HumanTime, TimeZoneControl } from './HumanTime';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -81,7 +83,7 @@ function activityDescription(item: ActivityRequestItem) {
   if (semantics.kind === 'payment' && semantics.primaryOperation && semantics.payment) {
     const { amount, assetCode, destination } = semantics.payment;
     const title = amount && destination
-      ? `${amount}${assetCode ? ` ${assetCode}` : ''} → ${shortAddress(destination)}`
+      ? `${displayAmount(amount)}${assetCode ? ` ${assetCode}` : ''} → ${shortAddress(destination)}`
       : semantics.primaryOperation.summary;
     return { title, summary: 'Payment' };
   }
@@ -191,7 +193,12 @@ function ActivityCard({
   const timelineEvents: ActivityTimelineEvent[] = [
     ...item.events,
     ...(item.coordinationEvents ?? []),
-  ].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt) || a.eventId.localeCompare(b.eventId));
+  ].sort((a, b) => {
+    const time = a.occurredAt.localeCompare(b.occurredAt);
+    if (time) return time;
+    const order = (type: string) => type === 'transaction_submitted' ? 1 : type === 'transaction_confirmed' ? 2 : 0;
+    return order(a.type) - order(b.type) || a.eventId.localeCompare(b.eventId);
+  });
 
   return (
     <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className="group mst-activity-item">
@@ -207,7 +214,7 @@ function ActivityCard({
           </div>
           <div className="flex shrink-0 items-start gap-3">
             <div className="text-right text-xs text-[var(--color-muted)]">
-              <div>{new Date(item.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</div>
+              <div>{scopeAccountId ? displayDate(item.createdAt) : <HumanTime value={item.createdAt} dateOnly passive />}</div>
               <div className="mt-1 font-mono">{item.requestId.match(/.{1,4}/g)?.join('-') ?? item.requestId}</div>
             </div>
             <ChevronDown className={`mt-0.5 h-4 w-4 text-[var(--color-muted)] transition ${open ? 'rotate-180' : ''}`} />
@@ -227,7 +234,7 @@ function ActivityCard({
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div className="text-sm font-semibold">{copy.title}</div>
-                    <time className="text-xs text-[var(--color-muted)]">{new Date(event.occurredAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</time>
+                    <span className="text-xs text-[var(--color-muted)]">{scopeAccountId ? <time dateTime={event.occurredAt}>{displayTimestamp(event.occurredAt)}</time> : <HumanTime value={event.occurredAt} relative />}</span>
                   </div>
                   {event.detail && <p className="mt-1 text-xs leading-5 text-[var(--color-muted)]">{event.detail}</p>}
                 </div>
@@ -239,9 +246,12 @@ function ActivityCard({
         <div className="mst-activity-actions">
           <div>
             {confirmed && <div className="flex items-center gap-2 text-sm font-semibold text-[var(--color-success)]"><CheckCircle2 className="h-4 w-4" />Confirmed</div>}
+            {!confirmed && item.executionOutcome?.outcome === 'unknown' && <div className="text-sm font-semibold text-[var(--color-muted)]">Payment not yet confirmed</div>}
+            {!confirmed && item.executionOutcome?.outcome === 'failed' && <div className="text-sm font-semibold text-[var(--color-danger)]">Execution failed on Stellar</div>}
+            {!confirmed && item.executionOutcome?.outcome === 'not_included' && <div className="text-sm font-semibold text-[var(--color-muted)]">Verified not included</div>}
           </div>
           <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-xs font-semibold">
-            {confirmed ? <a href={stellarHrefWithSearch('/receipt', { request: item.requestId, account: scopeAccountId, network: item.network })} className="underline decoration-[var(--color-rule)] underline-offset-4">Transaction receipt</a> : <a href={stellarHrefWithSearch('/s', { request: item.requestId, network: item.network })} className="text-[var(--color-action)] underline underline-offset-4">Review & Submit</a>}
+            {confirmed ? <a href={stellarHrefWithSearch('/receipt', { request: item.requestId, account: scopeAccountId, network: item.network })} className="underline decoration-[var(--color-rule)] underline-offset-4">Transaction receipt</a> : <a href={stellarHref('/s') + '#' + encodeURIComponent(item.requestId)} className="text-[var(--color-action)] underline underline-offset-4">{item.executionOutcome ? 'View Request' : 'Review & Submit'}</a>}
             {confirmed && <a href={horizonTransactionUrl(item.transactionHash, item.network)} target="_blank" rel="noreferrer" className="underline decoration-[var(--color-rule)] underline-offset-4">View network record</a>}
             {confirmed && <a href={stellarExpertTransactionUrl(item.transactionHash, item.network)} target="_blank" rel="noreferrer" className="underline decoration-[var(--color-rule)] underline-offset-4">View on StellarExpert</a>}
           </div>
@@ -439,7 +449,7 @@ export default function ActivityApp() {
               <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">{subheading}</p>
             </div>
             {privateReady && data && (
-              <button type="button" disabled={loading} onClick={() => void loadActivity()} aria-label="Refresh Activity" className="rounded-xl border border-black/10 p-2.5 hover:bg-black/5 disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/10"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /></button>
+              <div className="flex flex-wrap items-center gap-3">{!isTreasuryActivity && <TimeZoneControl />}<button type="button" disabled={loading} onClick={() => void loadActivity()} aria-label="Refresh Activity" className="rounded-xl border border-black/10 p-2.5 hover:bg-black/5 disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/10"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /></button></div>
             )}
           </div>
 

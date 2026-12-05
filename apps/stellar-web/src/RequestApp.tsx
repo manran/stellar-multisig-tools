@@ -1,3 +1,6 @@
+import { displayTimestamp } from './stellar/displayFormat';
+import { HumanTime, HumanDeadline } from './HumanTime';
+/* Hallmark · pre-emit critique: P5 H4 E5 S5 R5 V4 */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
@@ -21,6 +24,7 @@ import StellarWorkspaceShell from './StellarWorkspaceShell';
 import { useStellarWallet } from './StellarWalletContext';
 import { errorMessage } from './stellar/errorMessage';
 import { horizonTransactionUrl } from '@multisig-tools/stellar-core/horizon';
+import { fixedClientStellarDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork';
 import { isWalletUserRejected } from './stellar/walletKit';
 import type { PrivateCommitmentRecord } from '@multisig-tools/stellar-core/privateCommitment';
 import type { PrivateNoteRevision } from '@multisig-tools/stellar-core/privateNote';
@@ -71,7 +75,8 @@ import {
 import type { ClosedCapability } from './stellar/requestLocatorClient';
 
 export default function RequestApp() {
-  const initialLocator = window.location.hash.slice(1);
+  const legacyId = new URLSearchParams(window.location.search).get('request') ?? '';
+  const initialLocator = window.location.hash.slice(1) || (/^[0-9A-HJKMNP-TV-Z]{16}$/i.test(legacyId) ? legacyId : '');
   const initialRequest = parseRequestLocator(initialLocator);
   const navigation = useMemo(() => requestNavigationState(initialRequest.id), []);
   const returnTarget = useMemo(() => navigation.returnTarget ?? sameOriginReturnTarget(), [navigation]);
@@ -116,7 +121,7 @@ export default function RequestApp() {
   const [contributionMessage, setContributionMessage] = useState('');
   const [contributionGrantExpiresAt, setContributionGrantExpiresAt] = useState<number | null>(null);
   const [copied, setCopied] = useState<'link' | 'xdr' | null>(null);
-  const [focusSection, setFocusSection] = useState<'review' | 'signatures' | 'submission' | 'issue' | null>(navigation.focusSignerFollowup ? 'signatures' : null);
+  const [focusSection, setFocusSection] = useState<'review' | 'signatures' | 'submission' | 'confirmation' | 'issue' | null>(navigation.focusSignerFollowup ? 'signatures' : null);
   const [pendingRetention, setPendingRetention] = useState<{ id: string; address: string } | null>(null);
   const {
     address: walletAddress,
@@ -163,6 +168,7 @@ export default function RequestApp() {
     ? proposalWorkflowStage(snapshot.status, { reviewComplete, signaturesComplete })
     : 'sign';
   const requestNetwork = snapshot?.network ?? closedCapability?.network ?? null;
+  const deploymentNetwork = fixedClientStellarDeploymentNetwork();
   const privateReadyForRequest = Boolean(privateUnlocked && requestNetwork && walletNetwork === requestNetwork);
   const isDelegatedProposer = Boolean(snapshot?.proposerAddress && walletAddress === snapshot.proposerAddress
     && privateReadyForRequest && walletSigningState !== 'can_sign' && walletSigningState !== 'signed');
@@ -555,6 +561,7 @@ export default function RequestApp() {
         ...(acceptedEffectsDigest ? { body: JSON.stringify({ acceptedEffectsDigest }) } : {}),
       }));
       if (!await applySnapshot(body.request)) return;
+      if (body.request.status === 'submitted') setFocusSection('confirmation');
       if (
         body.request.status === 'submitted'
         && inspection?.operations.some((operation) => operation.type === 'setOptions' && operation.threshold === 'high')
@@ -733,14 +740,14 @@ export default function RequestApp() {
           {snapshot && inspection && (
             <div className="mst-proposal-workbench space-y-5">
               {returnTarget && (
-                <a href={returnTarget.href} className="inline-flex text-sm font-semibold text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white">← {returnTarget.label}</a>
+                <a href={returnTarget.href} className="inline-flex min-h-11 items-center text-sm font-semibold text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white">← {returnTarget.label}</a>
               )}
 
               <PageHeader
-                eyebrow={<div className="flex flex-wrap items-center gap-2"><span className="text-[var(--color-muted)]">Proposal</span><RequestStatusBadge status={snapshot.status} /><NetworkFact network={snapshot.network} /></div>}
+                eyebrow={<div className="flex flex-wrap items-center gap-2"><span className="text-[var(--color-muted)]">Proposal</span><RequestStatusBadge status={snapshot.status} />{(!deploymentNetwork || deploymentNetwork !== snapshot.network) && <NetworkFact network={snapshot.network} />}</div>}
                 title={proposalDescription?.title ?? 'Proposal'}
                 description={proposalDescription?.summary}
-                meta={<><span className="font-mono">ID {displayRequestId(snapshot.id)}</span>{!['submitted', 'expired', 'stale', 'blocked'].includes(snapshot.status) && <span>Signing closes <time dateTime={snapshot.expiresAt}>{new Date(snapshot.expiresAt).toLocaleString()}</time></span>}</>}
+                meta={<><span className="font-mono">ID {displayRequestId(snapshot.id)}</span>{!['submitted', 'expired', 'stale', 'blocked'].includes(snapshot.status) && <span>Signing closes <HumanDeadline value={snapshot.expiresAt} /></span>}</>}
                 actions={
                   <>
                     <ActionButton variant="secondary" size="sm" className="min-h-11" onClick={() => void load(requestLocatorString(snapshot.id, capability))} disabled={loading}>
@@ -755,7 +762,32 @@ export default function RequestApp() {
                 }
               />
 
-              {nextStep && (
+              {snapshot.submission && (
+                <section id="proposal-confirmation" tabIndex={-1} aria-label="Transaction confirmed" className="scroll-mt-24 rounded-[var(--radius-panel)] border border-[var(--color-success)] bg-[var(--color-paper-2)] p-4 focus-visible:outline-2 focus-visible:outline-[var(--color-focus)] sm:p-6">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-[var(--color-success)]" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[var(--color-success)]">Transaction confirmed</p>
+                      <h2 className="mt-1 text-xl font-bold text-[var(--color-ink)]">Confirmed on Stellar</h2>
+                      <p className="mt-2 text-sm text-[var(--color-ink-2)]">Ledger {snapshot.submission.ledger.toLocaleString()} · {displayTimestamp(snapshot.submission.submittedAt)}</p>
+                    </div>
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <ActionButton onClick={() => void openTransactionReceipt()}>View receipt</ActionButton>
+                    {!returnTarget && <a href={stellarHref('/inbox')} className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-action)]">Back to Inbox</a>}
+                  </div>
+                  <details className="mt-4 border-t border-[var(--color-rule)] pt-3">
+                    <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-[var(--color-ink-2)]">Transaction ID and network records</summary>
+                    <p className="mt-2 break-all font-mono text-xs text-[var(--color-muted)]">{snapshot.submission.transactionHash}</p>
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
+                      <a href={horizonTransactionUrl(snapshot.submission.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-[var(--color-action)]">View network record</a>
+                      <a href={stellarExpertTransactionUrl(snapshot.submission.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-[var(--color-action)]">View on StellarExpert</a>
+                    </div>
+                  </details>
+                </section>
+              )}
+
+              {nextStep && !(snapshot.status === 'submitted' && snapshot.submission) && (
                 <section aria-label="Current proposal step" className="mst-proposal-task">
                   <div className="mst-proposal-task__text">
                     <p className="mst-proposal-task__label">{nextStep.heading}</p>
@@ -763,8 +795,8 @@ export default function RequestApp() {
                     <p className="mst-proposal-task__detail">{nextStep.detail}</p>
                   </div>
                   <div className="mst-proposal-task__actions">
-                    <ActionButton variant={nextStep.heading === 'Next step' ? 'primary' : 'secondary'} onClick={openCurrentStep}>{nextStep.action.label}</ActionButton>
-                    {walletAlreadySigned && <a href={stellarHref('/inbox')} className="mst-proposal-task__back">Back to Inbox</a>}
+                    <ActionButton variant={nextStep.heading === 'Next step' && nextStep.action.target === 'review' ? 'primary' : 'secondary'} onClick={openCurrentStep}>{nextStep.action.target === 'signatures' && walletSigningState === 'can_sign' ? 'Go to signing' : nextStep.action.label}</ActionButton>
+                    {walletAlreadySigned && !returnTarget && <a href={stellarHref('/inbox')} className="mst-proposal-task__back">Back to Inbox</a>}
                   </div>
                 </section>
               )}
@@ -833,6 +865,7 @@ export default function RequestApp() {
               <div className="mst-proposal-desk">
                 <div className="mst-proposal-desk__doc">
                   <section id="proposal-review" tabIndex={-1} className="scroll-mt-24 space-y-5 focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
+                    {snapshot.statusReason === 'quorum_unreachable' && <div role="status" className="mb-4 rounded-xl border border-[var(--color-warning)] bg-[var(--color-paper-2)] p-4 text-sm"><div className="font-semibold">Not enough remaining approval weight</div><p className="mt-1 text-[var(--color-ink-2)]">{snapshot.statusDetail}</p></div>}
                     <ReviewTransactionSummary inspection={inspection} xdr={snapshot.mergedXdr} sourceAccount={sourceAnalyses.find((analysis) => analysis.accountId === inspection.transactionSourceAccount)?.account ?? null} privateCommitment={privateCommitment} />
                     {!privateCommitment && privateNote && <PrivateNoteCard note={privateNote} busy={false} locked />}
                   </section>
@@ -918,23 +951,9 @@ export default function RequestApp() {
                         </section>
                       )}
 
-                      {snapshot.submission && (
-                        <section className="rounded-2xl border border-[var(--color-success)] bg-[var(--color-paper-2)] p-5">
-                          <div className="flex items-center gap-2 font-semibold text-[var(--color-success)]"><CheckCircle2 className="h-5 w-5" />Transaction confirmed</div>
-                          <div className="mt-2 text-sm opacity-65">Confirmed in ledger {snapshot.submission.ledger} · {new Date(snapshot.submission.submittedAt).toLocaleString()}</div>
-                          <div className="mt-2 break-all font-mono text-xs text-[var(--color-muted)]">{snapshot.submission.transactionHash}</div>
-                          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
-                            <button type="button" onClick={() => void openTransactionReceipt()} className="underline decoration-[var(--color-rule)] underline-offset-4">Transaction receipt</button>
-                            <a href={horizonTransactionUrl(snapshot.submission.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="underline decoration-[var(--color-rule)] underline-offset-4">View network record</a>
-                            <a href={stellarExpertTransactionUrl(snapshot.submission.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="underline decoration-[var(--color-rule)] underline-offset-4">View on StellarExpert</a>
-                          </div>
-                          <a href={stellarHref('/inbox')} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-action)]">Continue to Inbox</a>
-                        </section>
-                      )}
-
                       {(snapshot.status === 'expired' || snapshot.status === 'stale' || snapshot.status === 'blocked') && (
                         <section id="proposal-issue" tabIndex={-1} className="scroll-mt-24 rounded-2xl border border-[var(--color-danger)] p-5 text-sm focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]">
-                          <div className="flex gap-3"><CircleAlert className="h-5 w-5 shrink-0 text-[var(--color-danger)]" /><div><div className="font-semibold">This proposal cannot continue in MultiSigTools.</div><div className="mt-1 text-[var(--color-ink-2)]">{snapshot.statusDetail}</div></div></div>
+                          <div className="flex gap-3"><CircleAlert className="h-5 w-5 shrink-0 text-[var(--color-danger)]" /><div><div className="font-semibold">{snapshot.executionOutcome?.outcome === 'unknown' ? 'Payment outcome unknown' : snapshot.executionOutcome?.outcome === 'failed' ? 'Execution failed on Stellar' : snapshot.executionOutcome?.outcome === 'not_included' ? 'Verified not included' : 'This proposal cannot continue in MultiSigTools.'}</div><div className="mt-1 text-[var(--color-ink-2)]">{snapshot.statusDetail}</div>{snapshot.executionOutcome?.outcome === 'unknown' && <div className="mt-1 text-[var(--color-ink-2)]">The owning Integration must reconcile the original transaction before any replacement payment.</div>}</div></div>
                           <div className="mt-4 flex flex-wrap items-center gap-3">
                             <ActionButton variant="secondary" disabled={loading} onClick={() => void load(requestLocatorString(snapshot.id, capability))}><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />Check latest status</ActionButton>
                             <a href={stellarExpertTransactionUrl(snapshot.transactionHash, snapshot.network)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-semibold text-[var(--color-action)]">Check network record</a>

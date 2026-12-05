@@ -1,8 +1,10 @@
+import { unknownRequestField } from './openApiDocument.js';
+
 export class RequestBodyError extends Error {
   readonly status: number;
   readonly code: string;
 
-  constructor(message: string, status: number, code: string) {
+  constructor(message: string, status: number, code: string, readonly field?: string) {
     super(message);
     this.name = 'RequestBodyError';
     this.status = status;
@@ -44,12 +46,18 @@ async function readBodyBytes(request: Request, maxBytes: number): Promise<Uint8A
   return body;
 }
 
+export function assertKnownRequestFields(body: Record<string, unknown>, schemaName: string): void {
+  const field = unknownRequestField(body, schemaName);
+  if (field) throw new RequestBodyError('Unknown request field: ' + field, 400, 'unknown_request_field', field);
+}
+
 export async function readJsonObjectBody(
   request: Request,
   maxBytes: number,
+  schemaName?: string,
 ): Promise<Record<string, unknown>> {
   const contentType = request.headers.get('content-type') ?? '';
-  if (!contentType.toLowerCase().startsWith('application/json')) {
+  if (contentType.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
     throw new RequestBodyError('Content-Type must be application/json.', 415, 'unsupported_media_type');
   }
 
@@ -65,8 +73,10 @@ export async function readJsonObjectBody(
   try {
     const body = JSON.parse(new TextDecoder().decode(bytes)) as unknown;
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('object required');
+    if (schemaName) assertKnownRequestFields(body as Record<string, unknown>, schemaName);
     return body as Record<string, unknown>;
-  } catch {
+  } catch (cause) {
+    if (cause instanceof RequestBodyError) throw cause;
     throw new RequestBodyError('Request body must be valid JSON.', 400, 'invalid_json');
   }
 }

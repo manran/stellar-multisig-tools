@@ -1,5 +1,6 @@
-import type { SorobanIntentWorkActivityItem } from '@multisig-tools/stellar-core/workActivityTypes.js';
-import type { StellarNetwork } from '@multisig-tools/stellar-core/types.js';
+import { sorobanIntentCallTitle } from '@multisig-tools/stellar-core/sorobanInspection';
+import type { SorobanIntentWorkActivityItem } from '@multisig-tools/stellar-core/workActivityTypes';
+import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { projectSorobanIntentEvidence } from './sorobanIntentEvidence.js';
 import type { SorobanIntentStore, StoredSorobanIntent } from './sorobanIntentStore.js';
 
@@ -16,8 +17,9 @@ export async function listSorobanIntentActivityItems(
   address: string,
   network: StellarNetwork,
 ): Promise<SorobanIntentWorkActivityItem[]> {
-  if (!store.listIntentsBySigner) return [];
-  const candidates = await store.listIntentsBySigner(network, address);
+  const lookup = store.listIntentsByActivitySigner ?? store.listIntentsBySigner;
+  if (!lookup) return [];
+  const candidates = await lookup.call(store, network, address);
   const items = await Promise.all(candidates.map(async (stored) => {
     if (stored.network !== network) return null;
     const [contributions, preparations, observations] = await Promise.all([
@@ -30,6 +32,7 @@ export async function listSorobanIntentActivityItems(
     const activityAt = evidence.at(-1)?.occurredAt ?? stored.createdAt;
     return {
       kind: 'soroban_intent' as const,
+      callTitle: sorobanIntentCallTitle(stored.intent.hostFunctionXdr, stored.network, stored.reviewTokenMetadata),
       workId: stored.id,
       activityAt,
       intentId: stored.id,

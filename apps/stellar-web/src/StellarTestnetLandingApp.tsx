@@ -1,7 +1,6 @@
 import { ArrowRight, FlaskConical } from 'lucide-react';
 import StellarHeader from './StellarHeader';
 import { STELLAR_PUBLIC_DOCS_BASE } from '@multisig-tools/stellar-core/apiOrigins';
-import { STELLAR_MAINNET_ORIGIN } from '@multisig-tools/stellar-core/deploymentOrigins';
 import { stellarHref } from './workspaceNavigation';
 
 const SANDBOX_HIGHLIGHTS = [
@@ -40,7 +39,8 @@ export default function StellarTestnetLandingApp() {
         <div className="mst-testnet-footer__inner">
           <a href={STELLAR_PUBLIC_DOCS_BASE}>Documentation</a>
           <a href={`${STELLAR_PUBLIC_DOCS_BASE}/developers`}>Developers</a>
-          <a href={STELLAR_MAINNET_ORIGIN}>Mainnet</a>
+          <a href={stellarHref('/privacy')}>Privacy</a>
+          <a href={stellarHref('/terms')}>Terms</a>
           <span className="sm:ml-auto">Stellar Testnet sandbox</span>
         </div>
       </footer>
