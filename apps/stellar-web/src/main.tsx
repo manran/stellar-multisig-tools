@@ -57,7 +57,7 @@ function titleFor(kind: RouteMatch['kind']) {
     case 'treasury': return 'Treasury | MultiSig Tools';
     case 'treasury-settings': return 'Treasury settings | MultiSig Tools';
     case 'bootstrap': return 'Set up multisig offline | MultiSig Tools';
-    case 'address-book': return 'Contacts | MultiSig Tools';
+    case 'address-book': return 'Address Book | MultiSig Tools';
     case 'agent-access': return 'Agent access | MultiSig Tools';
     case 'activity': return 'Activity | MultiSig Tools';
     case 'request': return 'Proposal | MultiSig Tools';

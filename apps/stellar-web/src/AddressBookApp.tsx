@@ -159,7 +159,7 @@ export default function AddressBookApp() {
       <main className="mst-workbench-page">
         <div className="mx-auto max-w-6xl">
           <PageHeader
-            title="Contacts"
+            title="Address Book"
             description="Find signers, manage invitation emails, and reuse saved Stellar addresses."
             actions={privateReady ? (
               <button type="button" aria-expanded={adding} onClick={() => { setAdding((value) => !value); setAddError(''); }} className="mst-action-secondary">

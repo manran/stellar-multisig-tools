@@ -101,7 +101,7 @@ export default function StellarWorkspaceShell({ active, children, networkContext
                   <a role="menuitem" href={stellarHref('/activity')} onClick={(event) => { setMobileMoreOpen(false); void openPrivateWorkspace(event, '/activity'); }} className="mst-workspace-menu-item"><History className="h-4 w-4" />Activity</a>
                   <a role="menuitem" href={stellarHref('/contracts')} onClick={() => setMobileMoreOpen(false)} className="mst-workspace-menu-item"><Braces className="h-4 w-4" />Contracts</a>
                   <a role="menuitem" href={stellarHref('/treasury')} onClick={() => setMobileMoreOpen(false)} className="mst-workspace-menu-item"><Vault className="h-4 w-4" />Treasuries</a>
-                  <a role="menuitem" href={stellarHref('/address-book')} onClick={() => setMobileMoreOpen(false)} className="mst-workspace-menu-item"><BookUser className="h-4 w-4" />Contacts</a>
+                  <a role="menuitem" href={stellarHref('/address-book')} onClick={() => setMobileMoreOpen(false)} className="mst-workspace-menu-item"><BookUser className="h-4 w-4" />Address Book</a>
                   <a role="menuitem" href={stellarHref('/agent-access')} onClick={() => setMobileMoreOpen(false)} className="mst-workspace-menu-item"><Bot className="h-4 w-4" />Agent access</a>
                 </div>
               )}
@@ -119,7 +119,7 @@ export default function StellarWorkspaceShell({ active, children, networkContext
             <div className="mst-rail-tools__label">Tools</div>
             <a href={stellarHref('/contracts')} className={navClass(active === 'contracts')} aria-current={active === 'contracts' ? 'page' : undefined}><Braces className="h-4 w-4 shrink-0" />Contracts</a>
             <a href={stellarHref('/treasury')} className={navClass(treasuryActive)} aria-current={treasuryActive ? 'page' : undefined}><Vault className="h-4 w-4 shrink-0" />Treasuries</a>
-            <a href={stellarHref('/address-book')} className={navClass(addressBookActive)} aria-current={addressBookActive ? 'page' : undefined}><BookUser className="h-4 w-4 shrink-0" />Contacts</a>
+            <a href={stellarHref('/address-book')} className={navClass(addressBookActive)} aria-current={addressBookActive ? 'page' : undefined}><BookUser className="h-4 w-4 shrink-0" />Address Book</a>
             <a href={stellarHref('/agent-access')} className={navClass(active === 'agent-access')} aria-current={active === 'agent-access' ? 'page' : undefined}><Bot className="h-4 w-4 shrink-0" />Agent access</a>
           </nav>
           <div className="mst-rail-note">Shared authorization, one workspace.</div>

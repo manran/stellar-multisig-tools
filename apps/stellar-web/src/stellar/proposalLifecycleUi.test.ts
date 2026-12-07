@@ -229,7 +229,7 @@ test('default evidence export structurally excludes private plaintext', () => {
 test('Address Book presents signer workspace relationships plus secondary Contacts', () => {
   assert.match(addressBook, /<h2>Treasuries <span/);
   assert.match(addressBook, /<h2>Signers <span/);
-  assert.match(addressBook, /title="Contacts"/);
+  assert.match(addressBook, /title="Address Book"/);
   assert.match(addressBook, /loadAccountsForSigner/);
   assert.match(addressBook, /loadSharedTreasuryNames/);
   assert.match(addressBook, /Add contact/);
