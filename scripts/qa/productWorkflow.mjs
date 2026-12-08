@@ -614,7 +614,7 @@ try {
           await visible(page, 'Templates', 'menuitem');
           await visible(page, 'Contracts', 'menuitem');
           await visible(page, 'Treasuries', 'menuitem');
-          await visible(page, 'Contacts', 'menuitem');
+          await visible(page, 'Address Book', 'menuitem');
           await visible(page, 'Agent access', 'menuitem');
           await page.keyboard.press('Escape');
           assert.equal(await more.getAttribute('aria-expanded'), 'false');
@@ -713,7 +713,7 @@ try {
       if (width === 375) {
         await run('contacts-wallet-scope', width, {}, async ({ page }) => {
           await page.goto(origin + '/address-book');
-          await visible(page, 'Contacts', 'heading');
+          await visible(page, 'Address Book', 'heading');
           await page.evaluate((wallet) => window.__MST_QA_SET_WALLET__(wallet),
             { ...walletState(addresses.bob), unlockedAddress: addresses.alice });
           await visible(page, 'Saved contact details are private');
@@ -723,7 +723,7 @@ try {
 
       await run('contacts-search-and-save', width, {}, async ({ page, state }) => {
         await page.goto(origin + '/address-book');
-        await visible(page, 'Contacts', 'heading');
+        await visible(page, 'Address Book', 'heading');
         const search = page.getByRole('searchbox', { name: 'Find a contact' });
         await search.fill('Bob');
         await visible(page, 'Bob');
@@ -783,7 +783,7 @@ try {
             [addresses.bob]: new Promise((resolve) => { releaseBob = resolve; }),
           };
           await page.goto(origin + '/address-book');
-          await visible(page, 'Contacts', 'heading');
+          await visible(page, 'Address Book', 'heading');
           const bob = page.locator('.mst-address-row').filter({ hasText: addresses.bob });
           const carol = page.locator('.mst-address-row').filter({ hasText: addresses.carol });
           await bob.getByRole('button', { name: 'Edit contact Bob' }).click();
@@ -818,7 +818,7 @@ try {
             [addresses.carol]: new Promise((resolve) => { releaseAlice = resolve; }),
           };
           await page.goto(origin + '/address-book');
-          await visible(page, 'Contacts', 'heading');
+          await visible(page, 'Address Book', 'heading');
           const carol = page.locator('.mst-address-row').filter({ hasText: addresses.carol });
           await carol.getByRole('button', { name: 'Edit contact Carol' }).click();
           await carol.getByPlaceholder('e.g. Bob').fill('Alice private draft');
