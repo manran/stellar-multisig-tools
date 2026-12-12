@@ -1,4 +1,4 @@
-import { Component as ReactComponent, lazy, StrictMode, Suspense, useEffect, useState } from 'react';
+import { Component as ReactComponent, lazy, StrictMode, Suspense, useEffect, useState, useTransition } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
@@ -11,26 +11,59 @@ import { fixedClientStellarDeploymentNetwork } from '@multisig-tools/stellar-cor
 import { isCanonicalStellarContentPath, stellarWorkspaceRouteForPath } from './workspaceRoutes';
 import type { StellarWorkspaceRouteKind } from './workspaceRoutes';
 
-const AgentAccessApp = lazy(() => import('./AgentAccessApp'));
-const ActivityApp = lazy(() => import('./ActivityApp'));
-const AddressBookApp = lazy(() => import('./AddressBookApp'));
-const AccountSigningEntryApp = lazy(() => import('./AccountSigningEntryApp'));
-const ContractsApp = lazy(() => import('./ContractsApp'));
-const ContractWorkspaceApp = lazy(() => import('./ContractWorkspaceApp'));
-const DemoTreasuryApp = lazy(() => import('./DemoTreasuryApp'));
-const InboxEntryApp = lazy(() => import('./InboxEntryApp'));
-const IntegrationAdminApp = lazy(() => import('./IntegrationAdminApp'));
-const TestnetIntegrationApp = lazy(() => import('./TestnetIntegrationApp'));
-const LegalApp = lazy(() => import('./LegalApp'));
-const MultisigDesignerApp = lazy(() => import('./MultisigDesignerApp'));
-const NewTransactionApp = lazy(() => import('./NewTransactionApp'));
-const RequestApp = lazy(() => import('./RequestApp'));
-const SigningRoomApp = lazy(() => import('./SigningRoomApp'));
-const SorobanIntentApp = lazy(() => import('./SorobanIntentApp'));
-const TreasuryApp = lazy(() => import('./TreasuryApp'));
-const TemplatesApp = lazy(() => import('./TemplatesApp'));
-const TreasuryBoxSettingsApp = lazy(() => import('./TreasuryBoxSettingsApp'));
-const TransactionReceiptApp = lazy(() => import('./TransactionReceiptApp'));
+const routeLoaders = {
+  'agent-access': () => import('./AgentAccessApp'),
+  activity: () => import('./ActivityApp'),
+  'address-book': () => import('./AddressBookApp'),
+  'account-signing': () => import('./AccountSigningEntryApp'),
+  bootstrap: () => import('./AccountSigningEntryApp'),
+  contracts: () => import('./ContractsApp'),
+  'contract-workspace': () => import('./ContractWorkspaceApp'),
+  demo: () => import('./DemoTreasuryApp'),
+  inbox: () => import('./InboxEntryApp'),
+  'integration-admin': () => import('./IntegrationAdminApp'),
+  'integration-self-service': () => import('./TestnetIntegrationApp'),
+  legal: () => import('./LegalApp'),
+  designer: () => import('./MultisigDesignerApp'),
+  new: () => import('./NewTransactionApp'),
+  request: () => import('./RequestApp'),
+  'signing-room': () => import('./SigningRoomApp'),
+  authorization: () => import('./SorobanIntentApp'),
+  treasury: () => import('./TreasuryApp'),
+  templates: () => import('./TemplatesApp'),
+  'treasury-settings': () => import('./TreasuryBoxSettingsApp'),
+  receipt: () => import('./TransactionReceiptApp'),
+} as const;
+
+const prefetchedRoutes = new Set<string>();
+function prefetchRouteKind(kind: StellarWorkspaceRouteKind) {
+  if (kind === 'home' || prefetchedRoutes.has(kind)) return;
+  const loader = routeLoaders[kind];
+  if (!loader) return;
+  prefetchedRoutes.add(kind);
+  void loader().catch(() => { prefetchedRoutes.delete(kind); });
+}
+
+const AgentAccessApp = lazy(routeLoaders['agent-access']);
+const ActivityApp = lazy(routeLoaders.activity);
+const AddressBookApp = lazy(routeLoaders['address-book']);
+const AccountSigningEntryApp = lazy(routeLoaders['account-signing']);
+const ContractsApp = lazy(routeLoaders.contracts);
+const ContractWorkspaceApp = lazy(routeLoaders['contract-workspace']);
+const DemoTreasuryApp = lazy(routeLoaders.demo);
+const InboxEntryApp = lazy(routeLoaders.inbox);
+const IntegrationAdminApp = lazy(routeLoaders['integration-admin']);
+const TestnetIntegrationApp = lazy(routeLoaders['integration-self-service']);
+const LegalApp = lazy(routeLoaders.legal);
+const MultisigDesignerApp = lazy(routeLoaders.designer);
+const NewTransactionApp = lazy(routeLoaders.new);
+const RequestApp = lazy(routeLoaders.request);
+const SigningRoomApp = lazy(routeLoaders['signing-room']);
+const SorobanIntentApp = lazy(routeLoaders.authorization);
+const TreasuryApp = lazy(routeLoaders.treasury);
+const TemplatesApp = lazy(routeLoaders.templates);
+const TreasuryBoxSettingsApp = lazy(routeLoaders['treasury-settings']);
+const TransactionReceiptApp = lazy(routeLoaders.receipt);
 
 interface RouteMatch {
   kind: StellarWorkspaceRouteKind | 'not-found';
@@ -81,9 +114,14 @@ function RouteLoading() {
 
 // Failed chunk loads (for example after a deploy while a tab was open) must
 // not leave a blank screen. Do not silently restart a signing workflow.
-class RouteLoadBoundary extends ReactComponent<{ children: ReactNode }, { failed: boolean }> {
+class RouteLoadBoundary extends ReactComponent<{ children: ReactNode; resetKey?: string }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
+  componentDidUpdate(prevProps: { children: ReactNode; resetKey?: string }) {
+    if (this.state.failed && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ failed: false });
+    }
+  }
   render() {
     if (this.state.failed) return <main className="mx-auto max-w-xl px-6 py-16"><h1 className="text-3xl font-bold">Unable to open this page</h1><p className="mt-3 text-[var(--color-ink-2)]">Reload the page to try again.</p><button type="button" className="mst-action-primary mt-6" onClick={() => window.location.reload()}>Reload page</button></main>;
     return this.props.children;
@@ -93,12 +131,28 @@ class RouteLoadBoundary extends ReactComponent<{ children: ReactNode }, { failed
 function RoutedApp() {
   const [locationKey, setLocationKey] = useState(currentLocationKey);
   const [, setNavigationRevision] = useState(0);
+  const [isPending, startTransition] = useTransition();
   const route = routeFor(window.location.pathname);
+
   useEffect(() => {
     const syncLocation = () => {
-      setLocationKey(currentLocationKey());
-      setNavigationRevision((value) => value + 1);
+      startTransition(() => {
+        setLocationKey(currentLocationKey());
+        setNavigationRevision((value) => value + 1);
+      });
     };
+    const prefetchAnchorRoute = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest('a[href]');
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      if (anchor.target && anchor.target !== '_self') return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      const matched = stellarWorkspaceRouteForPath(url.pathname);
+      if (matched) prefetchRouteKind(matched.kind);
+    };
+    const handlePointerOver = (event: PointerEvent) => { prefetchAnchorRoute(event.target); };
+    const handleFocusIn = (event: FocusEvent) => { prefetchAnchorRoute(event.target); };
     const handleDocumentClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const target = event.target;
@@ -111,9 +165,11 @@ function RoutedApp() {
       const url = new URL(anchor.href, window.location.href);
       if (url.origin !== window.location.origin) return;
       if (anchor.getAttribute('href')?.startsWith('#') && url.pathname === window.location.pathname) return;
-      if (!stellarWorkspaceRouteForPath(url.pathname)) return;
+      const matched = stellarWorkspaceRouteForPath(url.pathname);
+      if (!matched) return;
 
       event.preventDefault();
+      prefetchRouteKind(matched.kind);
       window.history.pushState({}, '', url);
       syncLocation();
       window.scrollTo({ top: 0, left: 0 });
@@ -123,11 +179,21 @@ function RoutedApp() {
     window.addEventListener('hashchange', syncLocation);
     window.addEventListener(WORKSPACE_NAVIGATION_EVENT, syncLocation);
     document.addEventListener('click', handleDocumentClick);
+    document.addEventListener('pointerover', handlePointerOver, { passive: true });
+    document.addEventListener('focusin', handleFocusIn);
+
+    const idleTimer = window.setTimeout(() => {
+      for (const kind of ['inbox', 'new', 'templates', 'activity'] as const) prefetchRouteKind(kind);
+    }, 800);
+
     return () => {
+      window.clearTimeout(idleTimer);
       window.removeEventListener('popstate', syncLocation);
       window.removeEventListener('hashchange', syncLocation);
       window.removeEventListener(WORKSPACE_NAVIGATION_EVENT, syncLocation);
       document.removeEventListener('click', handleDocumentClick);
+      document.removeEventListener('pointerover', handlePointerOver);
+      document.removeEventListener('focusin', handleFocusIn);
     };
   }, []);
 
@@ -173,7 +239,8 @@ function RoutedApp() {
     <StellarWalletProvider>
       <ContractWorkspaceProvider>
         <AddressBookProvider>
-          <RouteLoadBoundary key={route.kind}>
+          {isPending && <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 bg-[var(--color-action)] animate-pulse" />}
+          <RouteLoadBoundary resetKey={route.kind}>
             <Suspense fallback={<RouteLoading />}>
               <Component key={route.kind === 'request' || route.kind === 'authorization' || route.kind === 'receipt' || route.kind === 'contract-workspace' || route.kind === 'new' ? locationKey : route.kind} />
             </Suspense>

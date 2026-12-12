@@ -36,6 +36,7 @@ interface StellarWalletContextValue {
   address: string;
   network: StellarNetwork | null;
   networkSource: WalletNetworkSource | null;
+  deploymentNetworkMismatch: boolean;
   busy: boolean;
   error: string;
   connect: () => Promise<string>;
@@ -331,7 +332,7 @@ export function StellarWalletProvider({ children }: { children: ReactNode }) {
         explicitNetworkRef.current = locationNetwork;
         rememberExplicitNetwork(locationNetwork);
       }
-      const identity = await connectWalletIdentity(explicitNetworkRef.current ?? undefined);
+      const identity = await connectWalletIdentity(FIXED_DEPLOYMENT_NETWORK ?? explicitNetworkRef.current ?? undefined);
       setAutoIdentitySuppressed(false);
       applyWalletIdentity(identity);
       return identity.address;
@@ -553,21 +554,31 @@ export function StellarWalletProvider({ children }: { children: ReactNode }) {
     }
   }, [applyWalletIdentity, clearUnlockState, setAutoIdentitySuppressed]);
 
+  const deploymentNetworkMismatch = Boolean(
+    address
+    && FIXED_DEPLOYMENT_NETWORK
+    && networkSource === 'wallet'
+    && network
+    && network !== FIXED_DEPLOYMENT_NETWORK,
+  );
+
   const privateUnlocked = useMemo(() => Boolean(
     address
     && network
+    && !deploymentNetworkMismatch
     && unlockedAddress === address
     && unlockedNetwork === network
     && unlockExpiresAt
     && unlockExpiresAt > Math.floor(Date.now() / 1000),
   // unlockClock forces reevaluation when the expiry timer fires.
-  ), [address, network, unlockedAddress, unlockedNetwork, unlockExpiresAt, unlockClock]);
+  ), [address, network, deploymentNetworkMismatch, unlockedAddress, unlockedNetwork, unlockExpiresAt, unlockClock]);
 
   return (
     <StellarWalletContext.Provider value={{
       address,
       network,
       networkSource,
+      deploymentNetworkMismatch,
       busy,
       error,
       connect,
