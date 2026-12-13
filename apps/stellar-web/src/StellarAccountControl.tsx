@@ -1,4 +1,4 @@
-import { ChevronDown, Globe2, KeyRound, LoaderCircle, Lock, LogOut, ShieldCheck, WalletCards } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Globe2, KeyRound, LoaderCircle, Lock, LogOut, ShieldCheck, WalletCards } from 'lucide-react';
 import { useAddressBook } from './AddressBookContext';
 import { useStellarWallet } from './StellarWalletContext';
 import { fixedClientStellarDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork';
@@ -22,8 +22,10 @@ export default function StellarAccountControl() {
     address,
     network,
     networkSource,
+    deploymentNetworkMismatch,
     busy,
     error,
+    authError,
     connect,
     signIn,
     selectNetworkContext,
@@ -38,7 +40,7 @@ export default function StellarAccountControl() {
 
   async function chooseAnotherWallet() {
     setAccountMenuOpen(false);
-    await connect();
+    await connect().catch(() => undefined);
   }
 
   async function signOutWorkspace() {
@@ -47,13 +49,18 @@ export default function StellarAccountControl() {
 
   if (address) {
     const alias = labelFor(address, 'signer');
-    const networkMismatch = fixedDeploymentNetwork && networkSource === 'wallet' && network !== fixedDeploymentNetwork;
+    const networkMismatch = deploymentNetworkMismatch;
+    const walletNetworkName = network === 'testnet' ? 'Testnet' : 'Mainnet';
+    const requiredNetworkName = fixedDeploymentNetwork === 'testnet' ? 'Testnet' : 'Mainnet';
     const networkLabel = fixedDeploymentNetwork
       ? networkMismatch
-        ? `${network === 'testnet' ? 'Testnet' : 'Mainnet'} · ${fixedDeploymentNetwork === 'testnet' ? 'Testnet' : 'Mainnet'} required`
+        ? `Wrong network · ${requiredNetworkName} required`
         : fixedDeploymentNetwork === 'testnet' ? 'Testnet' : ''
       : visibleNetworkLabel(network, networkSource);
-    const networkTextClass = network === 'testnet' ? 'text-[var(--color-info)]' : 'text-[var(--color-muted)]';
+    const networkTextClass = networkMismatch
+      ? 'text-[var(--color-warning)]'
+      : network === 'testnet' ? 'text-[var(--color-info)]' : 'text-[var(--color-muted)]';
+    const displayedError = error || (!networkMismatch ? authError : '');
 
     return (
       <details
@@ -63,10 +70,15 @@ export default function StellarAccountControl() {
       >
         <summary
           title={`${alias ? `${alias} · ` : ''}${address}${networkLabel ? ` · ${networkLabel}` : ''}`}
-          className="flex cursor-pointer list-none items-center gap-2 rounded-xl border border-[var(--color-rule)] bg-[var(--color-paper)] px-3 py-2.5 text-sm font-semibold text-[var(--color-ink)] shadow-sm transition hover:bg-[var(--color-paper-2)] sm:px-3.5"
+          className={`flex cursor-pointer list-none items-center gap-2 rounded-xl border bg-[var(--color-paper)] px-3 py-2.5 text-sm font-semibold text-[var(--color-ink)] shadow-sm transition hover:bg-[var(--color-paper-2)] sm:px-3.5 ${networkMismatch ? 'border-[var(--color-warning)]' : 'border-[var(--color-rule)]'}`}
         >
+          {networkMismatch && <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--color-warning)]" />}
           <span className="max-w-[7rem] truncate sm:max-w-[11rem]">{alias || shortAddress(address, 4, 3)}</span>
-          {networkLabel && <span className={`hidden text-xs font-semibold sm:inline ${networkTextClass}`}>{networkLabel}</span>}
+          {networkLabel && (
+            <span className={`${networkMismatch ? 'inline' : 'hidden sm:inline'} text-xs font-semibold ${networkTextClass}`}>
+              {networkMismatch ? `Switch to ${requiredNetworkName}` : networkLabel}
+            </span>
+          )}
           <ChevronDown className="h-3.5 w-3.5 transition group-open:rotate-180" />
         </summary>
 
@@ -78,6 +90,18 @@ export default function StellarAccountControl() {
             </div>
             <div className="mt-1 break-all font-mono text-xs text-[var(--color-muted)]">{address}</div>
           </div>
+
+          {networkMismatch && fixedDeploymentNetwork && (
+            <div role="alert" className="mx-2 my-1 rounded-xl border border-[var(--color-warning)] bg-[var(--color-paper-2)] px-3 py-2.5 text-xs leading-5 text-[var(--color-ink)]">
+              <div className="flex items-center gap-1.5 font-semibold text-[var(--color-warning)]">
+                <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                <span>Wallet is on {walletNetworkName}</span>
+              </div>
+              <p className="mt-1 text-[var(--color-ink-2)]">
+                This site only operates on {requiredNetworkName}. Switch your wallet to {requiredNetworkName} or choose another wallet.
+              </p>
+            </div>
+          )}
 
           {networkSource === 'application' && network && !fixedDeploymentNetwork && (
             <div className="my-1 border-t border-[var(--color-rule)] px-3 py-3">
@@ -107,12 +131,12 @@ export default function StellarAccountControl() {
             {!privateUnlocked && (
               <button
                 type="button"
-                disabled={authBusy}
+                disabled={authBusy || networkMismatch}
                 onClick={() => void unlock()}
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--color-action)] hover:bg-[var(--color-paper-2)] disabled:opacity-50"
               >
                 {authBusy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-                {authBusy ? 'Confirming wallet…' : 'Confirm wallet'}
+                {authBusy ? 'Confirming wallet…' : networkMismatch ? `Switch wallet to ${requiredNetworkName} first` : 'Confirm wallet'}
               </button>
             )}
             <button
@@ -155,7 +179,7 @@ export default function StellarAccountControl() {
             Sign out
           </button>
 
-          {error && <div className="mx-2 mt-1 rounded-xl border border-[var(--color-danger)] bg-[var(--color-paper-2)] px-3 py-2 text-sm text-[var(--color-danger)]">{error}</div>}
+          {displayedError && <div role="alert" className="mx-2 mt-1 rounded-xl border border-[var(--color-danger)] bg-[var(--color-paper-2)] px-3 py-2 text-sm text-[var(--color-danger)]">{displayedError}</div>}
         </div>
       </details>
     );

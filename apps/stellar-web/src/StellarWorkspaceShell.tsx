@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
-import { BookUser, Bot, Braces, Ellipsis, History, Home, Inbox, LayoutTemplate, Plus, Vault } from 'lucide-react';
+import { AlertTriangle, BookUser, Bot, Braces, Ellipsis, History, Home, Inbox, LayoutTemplate, Plus, Vault } from 'lucide-react';
 import StellarFooter from './StellarFooter';
 import StellarHeader from './StellarHeader';
 import { useStellarWallet } from './StellarWalletContext';
 import { resolveStellarNetwork } from './stellar/networkPreference';
+import { fixedClientStellarDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork';
 import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 import { useWalletScopedInbox } from './stellar/useWalletScopedInbox';
 import { navigateWorkspace, stellarHref } from './workspaceNavigation';
@@ -25,7 +26,22 @@ interface Props {
 }
 
 export default function StellarWorkspaceShell({ active, children, networkContext = null }: Props) {
-  const { sessionNetwork, networkSource, alignNetworkContext, privateUnlocked, unlockedAddress, unlockedNetwork, authBusy, unlock } = useStellarWallet();
+  const {
+    network,
+    sessionNetwork,
+    networkSource,
+    deploymentNetworkMismatch,
+    alignNetworkContext,
+    privateUnlocked,
+    unlockedAddress,
+    unlockedNetwork,
+    busy,
+    authBusy,
+    connect,
+    unlock,
+    signOut,
+  } = useStellarWallet();
+  const fixedDeploymentNetwork = fixedClientStellarDeploymentNetwork();
   const pathname = window.location.pathname;
   const treasuryActive = active === 'treasury' || pathname.endsWith('/treasury') || pathname.includes('/treasury/');
   const addressBookActive = active === 'address-book' || pathname.endsWith('/address-book');
@@ -35,6 +51,8 @@ export default function StellarWorkspaceShell({ active, children, networkContext
   const mobileMoreRef = useRef<HTMLDivElement>(null);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const { actionRequired: inboxNeedsCount } = useWalletScopedInbox(privateUnlocked, unlockedAddress, unlockedNetwork);
+  const walletNetworkName = network === 'testnet' ? 'Testnet' : 'Mainnet';
+  const requiredNetworkName = fixedDeploymentNetwork === 'testnet' ? 'Testnet' : 'Mainnet';
 
   useEffect(() => {
     if (!networkContext || networkSource !== 'application' || sessionNetwork === networkContext) return;
@@ -61,6 +79,10 @@ export default function StellarWorkspaceShell({ active, children, networkContext
     if (privateUnlocked) return;
     event.preventDefault();
     if (authBusy) return;
+    if (deploymentNetworkMismatch) {
+      navigateWorkspace(path);
+      return;
+    }
     try {
       await unlock();
       navigateWorkspace(path);
@@ -124,7 +146,32 @@ export default function StellarWorkspaceShell({ active, children, networkContext
           </nav>
           <div className="mst-rail-note">Shared authorization, one workspace.</div>
         </aside>
-        <div id="workspace-main" tabIndex={-1} className="mst-workspace-content">{children}</div>
+        <div id="workspace-main" tabIndex={-1} className="mst-workspace-content">
+          {deploymentNetworkMismatch && fixedDeploymentNetwork && (
+            <div role="alert" className="mx-4 mt-4 rounded-2xl border border-[var(--color-warning)] bg-[var(--color-paper-2)] px-4 py-3.5 text-sm text-[var(--color-ink)] sm:mx-6 lg:mx-8">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[var(--color-warning)]" />
+                  <div>
+                    <div className="font-semibold">Wrong wallet network ({walletNetworkName})</div>
+                    <p className="mt-0.5 text-[var(--color-ink-2)]">
+                      This site only operates on {requiredNetworkName}. Switch your wallet to {requiredNetworkName} to unlock your workspace or sign transactions.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" disabled={busy || authBusy} onClick={() => void connect()} className="mst-action-secondary !py-1.5 !text-xs disabled:opacity-50">
+                    Choose another wallet
+                  </button>
+                  <button type="button" disabled={busy || authBusy} onClick={() => void signOut()} className="mst-action-secondary !py-1.5 !text-xs disabled:opacity-50">
+                    Sign out
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          {children}
+        </div>
       </div>
       <StellarFooter workspace />
     </div>

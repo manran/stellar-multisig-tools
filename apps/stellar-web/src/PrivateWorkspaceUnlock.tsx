@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { CircleAlert, LoaderCircle, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, CircleAlert, LoaderCircle, ShieldCheck, X } from 'lucide-react';
 import { ActionButton } from './MultiSigUi';
 import { useStellarWallet } from './StellarWalletContext';
 import { getDefaultUnlockDuration } from './stellar/unlockPreferences';
 import { isWalletUserRejected } from './stellar/walletKit';
+import { fixedClientStellarDeploymentNetwork } from '@multisig-tools/stellar-core/deploymentNetwork';
 import type { StellarNetwork } from '@multisig-tools/stellar-core/types';
 
 interface Props {
@@ -17,9 +18,12 @@ interface Props {
 }
 
 export default function PrivateWorkspaceUnlock({ title, description, buttonLabel, context, network, onUnlocked }: Props) {
-  const { address, busy, authBusy, connect, unlock } = useStellarWallet();
+  const { address, network: walletNetwork, deploymentNetworkMismatch, busy, authBusy, connect, unlock } = useStellarWallet();
+  const fixedDeploymentNetwork = fixedClientStellarDeploymentNetwork();
   const unlockSeconds = getDefaultUnlockDuration(localStorage);
   const [attemptError, setAttemptError] = useState('');
+  const walletNetworkName = walletNetwork === 'testnet' ? 'Testnet' : 'Mainnet';
+  const requiredNetworkName = fixedDeploymentNetwork === 'testnet' ? 'Testnet' : 'Mainnet';
 
   async function unlockAndContinue() {
     setAttemptError('');
@@ -46,15 +50,23 @@ export default function PrivateWorkspaceUnlock({ title, description, buttonLabel
     <section className="mx-auto max-w-xl py-12 sm:py-20">
       <ShieldCheck className="h-8 w-8 text-[var(--color-action)]" />
       <h1 className="mt-5 text-4xl font-bold tracking-tight">{title}</h1>
-      <p className="mt-3 text-lg leading-8 text-neutral-600 dark:text-neutral-300">{description}</p>
+      <p className="mt-3 text-lg leading-8 text-[var(--color-ink-2)]">{description}</p>
       {context && <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-[var(--color-muted)]">{context}</div>}
       <p className="mt-4 text-sm leading-6 text-[var(--color-muted)]">Your wallet will ask you to sign a verification request. This opens private details. It does not authorize or submit a transaction.</p>
 
       {address && <p className="mt-4 break-all font-mono text-xs text-[var(--color-ink-2)]">Selected wallet: {address}</p>}
+      {deploymentNetworkMismatch && fixedDeploymentNetwork && (
+        <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-[var(--color-warning)] bg-[var(--color-paper-2)] p-4 text-sm text-[var(--color-ink)]">
+          <AlertTriangle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-warning)]" />
+          <div className="min-w-0 flex-1">
+            Your wallet is connected to {walletNetworkName}, but this site only operates on {requiredNetworkName}. Switch your wallet to {requiredNetworkName} before confirming.
+          </div>
+        </div>
+      )}
       <div className="mt-5 flex flex-wrap gap-3">
-        <ActionButton disabled={busy || authBusy} aria-busy={busy || authBusy} onClick={() => void unlockAndContinue()}>
+        <ActionButton disabled={busy || authBusy || deploymentNetworkMismatch} aria-busy={busy || authBusy} onClick={() => void unlockAndContinue()}>
           {busy || authBusy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-          {authBusy ? 'Confirm in wallet…' : busy ? 'Opening wallets…' : buttonLabel}
+          {authBusy ? 'Confirm in wallet…' : busy ? 'Opening wallets…' : deploymentNetworkMismatch ? `Switch wallet to ${requiredNetworkName}` : buttonLabel}
         </ActionButton>
         {address && <ActionButton variant="secondary" disabled={busy || authBusy} onClick={() => void chooseWallet()}>Change wallet</ActionButton>}
       </div>

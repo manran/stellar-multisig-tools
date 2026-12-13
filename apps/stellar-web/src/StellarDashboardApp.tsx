@@ -17,6 +17,7 @@ import { describeInboxRequest } from './stellar/inboxRequestPresentation';
 import { intentAuthorizationWindowLabel, intentViewerActionNeedsAction, intentViewerActionPresentation } from './stellar/sorobanIntentPresentation';
 import type { InboxSorobanIntentSnapshot } from '@multisig-tools/stellar-core/sorobanIntentApiTypes';
 import { useWalletScopedInbox, type WalletScopedInboxSummary } from './stellar/useWalletScopedInbox';
+import { resolveStellarNetwork } from './stellar/networkPreference';
 import { cachedTreasuryNames, loadSharedTreasuryNames } from './treasuryMetadataCache';
 import { treasuryOverviewHref } from './treasuryNavigation';
 import { navigateWorkspace, stellarHref, stellarHrefWithSearch } from './workspaceNavigation';
@@ -42,6 +43,7 @@ export default function StellarDashboardApp() {
   const {
     sessionAddress,
     sessionNetwork,
+    deploymentNetworkMismatch,
     privateUnlocked,
     unlockedAddress,
     unlockedNetwork,
@@ -53,29 +55,32 @@ export default function StellarDashboardApp() {
     unlockedAddress,
     unlockedNetwork,
   );
+  const queryNetwork = deploymentNetworkMismatch || !sessionAddress
+    ? null
+    : resolveStellarNetwork(null, sessionNetwork);
 
   const [accounts, setAccounts] = useState<StellarAccountSnapshot[]>(() =>
-    sessionAddress && sessionNetwork ? (peekAccountsForSigner(sessionAddress, sessionNetwork) ?? []) : [],
+    sessionAddress && queryNetwork ? (peekAccountsForSigner(sessionAddress, queryNetwork) ?? []) : [],
   );
   const [treasuryNames, setTreasuryNames] = useState<Record<string, string>>({});
   const privateNamesReady = Boolean(
-    privateUnlocked && sessionAddress && sessionNetwork
-    && unlockedAddress === sessionAddress && unlockedNetwork === sessionNetwork,
+    privateUnlocked && sessionAddress && queryNetwork
+    && unlockedAddress === sessionAddress && unlockedNetwork === queryNetwork,
   );
 
   useEffect(() => {
-    if (!sessionAddress || !sessionNetwork) {
+    if (!sessionAddress || !queryNetwork) {
       setAccounts([]);
       return;
     }
-    const cached = peekAccountsForSigner(sessionAddress, sessionNetwork);
+    const cached = peekAccountsForSigner(sessionAddress, queryNetwork);
     if (cached) setAccounts(cached);
     const controller = new AbortController();
-    void loadAccountsForSigner(sessionAddress, sessionNetwork, controller.signal)
+    void loadAccountsForSigner(sessionAddress, queryNetwork, controller.signal)
       .then((items) => { if (!controller.signal.aborted) setAccounts(items); })
       .catch(() => undefined);
     return () => controller.abort();
-  }, [sessionAddress, sessionNetwork]);
+  }, [sessionAddress, queryNetwork]);
 
   const treasuries = useMemo(
     () => accounts.filter(hasSharedSigningControl).slice(0, 3),
@@ -84,17 +89,17 @@ export default function StellarDashboardApp() {
   const treasuryIds = useMemo(() => treasuries.map((account) => account.accountId), [treasuries]);
 
   useEffect(() => {
-    if (!privateNamesReady || !sessionNetwork || !sessionAddress || treasuryIds.length === 0) {
+    if (!privateNamesReady || !queryNetwork || !sessionAddress || treasuryIds.length === 0) {
       setTreasuryNames({});
       return;
     }
-    setTreasuryNames(cachedTreasuryNames(sessionStorage, sessionNetwork, treasuryIds));
+    setTreasuryNames(cachedTreasuryNames(sessionStorage, queryNetwork, treasuryIds));
     const controller = new AbortController();
-    void loadSharedTreasuryNames(treasuryIds, sessionNetwork, sessionAddress, controller.signal)
+    void loadSharedTreasuryNames(treasuryIds, queryNetwork, sessionAddress, controller.signal)
       .then((names) => { if (!controller.signal.aborted) setTreasuryNames((current) => ({ ...current, ...names })); })
       .catch(() => undefined);
     return () => controller.abort();
-  }, [privateNamesReady, sessionNetwork, sessionAddress, treasuryIds]);
+  }, [privateNamesReady, queryNetwork, sessionAddress, treasuryIds]);
 
   async function openPrivateDestination(event: MouseEvent<HTMLAnchorElement>, path: string) {
     if (privateUnlocked) return;

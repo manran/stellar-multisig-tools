@@ -109,3 +109,27 @@ test('product and design contracts freeze deployment-owned network safety', () =
   assert.match(uxDesignSystem, /does not encode its passphrase/);
   assert.match(uxDesignSystem, /does not query both ledgers/);
 });
+
+test('fixed deployments immediately surface wallet network mismatch across header, shell, unlock, and dashboard', () => {
+  const walletContext = source('../StellarWalletContext.tsx');
+  const dashboard = source('../StellarDashboardApp.tsx');
+  const unlock = source('../PrivateWorkspaceUnlock.tsx');
+  assert.match(walletContext, /deploymentNetworkMismatch = Boolean/);
+  assert.match(walletContext, /connectWalletIdentity\(FIXED_DEPLOYMENT_NETWORK \?\? explicitNetworkRef\.current \?\? undefined\)/);
+  assert.match(workspaceShell, /deploymentNetworkMismatch && fixedDeploymentNetwork/);
+  assert.match(workspaceShell, /Wrong wallet network/);
+  assert.match(accountControl, /deploymentNetworkMismatch/);
+  assert.match(accountControl, /Switch to \$\{requiredNetworkName\}/);
+  assert.match(accountControl, /displayedError/);
+  assert.match(unlock, /deploymentNetworkMismatch/);
+  assert.match(dashboard, /const queryNetwork = deploymentNetworkMismatch \|\| !sessionAddress/);
+});
+
+test('workspace navigation keeps the shell mounted during lazy route transitions instead of flashing a full-screen loader', () => {
+  const main = source('../main.tsx');
+  assert.match(main, /useTransition/);
+  assert.match(main, /startTransition\(\(\) => \{/);
+  assert.match(main, /<RouteLoadBoundary resetKey=\{route\.kind\}>/);
+  assert.doesNotMatch(main, /<RouteLoadBoundary key=\{route\.kind\}>/);
+  assert.match(main, /prefetchRouteKind/);
+});
